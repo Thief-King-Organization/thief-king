@@ -1,0 +1,18 @@
+{
+  "name": "electron",
+  "version": "1.0.0",
+  "description": "Electron wrapper for Thief King frontend",
+  "main": "dist/main.js",
+  "type": "commonjs",
+  "scripts": {
+    "build": "tsc",
+    "start": "cd ../frontend && pnpm build && cd ../electron && pnpm run build && electron .",
+    "dist": "pnpm run build && electron-builder"
+  },
+  "devDependencies": {
+    "@types/electron": "^1.6.12",
+    "electron": "^40.0.0",
+    "electron-builder": "^26.4.0",
+    "typescript": "^5.9.3"
+  }
+}
