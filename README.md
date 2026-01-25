@@ -6,10 +6,10 @@ Thief King está inspirado en el famoso juego llamado Skull King. Se trata de un
         docker compose up -d
     2. Arrancas backend: 
         cd backend
-        ./mvnw spring-boot:run
+        ./mvnw.cmd spring-boot:run
     3. Construyes el frontend:
         cd frontend
-        pnpm run build
+        pnpm dev
     4. Arrancas electron:
         cd electron
         pnpm run start
