@@ -60,12 +60,63 @@ export default function Register() {
             <h1>Crear cuenta</h1>
 
             <form onSubmit={onSubmit} style={{ display: "grid", gap: 10 }}>
-              <input className="auth-input" placeholder="Nombre" value={form.nombre} onChange={(e) => update("nombre", e.target.value)} required />
-              <input className="auth-input" placeholder="Apellidos" value={form.apellidos} onChange={(e) => update("apellidos", e.target.value)} required />
-              <input className="auth-input" placeholder="Email" type="email" value={form.email} onChange={(e) => update("email", e.target.value)} required />
-              <input className="auth-input" placeholder="Contraseña" type="password" value={form.password} onChange={(e) => update("password", e.target.value)} required />
-              <input className="auth-input" placeholder="Confirmar contraseña" type="password" value={form.confirm} onChange={(e) => update("confirm", e.target.value)} required />
-              <input className="auth-input" placeholder="Alias" value={form.alias} onChange={(e) => update("alias", e.target.value)} required />
+              <label htmlFor="nombre">Nombre</label>
+              <input
+                id="nombre"
+                className="auth-input"
+                placeholder="Nombre"
+                value={form.nombre}
+                onChange={(e) => update("nombre", e.target.value)}
+                required
+              />
+              <label htmlFor="apellidos">Apellidos</label>
+              <input
+                id="apellidos"
+                className="auth-input"
+                placeholder="Apellidos"
+                value={form.apellidos}
+                onChange={(e) => update("apellidos", e.target.value)}
+                required
+              />
+              <label htmlFor="email">Email</label>
+              <input
+                id="email"
+                className="auth-input"
+                placeholder="Email"
+                type="email"
+                value={form.email}
+                onChange={(e) => update("email", e.target.value)}
+                required
+              />
+              <label htmlFor="password">Contraseña</label>
+              <input
+                id="password"
+                className="auth-input"
+                placeholder="Contraseña"
+                type="password"
+                value={form.password}
+                onChange={(e) => update("password", e.target.value)}
+                required
+              />
+              <label htmlFor="confirm">Confirmar contraseña</label>
+              <input
+                id="confirm"
+                className="auth-input"
+                placeholder="Confirmar contraseña"
+                type="password"
+                value={form.confirm}
+                onChange={(e) => update("confirm", e.target.value)}
+                required
+              />
+              <label htmlFor="alias">Alias</label>
+              <input
+                id="alias"
+                className="auth-input"
+                placeholder="Alias"
+                value={form.alias}
+                onChange={(e) => update("alias", e.target.value)}
+                required
+              />
 
               {error && <p style={{ color: "crimson" }}>{error}</p>}
 
