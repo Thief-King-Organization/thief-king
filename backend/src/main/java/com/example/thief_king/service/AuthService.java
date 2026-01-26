@@ -9,6 +9,8 @@ import com.example.thief_king.model.entity.Jugador;
 import com.example.thief_king.repository.JugadorRepository;
 
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import static org.springframework.http.HttpStatus.CONFLICT;
 @Service
 public class AuthService {
     private final JugadorRepository jugadorRepository;
@@ -25,10 +27,10 @@ public class AuthService {
         String alias = req.alias().trim();
 
         if (jugadorRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException("EMAIL_EN_USO");
+            throw new ResponseStatusException(CONFLICT, "El email ya está en uso.");
         }
         if (jugadorRepository.existsByAlias(alias)) {
-            throw new IllegalArgumentException("ALIAS_EN_USO");
+            throw new ResponseStatusException(CONFLICT, "El alias ya está en uso.");
         }
 
         String hash = passwordEncoder.encode(req.password());

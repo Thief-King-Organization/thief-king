@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { register } from "../services/auth";
+import { PATHS } from "../routes/paths";
 
 export default function Register() {
   const nav = useNavigate();
@@ -14,40 +15,57 @@ export default function Register() {
   });
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  type ApiError = {
+    status?: number;
+    message?: string;
+    errors?: Record<string, string>;
+  };
+
 
   function update(k: string, v: string) {
     setForm((f) => ({ ...f, [k]: v }));
   }
 
   async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
+      e.preventDefault();
+      setError(null);
 
-    if (form.password !== form.confirm) {
-      setError("Las contraseñas no coinciden.");
-      return;
-    }
-
-    setLoading(true);
-    try {
-      await register({
-        nombre: form.nombre,
-        apellidos: form.apellidos,
-        email: form.email,
-        password: form.password,
-        alias: form.alias,
-      });
-      // Registro OK -> ir a login (C6.2)
-      nav("/login");
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError("Error al crear la cuenta.");
+      if (form.password !== form.confirm) {
+        setError("Las contraseñas no coinciden.");
+        return;
       }
-    } finally {
-      setLoading(false);
-    }
+
+      setLoading(true);
+      try {
+          await register({
+              nombre: form.nombre,
+              apellidos: form.apellidos,
+              email: form.email,
+              password: form.password,
+              alias: form.alias,
+          });
+          nav(PATHS.LOGIN);
+      } catch (err: unknown) {
+          if (err && typeof err === "object") {
+            const e = err as ApiError;
+
+            // Validación: { errors: { campo: "mensaje" } }
+            if (e.errors) {
+              const first = Object.values(e.errors)[0];
+              setError(String(first));
+              return;
+            }
+
+            // Conflicto/otros: { message: "..." }
+            if (e.message) {
+              setError(String(e.message));
+              return;
+            }
+          }
+      setError("Error al crear la cuenta.");
+      } finally {
+          setLoading(false);
+      }
   }
 
   return (
@@ -75,7 +93,7 @@ export default function Register() {
             </form>
 
             <p style={{ marginTop: 12 }}>
-              ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>
+              ¿Ya tienes cuenta? <Link to={PATHS.LOGIN}>Inicia sesión</Link>
             </p>
             </div>
           </div>

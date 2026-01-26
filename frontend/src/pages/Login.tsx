@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { PATHS } from "../routes/paths";
 
 export default function Login() {
   return (
@@ -8,10 +9,10 @@ export default function Login() {
           <div className="auth-stack">
             <div className="auth-title">Thief King</div>
             <div className="auth-card">
-            <h1>Iniciar sesión</h1>
+              <h1>Iniciar sesión</h1>
             <p>(C6.2 se implementa después)</p>
             <p>
-              ¿No tienes cuenta? <Link to="/register">Crear cuenta</Link>
+              ¿No tienes cuenta? <Link to={PATHS.REGISTER}>Crear cuenta</Link>
             </p>
           </div>
           </div>

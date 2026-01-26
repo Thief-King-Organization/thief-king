@@ -1,4 +1,5 @@
 import { apiFetch } from "./api";
+import { API_ENDPOINTS } from "./endpoints";
 
 export type RegisterRequest = {
   nombre: string;
@@ -17,7 +18,7 @@ export type ProfileResponse = {
 };
 
 export function register(req: RegisterRequest) {
-  return apiFetch<ProfileResponse>("/api/auth/register", {
+  return apiFetch<ProfileResponse>(API_ENDPOINTS.AUTH.REGISTER, {
     method: "POST",
     body: JSON.stringify(req),
   });
