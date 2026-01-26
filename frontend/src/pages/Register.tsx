@@ -51,27 +51,36 @@ export default function Register() {
   }
 
   return (
-    <div style={{ maxWidth: 420, margin: "40px auto" }}>
-      <h1>Crear cuenta</h1>
+    <div className="auth-bg">
+      <div className="auth-overlay">
+        <div className="auth-center">
+          <div className="auth-stack">
+            <div className="auth-title">Thief King</div>
+            <div className="auth-card">
+            <h1>Crear cuenta</h1>
 
-      <form onSubmit={onSubmit} style={{ display: "grid", gap: 10 }}>
-        <input placeholder="Nombre" value={form.nombre} onChange={(e) => update("nombre", e.target.value)} required />
-        <input placeholder="Apellidos" value={form.apellidos} onChange={(e) => update("apellidos", e.target.value)} required />
-        <input placeholder="Email" type="email" value={form.email} onChange={(e) => update("email", e.target.value)} required />
-        <input placeholder="Contraseña" type="password" value={form.password} onChange={(e) => update("password", e.target.value)} required />
-        <input placeholder="Confirmar contraseña" type="password" value={form.confirm} onChange={(e) => update("confirm", e.target.value)} required />
-        <input placeholder="Alias" value={form.alias} onChange={(e) => update("alias", e.target.value)} required />
+            <form onSubmit={onSubmit} style={{ display: "grid", gap: 10 }}>
+              <input className="auth-input" placeholder="Nombre" value={form.nombre} onChange={(e) => update("nombre", e.target.value)} required />
+              <input className="auth-input" placeholder="Apellidos" value={form.apellidos} onChange={(e) => update("apellidos", e.target.value)} required />
+              <input className="auth-input" placeholder="Email" type="email" value={form.email} onChange={(e) => update("email", e.target.value)} required />
+              <input className="auth-input" placeholder="Contraseña" type="password" value={form.password} onChange={(e) => update("password", e.target.value)} required />
+              <input className="auth-input" placeholder="Confirmar contraseña" type="password" value={form.confirm} onChange={(e) => update("confirm", e.target.value)} required />
+              <input className="auth-input" placeholder="Alias" value={form.alias} onChange={(e) => update("alias", e.target.value)} required />
 
-        {error && <p style={{ color: "crimson" }}>{error}</p>}
+              {error && <p style={{ color: "crimson" }}>{error}</p>}
 
-        <button disabled={loading} type="submit">
-          {loading ? "Creando..." : "Crear cuenta"}
-        </button>
-      </form>
+              <button className="auth-btn" disabled={loading} type="submit">
+                {loading ? "Creando..." : "Crear cuenta"}
+              </button>
+            </form>
 
-      <p style={{ marginTop: 12 }}>
-        ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>
-      </p>
+            <p style={{ marginTop: 12 }}>
+              ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>
+            </p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
