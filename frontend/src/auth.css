@@ -1,0 +1,103 @@
+.auth-bg {
+    width: 100vw;
+    height: 100vh;
+    background-image: url("/fondo_inicio_sesion.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    position: relative;
+}
+
+.auth-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    display: flex;
+    flex-direction: column;
+}
+
+.auth-header {
+    padding: 28px 40px;
+    color: white;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.8);
+}
+
+.auth-center {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.auth-card {
+    text-align:center;
+    width: 420px;
+    background: rgba(20, 20, 20, 0.75);
+    border: 1px solid rgba(255,255,255,0.12);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 28px;
+    color: white;
+    box-shadow: 0 12px 45px rgba(0,0,0,0.6);
+}
+
+.auth-card h1 {
+    margin: 0 0 14px 0;
+    font-size: 26px;
+}
+
+.auth-card p {
+    margin: 0 0 18px 0;
+    opacity: 0.85;
+}
+
+.auth-card a {
+    color: #7aa2ff;
+    text-decoration: none;
+}
+.auth-card a:hover {
+    text-decoration: underline;
+}
+
+.auth-form {
+    display: grid;
+    gap: 12px;
+}
+
+.auth-input {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(0,0,0,0.35);
+    color: white;
+    outline: none;
+}
+.auth-input:focus {
+    border-color: rgba(122,162,255,0.6);
+}
+
+.auth-btn {
+    margin-top: 6px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-weight: 700;
+}
+.auth-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.auth-title {
+    text-align: center ;
+    font-family: "Pirata One", serif;
+    font-size: 64px;
+    letter-spacing: 2px;
+    color: white;
+    text-shadow: 0 6px 24px rgba(0,0,0,0.85);
+}
