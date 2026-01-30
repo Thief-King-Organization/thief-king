@@ -10,3 +10,10 @@ spring:
   docker:
     compose:
       enabled: false
+
+jwt:
+  secret: ${JWT_SECRET:secret}
+  expiration: ${JWT_EXPIRATION:86400} 
+
+cors:
+  allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
