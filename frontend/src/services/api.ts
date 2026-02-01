@@ -1,31 +1,46 @@
 export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
 
+import { LS_TOKEN } from "../auth/authStorage";
+
 export async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
+  const token = localStorage.getItem(LS_TOKEN);
+  
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(options?.headers as Record<string, string>),
+  };
+
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
   const res = await fetch(`${API_BASE_URL}${path}`, {
-    headers: { "Content-Type": "application/json", ...(options?.headers ?? {}) },
     ...options,
+    headers,
   });
 
   if (!res.ok) {
-    const contentType = res.headers.get("content-type") ?? "";
-
-    // Si el backend devuelve JSON (ideal), lo parseamos
-    if (contentType.includes("application/json")) {
-      const data = await res.json(); // ej: { message, errors }
-      throw { status: res.status, ...data };
+    if (res.status === 401 || res.status === 403) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("profile");
+        globalThis.location.href = "/login"; 
     }
 
-    // Si no es JSON, fallback a texto
+    const contentType = res.headers.get("content-type") ?? "";
+    if (contentType.includes("application/json")) {
+      const data = await res.json();
+      const error = new Error(data?.message ?? `HTTP ${res.status}`);
+      throw Object.assign(error, { status: res.status, ...data });
+    }
     const text = await res.text();
-    throw { status: res.status, message: text || `HTTP ${res.status}` };
+    const error = new Error(text || `HTTP ${res.status}`);
+    throw Object.assign(error, { status: res.status });
   }
 
-  // Si NO hay contenido (204), evita res.json() que revienta
   if (res.status === 204) {
     return undefined as T;
   }
 
   return (await res.json()) as T;
 }
-
