@@ -1,5 +1,5 @@
 export const PATHS = {
     LOGIN: "/login",
     REGISTER: "/register",
-    HOME: "/",
+    HOME: "/home",
 } as const;

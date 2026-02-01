@@ -9,6 +9,11 @@ export type RegisterRequest = {
   alias: string;
 };
 
+export type LoginRequest = {
+  identificador: string;
+  password: string;
+};
+
 export type ProfileResponse = {
   id: number;
   nombre: string;
@@ -17,8 +22,20 @@ export type ProfileResponse = {
   alias: string;
 };
 
+export type AuthResponse = {
+  token: string;
+  user: ProfileResponse;
+};
+
 export function register(req: RegisterRequest) {
   return apiFetch<ProfileResponse>(API_ENDPOINTS.AUTH.REGISTER, {
+    method: "POST",
+    body: JSON.stringify(req),
+  });
+}
+
+export function login(req: LoginRequest) {
+  return apiFetch<AuthResponse>(API_ENDPOINTS.AUTH.LOGIN, {
     method: "POST",
     body: JSON.stringify(req),
   });

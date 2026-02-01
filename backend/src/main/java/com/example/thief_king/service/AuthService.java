@@ -1,24 +1,29 @@
 package com.example.thief_king.service;
 
+import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.example.thief_king.model.dto.AuthResponse;
+import com.example.thief_king.model.dto.LoginRequestDTO;
 import com.example.thief_king.model.dto.ProfileResponse;
 import com.example.thief_king.model.dto.RegisterRequestDTO;
 import com.example.thief_king.model.entity.Jugador;
-import com.example.thief_king.repository.JugadorRepository;
 
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import static org.springframework.http.HttpStatus.CONFLICT;
+
 @Service
 public class AuthService {
-    private final JugadorRepository jugadorRepository;
+    private final JugadorService jugadorService;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
-    public AuthService(JugadorRepository jugadorRepository, PasswordEncoder passwordEncoder) {
-        this.jugadorRepository = jugadorRepository;
+    public AuthService(JugadorService jugadorService, PasswordEncoder passwordEncoder, JwtService jwtService) {
+        this.jugadorService = jugadorService;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     @Transactional
@@ -26,10 +31,10 @@ public class AuthService {
         String email = req.email().trim().toLowerCase();
         String alias = req.alias().trim();
 
-        if (jugadorRepository.existsByEmail(email)) {
+        if (jugadorService.existsByEmail(email)) {
             throw new ResponseStatusException(CONFLICT, "El email ya está en uso.");
         }
-        if (jugadorRepository.existsByAlias(alias)) {
+        if (jugadorService.existsByAlias(alias)) {
             throw new ResponseStatusException(CONFLICT, "El alias ya está en uso.");
         }
 
@@ -44,8 +49,8 @@ public class AuthService {
                 alias
         );
 
-        Jugador saved = jugadorRepository.save(jugador);
-
+        jugadorService.save(jugador);
+        Jugador saved = jugadorService.getJugadorByEmail(email).orElseThrow();
         return new ProfileResponse(
                 saved.getId(),
                 saved.getNombre(),
@@ -54,4 +59,32 @@ public class AuthService {
                 saved.getAlias()
         );
     }
+
+    public AuthResponse login(LoginRequestDTO req) {
+        String identificador = req.identificador().trim();
+        String password = req.password();
+        
+        Jugador jugador = (identificador.contains("@"))
+            ? jugadorService.getJugadorByEmail(identificador.trim().toLowerCase())
+                .orElseThrow(() -> new ResponseStatusException(UNAUTHORIZED, "Credenciales inválidas."))
+            : jugadorService.getJugadorByAlias(identificador)
+                .orElseThrow(() -> new ResponseStatusException(UNAUTHORIZED, "Credenciales inválidas."));
+
+        if (!passwordEncoder.matches(password, jugador.getPassword())) {
+            throw new ResponseStatusException(UNAUTHORIZED, "Credenciales inválidas.");
+        }
+
+        String token = jwtService.generateTokenFromEmail(jugador.getEmail());
+
+        ProfileResponse profile = new ProfileResponse(
+            jugador.getId(),
+            jugador.getNombre(),
+            jugador.getApellidos(),
+            jugador.getEmail(),
+            jugador.getAlias()
+        );
+        
+        return new AuthResponse(token, profile);
+    }
+
 }

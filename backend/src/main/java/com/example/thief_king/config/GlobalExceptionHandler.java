@@ -19,7 +19,6 @@ public class GlobalExceptionHandler {
         }
         return Map.of(
                 "message", "Validación fallida",
-                "errors", fieldErrors
-        );
+                "errors", fieldErrors);
     }
 }
