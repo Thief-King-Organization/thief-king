@@ -1,4 +1,4 @@
-package com.example.thief_king.service;
+package com.example.thief_king.Service;
 
 import com.example.thief_king.mapper.JugadorMapper;
 import com.example.thief_king.model.dto.ChangePasswordRequestDTO;
@@ -6,6 +6,7 @@ import com.example.thief_king.model.dto.ProfileResponse;
 import com.example.thief_king.model.dto.UpdateProfileRequestDTO;
 import com.example.thief_king.model.entity.Jugador;
 import com.example.thief_king.repository.JugadorRepository;
+import com.example.thief_king.service.JugadorService;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -325,4 +326,39 @@ class JugadorServiceTest {
             
         assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
     }
+
+    @Test
+    void deleteByEmailDeletesUserWhenExists() {
+        // GIVEN
+        String email = "juan@correo.com";
+        Jugador jugador = new Jugador(1, "Juan", "Pérez", email, "HASH", "juanito");
+
+        when(jugadorRepository.findByEmail(email)).thenReturn(Optional.of(jugador));
+
+        // WHEN
+        jugadorService.deleteByEmail(email);
+
+        // THEN
+        verify(jugadorRepository).findByEmail(email);
+        verify(jugadorRepository).delete(jugador);
+    }
+
+    @Test
+    void deleteByEmailThrows404WhenUserNotFound() {
+        // GIVEN
+        String email = "noexiste@correo.com";
+        when(jugadorRepository.findByEmail(email)).thenReturn(Optional.empty());
+
+        // WHEN
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> jugadorService.deleteByEmail(email));
+
+        // THEN
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        assertEquals("Usuario no encontrado", ex.getReason()); // ajusta si tu mensaje es distinto
+
+        verify(jugadorRepository).findByEmail(email);
+        verify(jugadorRepository, never()).delete(any(Jugador.class));
+    }
+
 }

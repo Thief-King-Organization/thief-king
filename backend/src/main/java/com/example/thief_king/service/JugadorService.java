@@ -154,4 +154,11 @@ public class JugadorService {
         jugador.setPassword(passwordEncoder.encode(request.newPassword()));
         jugadorRepository.save(jugador);
     }
+
+    @Transactional
+    public void deleteByEmail(String email) {
+        Jugador jugador = jugadorRepository.findByEmail(email)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
+        jugadorRepository.delete(jugador);
+    }
 }
