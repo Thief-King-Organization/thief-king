@@ -22,7 +22,7 @@ export async function apiFetch<T>(path: string, options?: RequestInit): Promise<
 
   if (!res.ok) {
     if (res.status === 401 || res.status === 403) {
-        localStorage.removeItem("token");
+        localStorage.removeItem(LS_TOKEN);
         localStorage.removeItem("profile");
         globalThis.location.href = "/login"; 
     }
