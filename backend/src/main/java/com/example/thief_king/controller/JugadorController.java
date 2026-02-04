@@ -1,24 +1,57 @@
 package com.example.thief_king.controller;
 
+import com.example.thief_king.model.entity.Jugador;
+import com.example.thief_king.mapper.JugadorMapper;
+import com.example.thief_king.model.dto.ChangePasswordRequestDTO;
 import com.example.thief_king.model.dto.ProfileResponse;
-import com.example.thief_king.service.JugadorService;
+import com.example.thief_king.model.dto.UpdateProfileRequestDTO;
+import com.example.thief_king.service.AuthService;
+import com.example.thief_king.service.JugadorService; 
+import jakarta.validation.Valid;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/player")
 public class JugadorController {
 
+    private final AuthService authService;
     private final JugadorService jugadorService;
+    private final JugadorMapper jugadorMapper;
 
-    public JugadorController(JugadorService jugadorService) {
+    public JugadorController(AuthService authService, JugadorService jugadorService, JugadorMapper jugadorMapper) {
+        this.authService = authService;
         this.jugadorService = jugadorService;
+        this.jugadorMapper = jugadorMapper;
     }
 
     @GetMapping("/profile")
-    public ProfileResponse getMyProfile(Authentication authentication) {
-        return jugadorService.getProfileByEmail(authentication.getName());
+    public ResponseEntity<ProfileResponse> getProfile(Authentication authentication) {
+        Jugador jugador = jugadorService.getJugadorByEmail(authentication.getName())
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
+            
+        return ResponseEntity.ok(jugadorMapper.toProfileResponse(jugador));
+    }
+
+    @PutMapping("/profile")
+    public ResponseEntity<ProfileResponse> updateProfile(
+            Authentication authentication,
+            @RequestBody @Valid UpdateProfileRequestDTO request) {
+        
+        ProfileResponse response = authService.updateProfile(authentication.getName(), request);
+        return ResponseEntity.ok(response);
+    }
+    
+    @PutMapping("/password")
+    public ResponseEntity<Void> changePassword(
+            Authentication authentication,
+            @RequestBody @Valid ChangePasswordRequestDTO request) {
+        
+        authService.changePassword(authentication.getName(), request);
+        return ResponseEntity.ok().build();
     }
 }
