@@ -296,8 +296,6 @@ class JugadorServiceTest {
         verify(jugadorRepository, never()).save(any()); // ¡Importante! Asegurar que no se guardó nada
     }
 
-    // --- TESTS DE CAMBIO DE CONTRASEÑA ---
-
     @Test
     void changePasswordSuccess() {
         // GIVEN

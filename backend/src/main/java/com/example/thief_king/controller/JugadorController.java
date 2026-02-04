@@ -5,7 +5,6 @@ import com.example.thief_king.mapper.JugadorMapper;
 import com.example.thief_king.model.dto.ChangePasswordRequestDTO;
 import com.example.thief_king.model.dto.ProfileResponse;
 import com.example.thief_king.model.dto.UpdateProfileRequestDTO;
-import com.example.thief_king.service.AuthService;
 import com.example.thief_king.service.JugadorService; 
 import jakarta.validation.Valid;
 
@@ -19,12 +18,10 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/player")
 public class JugadorController {
 
-    private final AuthService authService;
     private final JugadorService jugadorService;
     private final JugadorMapper jugadorMapper;
 
-    public JugadorController(AuthService authService, JugadorService jugadorService, JugadorMapper jugadorMapper) {
-        this.authService = authService;
+    public JugadorController(JugadorService jugadorService, JugadorMapper jugadorMapper) {
         this.jugadorService = jugadorService;
         this.jugadorMapper = jugadorMapper;
     }
@@ -42,7 +39,7 @@ public class JugadorController {
             Authentication authentication,
             @RequestBody @Valid UpdateProfileRequestDTO request) {
         
-        ProfileResponse response = authService.updateProfile(authentication.getName(), request);
+        ProfileResponse response = jugadorService.updateProfile(authentication.getName(), request);
         return ResponseEntity.ok(response);
     }
     
@@ -51,7 +48,7 @@ public class JugadorController {
             Authentication authentication,
             @RequestBody @Valid ChangePasswordRequestDTO request) {
         
-        authService.changePassword(authentication.getName(), request);
-        return ResponseEntity.ok().build();
+        jugadorService.changePassword(authentication.getName(), request);
+        return ResponseEntity.noContent().build();
     }
 }

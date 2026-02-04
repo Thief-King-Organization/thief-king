@@ -10,7 +10,7 @@ import lombok.*;
 @Setter
 @NoArgsConstructor
 @DiscriminatorValue("JUGADOR")
-public class Jugador extends Usuario{
+public class Jugador extends Usuario {
     
     @Column(nullable=false, unique=true)
     @NotBlank
