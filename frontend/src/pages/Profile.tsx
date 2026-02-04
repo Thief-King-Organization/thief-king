@@ -32,12 +32,12 @@ const Profile: React.FC = () => {
 
                     <div className="info-parchment">
                         <div className="info-field">
-                            <span>Nombre Real</span>
-                            <p>{user?.nombre} {user?.apellidos}</p>
+                            <label id="real-name-label">Nombre Real</label>
+                            <p aria-labelledby="real-name-label">{user?.nombre} {user?.apellidos}</p>
                         </div>
                         <div className="info-field">
-                            <span>Contacto (Email)</span>
-                            <p>{user?.email}</p>
+                            <label id="contact-email-label">Contacto (Email)</label>
+                            <p aria-labelledby="contact-email-label">{user?.email}</p>
                         </div>
                     </div>
                 </main>
