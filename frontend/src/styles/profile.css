@@ -1,5 +1,3 @@
-/* --- Contenedor Pantalla Completa --- */
-/* Fondo semitransparente para oscurecer la ciudad de fondo y dar foco al perfil */
 .profile-screen {
     width: 100vw;
     height: 100vh;
@@ -255,4 +253,139 @@
         margin: 1rem;
         align-self: flex-start;
     }
+}
+
+.guild-input {
+    background: transparent;
+    border: none;
+    border-bottom: 1px dashed var(--tk-gold-muted);
+    color: var(--tk-gold-bright);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 1.1rem;
+    padding: 0.2rem 0;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.3s, color 0.3s;
+    text-transform: none;
+    font-variant: normal;
+}
+
+.guild-input:focus {
+    border-color: var(--tk-gold-bright);
+    background: rgba(200, 169, 81, 0.1);
+    box-shadow: 0 0 10px rgba(200, 169, 81, 0.2);
+}
+
+.error-text {
+    font-size: 0.7rem;
+    color: var(--tk-red-blood);
+    margin-top: 2px;
+}
+
+/* --- Mensajes de Estado (Alertas) --- */
+.status-msg {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+
+    z-index: 10000;
+
+    min-width: 260px;
+    max-width: 360px;
+    padding: 0.75rem 1.25rem;
+
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    font-family: 'Cinzel', serif;
+
+    box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+
+    animation: toastIn 0.35s ease forwards;
+}
+
+@keyframes toastIn {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.status-msg.hide {
+    animation: toastOut 0.4s ease forwards;
+}
+
+@keyframes toastOut {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+}
+
+.status-msg.success {
+    background: rgba(34, 78, 44, 0.9); /* fondo casi sólido */
+    border: 1px solid #28a745;
+    color: #eafff1; /* texto casi blanco verdoso */
+}
+
+.status-msg.error {
+    background: rgba(138, 35, 35, 0.4);
+    border: 1px solid var(--tk-red-blood);
+    color: #ffd1d1;
+}
+
+/* --- Variaciones de Botones del Footer --- */
+
+/* Botón Secundario (Seguridad) */
+.action-btn-small.secondary {
+    border-color: rgba(200, 169, 81, 0.4);
+    color: var(--tk-gold-muted);
+}
+.action-btn-small.secondary:hover {
+    background: rgba(200, 169, 81, 0.1);
+}
+
+/* Botón Confirmar (Verde/Dorado) */
+.action-btn-small.confirm {
+    border-color: #28a745;
+    color: #1f6f3b;
+    font-weight: bold;
+}
+.action-btn-small.confirm:hover {
+    background: rgba(40, 167, 69, 0.2);
+    box-shadow: 0 0 10px rgba(40, 167, 69, 0.3);
+}
+
+/* Botón Cancelar (Gris) */
+.action-btn-small.cancel {
+    border-color: #666;
+    color: #aaa;
+}
+.action-btn-small.cancel:hover {
+    border-color: #999;
+    color: #fff;
+}
+
+.action-btn-small:disabled {
+    background: rgba(100, 100, 100, 0.2);
+    border-color: var(--tk-text-muted);
+    color: var(--tk-text-muted);
+    cursor: not-allowed;
+    box-shadow: none;
+    opacity: 0.6;
+    transform: none;
+}
+
+.action-btn-small:disabled:hover {
+    background: rgba(100, 100, 100, 0.2);
+    color: var(--tk-text-muted);
+    box-shadow: none;
 }

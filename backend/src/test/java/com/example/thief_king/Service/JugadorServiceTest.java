@@ -1,9 +1,11 @@
-package com.example.thief_king.Service;
+package com.example.thief_king.service;
 
+import com.example.thief_king.mapper.JugadorMapper;
+import com.example.thief_king.model.dto.ChangePasswordRequestDTO;
 import com.example.thief_king.model.dto.ProfileResponse;
+import com.example.thief_king.model.dto.UpdateProfileRequestDTO;
 import com.example.thief_king.model.entity.Jugador;
 import com.example.thief_king.repository.JugadorRepository;
-import com.example.thief_king.service.JugadorService;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
@@ -28,6 +31,12 @@ class JugadorServiceTest {
 
     @Mock
     private JugadorRepository jugadorRepository;
+
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
+    @Mock
+    private JugadorMapper jugadorMapper;
 
     @InjectMocks
     private JugadorService jugadorService;
@@ -214,6 +223,8 @@ class JugadorServiceTest {
         String email = "juan@correo.com";
         Jugador jugador = new Jugador(1, "Juan", "Pérez", email, "HASH", "juanito");
         when(jugadorRepository.findByEmail(email)).thenReturn(Optional.of(jugador));
+        ProfileResponse expectedResponse = new ProfileResponse(1, "Juan", "Pérez", email, "juanito");
+        when(jugadorMapper.toProfileResponse(jugador)).thenReturn(expectedResponse);
 
         // WHEN
         ProfileResponse res = jugadorService.getProfileByEmail(email);
@@ -241,5 +252,77 @@ class JugadorServiceTest {
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
         assertEquals("Ladrón no encontrado", ex.getReason());
         verify(jugadorRepository).findByEmail(email);
+    }
+
+    @Test
+    void updateProfileSuccess() {
+        // GIVEN
+        String email = "juan@test.com";
+        Jugador jugador = new Jugador(1, "Juan", "P", email, "pass", "juan_alias");
+        ProfileResponse expectedResponse = new ProfileResponse(1, "NuevoNombre", "P", email, "NuevoAlias");
+
+        when(jugadorRepository.findByEmail(email)).thenReturn(Optional.of(jugador));
+        when(jugadorRepository.existsByAliasAndIdNot("NuevoAlias", 1)).thenReturn(false);
+        
+        when(jugadorMapper.toProfileResponse(any(Jugador.class))).thenReturn(expectedResponse);
+
+        UpdateProfileRequestDTO request = new UpdateProfileRequestDTO("NuevoNombre", null, null, "NuevoAlias");
+
+        // WHEN
+        ProfileResponse actualResponse = jugadorService.updateProfile(email, request);
+
+        // THEN
+        assertEquals("NuevoNombre", actualResponse.nombre()); // Verificamos el DTO devuelto
+        verify(jugadorRepository).save(jugador); // Verificamos que se guardó
+        verify(jugadorMapper).toProfileResponse(jugador); // Verificamos que se usó el mapper
+    }
+
+    @Test
+    void updateProfileFailsIfEmailTakenByOther() {
+        // GIVEN
+        Jugador jugador = new Jugador(1, "Juan", "P", "juan@test.com", "pass", "juan");
+        when(jugadorRepository.findByEmail("juan@test.com")).thenReturn(Optional.of(jugador));
+        
+        // Simulamos conflicto: el email nuevo ya existe en otro ID
+        when(jugadorRepository.existsByEmailAndIdNot("ocupado@test.com", 1)).thenReturn(true);
+
+        UpdateProfileRequestDTO request = new UpdateProfileRequestDTO(null, null, "ocupado@test.com", null);
+
+        // WHEN & THEN
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class, 
+            () -> jugadorService.updateProfile("juan@test.com", request));
+        
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+        verify(jugadorRepository, never()).save(any()); // ¡Importante! Asegurar que no se guardó nada
+    }
+
+    @Test
+    void changePasswordSuccess() {
+        // GIVEN
+        String email = "juan@test.com";
+        Jugador jugador = new Jugador(1, "Juan", "P", email, "HASH_OLD", "juan");
+        
+        when(jugadorRepository.findByEmail(email)).thenReturn(Optional.of(jugador));
+        when(passwordEncoder.matches("OldPass", "HASH_OLD")).thenReturn(true);
+        when(passwordEncoder.encode("NewPass1!")).thenReturn("HASH_NEW");
+
+        ChangePasswordRequestDTO request = new ChangePasswordRequestDTO("OldPass", "NewPass1!", "NewPass1!");
+
+        // WHEN
+        jugadorService.changePassword(email, request);
+
+        // THEN
+        verify(jugadorRepository).save(jugador);
+        verify(passwordEncoder).encode("NewPass1!");
+    }
+
+    @Test
+    void changePasswordFailsIfConfirmationMismatch() {
+        ChangePasswordRequestDTO request = new ChangePasswordRequestDTO("Old", "New", "Diferente");
+        
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class, 
+            () -> jugadorService.changePassword("email", request));
+            
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
     }
 }

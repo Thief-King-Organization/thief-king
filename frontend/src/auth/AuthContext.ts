@@ -7,6 +7,7 @@ export type AuthContextValue = {
   isAuthenticated: boolean;
   login: (req: LoginRequest) => Promise<void>;
   logout: () => void;
+  updateUser: (user: ProfileResponse) => void;
 };
 
 export const AuthContext = createContext<AuthContextValue | undefined>(undefined);

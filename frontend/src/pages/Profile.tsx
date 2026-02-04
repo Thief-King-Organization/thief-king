@@ -1,15 +1,47 @@
 import React from 'react';
-import { useAuth } from '../auth/useAuth';
 import { useNavigate } from 'react-router-dom';
 import { PATHS } from '../routes/paths';
-import '../profile.css';
+import { useProfile } from './profile/useProfile';
+import { ProfileHeaderInfo, ProfileViewMode, ProfileEditMode, ProfilePassMode } from './profile/ProfileParts';
+import '../styles/profile.css';
+// Asegúrate de que el nombre del archivo coincida (GameModal.tsx o Modal.tsx)
+import { Modal } from '../components/Modal'; 
 
 const Profile: React.FC = () => {
-    const { user } = useAuth();
     const navigate = useNavigate();
+
+    const {
+        user, mode, setMode, loading, msg, fieldErrors,
+        profileForm, setProfileForm, passForm, setPassForm,
+        handleUpdate,
+        handleChangePass,
+        showEmailWarning,
+        setShowEmailWarning,
+        executeUpdate,
+        hasChanges
+    } = useProfile();
 
     return (
         <div className="profile-screen">
+            <Modal
+                isOpen={showEmailWarning}
+                title="¡Alto ahí!"
+                variant="danger"
+                confirmText="Sí, cambiar y salir"
+                cancelText="Mejor me quedo"
+                onConfirm={executeUpdate}   
+                onCancel={() => setShowEmailWarning(false)}
+            >
+                <p>
+                    Cambiar tu correo electrónico es un asunto serio en el Gremio.
+                    <br /><br />
+                    <strong>Tu sesión se cerrará inmediatamente</strong> para verificar tu nueva identidad.
+                    <br /><br />
+                    ¿Deseas continuar?
+                </p>
+            </Modal>
+
+            {/* Botón Volver */}
             <button className="back-btn" onClick={() => navigate(PATHS.HOME)}>
                 ← VOLVER A LA GUARIDA
             </button>
@@ -17,34 +49,60 @@ const Profile: React.FC = () => {
             <div className="guild-sheet-container">
                 <header className="guild-header">
                     <h1 className="pirata-title">Ficha del Gremio</h1>
-                    <div className="divider-gold"></div>
+                    <div className="divider-gold" />
                 </header>
 
                 <main className="guild-body">
-                    {/* Avatar estilizado */}
-                    <div className="avatar-section">
-                        <div className="avatar-frame">
-                            <span className="avatar-letter">{user?.alias?.[0] || 'T'}</span>
+                    {msg && (
+                        <div className={`status-msg ${msg.type} ${msg.hide ? 'hide' : ''}`}>
+                            {msg.text}
                         </div>
-                        <h2 className="alias-display">{user?.alias}</h2>
-                        <span className="rank-label">Ladrón Novato</span>
-                    </div>
+                    )}
+                    <ProfileHeaderInfo alias={user?.alias} mode={mode} />
 
-                    <div className="info-parchment">
-                        <div className="info-field">
-                            <label id="real-name-label">Nombre Real</label>
-                            <p aria-labelledby="real-name-label">{user?.nombre} {user?.apellidos}</p>
-                        </div>
-                        <div className="info-field">
-                            <label id="contact-email-label">Contacto (Email)</label>
-                            <p aria-labelledby="contact-email-label">{user?.email}</p>
-                        </div>
-                    </div>
+                    {mode === 'VIEW' && <ProfileViewMode user={user} />}
+                    
+                    {mode === 'EDIT' && (
+                        <ProfileEditMode 
+                            form={profileForm} 
+                            setForm={setProfileForm} 
+                            errors={fieldErrors} 
+                        />
+                    )}
+                    
+                    {mode === 'PASSWORD' && (
+                        <ProfilePassMode 
+                            form={passForm} 
+                            setForm={setPassForm} 
+                            errors={fieldErrors} 
+                        />
+                    )}
                 </main>
 
                 <footer className="guild-footer">
-                    <button className="action-btn-small">Editar Datos</button>
-                    <button className="action-btn-danger">Abandonar Gremio</button>
+                    {mode === 'VIEW' ? (
+                        <>
+                            <button className="action-btn-small" onClick={() => setMode('EDIT')}>
+                                Editar Datos
+                            </button>
+                            <button className="action-btn-small secondary" onClick={() => setMode('PASSWORD')}>
+                                Seguridad
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <button
+                                className="action-btn-small confirm"
+                                onClick={mode === 'EDIT' ? handleUpdate : handleChangePass}
+                                disabled={loading || !hasChanges}
+                            >
+                                {loading ? 'Guardando...' : 'Confirmar Cambios'}
+                            </button>
+                            <button className="action-btn-small cancel" onClick={() => setMode('VIEW')}>
+                                Cancelar
+                            </button>
+                        </>
+                    )}
                 </footer>
             </div>
         </div>

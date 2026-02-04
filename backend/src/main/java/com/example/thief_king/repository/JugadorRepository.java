@@ -16,4 +16,7 @@ public interface JugadorRepository extends JpaRepository<Jugador, Integer> {
     
     @Query("SELECT j FROM Jugador j WHERE j.email = :identificador OR j.alias = :identificador")
     Optional<Jugador> findByIdentificador(String identificador);
+
+    boolean existsByEmailAndIdNot(String email, Integer id);
+    boolean existsByAliasAndIdNot(String alias, Integer id);
 }
