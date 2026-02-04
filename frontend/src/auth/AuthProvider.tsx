@@ -1,27 +1,41 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect, useCallback } from "react";
 import { AuthContext, type AuthContextValue } from "./AuthContext";
 import { login as apiLogin, type LoginRequest, type ProfileResponse } from "../services/auth";
 import { LS_TOKEN, LS_USER, loadToken, loadUser } from "./authStorage";
-import type { AuthResponse } from "../services/auth";
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+export function AuthProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   const [token, setToken] = useState<string | null>(() => loadToken());
   const [user, setUser] = useState<ProfileResponse | null>(() => loadUser<ProfileResponse>());
 
   async function login(req: LoginRequest) {
-    const res = (await apiLogin(req)) as unknown as AuthResponse;
+    const res = await apiLogin(req); 
     localStorage.setItem(LS_TOKEN, res.token);
     localStorage.setItem(LS_USER, JSON.stringify(res.user));
     setToken(res.token);
     setUser(res.user);
   }
 
-  function logout() {
+  const logout = useCallback(() => {
     localStorage.removeItem(LS_TOKEN);
     localStorage.removeItem(LS_USER);
     setToken(null);
     setUser(null);
-  }
+  }, []);
+
+  const updateUser = (updatedUser: ProfileResponse) => {
+    localStorage.setItem(LS_USER, JSON.stringify(updatedUser));
+    setUser(updatedUser);
+  };
+
+  useEffect(() => {
+    const handleLogout = () => logout();
+    
+    globalThis.addEventListener("auth:logout", handleLogout);
+    
+    return () => {
+      globalThis.removeEventListener("auth:logout", handleLogout);
+    };
+  }, [logout]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -30,8 +44,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isAuthenticated: !!token,
       login,
       logout,
+      updateUser
     }),
-    [token, user]
+    [token, user, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
