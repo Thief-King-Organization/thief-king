@@ -1,14 +1,17 @@
 package com.example.thief_king.service;
 
 import static org.springframework.http.HttpStatus.UNAUTHORIZED;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.example.thief_king.mapper.JugadorMapper;
 import com.example.thief_king.model.dto.AuthResponse;
 import com.example.thief_king.model.dto.LoginRequestDTO;
 import com.example.thief_king.model.dto.ProfileResponse;
 import com.example.thief_king.model.dto.RegisterRequestDTO;
 import com.example.thief_king.model.entity.Jugador;
+
 
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -19,11 +22,15 @@ public class AuthService {
     private final JugadorService jugadorService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final JugadorMapper jugadorMapper;
 
-    public AuthService(JugadorService jugadorService, PasswordEncoder passwordEncoder, JwtService jwtService) {
+
+
+    public AuthService(JugadorService jugadorService, PasswordEncoder passwordEncoder, JwtService jwtService, JugadorMapper jugadorMapper) {
         this.jugadorService = jugadorService;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.jugadorMapper = jugadorMapper;
     }
 
     @Transactional
@@ -51,13 +58,7 @@ public class AuthService {
 
         jugadorService.save(jugador);
         Jugador saved = jugadorService.getJugadorByEmail(email).orElseThrow();
-        return new ProfileResponse(
-                saved.getId(),
-                saved.getNombre(),
-                saved.getApellidos(),
-                saved.getEmail(),
-                saved.getAlias()
-        );
+        return jugadorMapper.toProfileResponse(saved);
     }
 
     public AuthResponse login(LoginRequestDTO req) {
@@ -76,13 +77,7 @@ public class AuthService {
 
         String token = jwtService.generateTokenFromEmail(jugador.getEmail());
 
-        ProfileResponse profile = new ProfileResponse(
-            jugador.getId(),
-            jugador.getNombre(),
-            jugador.getApellidos(),
-            jugador.getEmail(),
-            jugador.getAlias()
-        );
+        ProfileResponse profile = jugadorMapper.toProfileResponse(jugador);
         
         return new AuthResponse(token, profile);
     }
