@@ -1,7 +1,7 @@
 // src/assets/icons/LogoutIcon.tsx
-import React from 'react';
+import type { SVGProps } from 'react';
 
-export const LogoutIcon = (props: React.SVGProps<SVGSVGElement>) => (
+export const LogoutIcon = (props: SVGProps<SVGSVGElement>) => (
     <svg 
         viewBox="0 0 24 24" 
         fill="none" 

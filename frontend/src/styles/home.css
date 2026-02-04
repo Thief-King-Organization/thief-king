@@ -218,7 +218,7 @@
     .logout-btn {
         width: 100%;
         justify-content: center;
-        border-color: var(--tk-red-blood);
+
         opacity: 0.7;
     }
 }

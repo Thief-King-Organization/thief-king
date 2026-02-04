@@ -67,7 +67,7 @@ export default function Home() {
                 onClick={() => setShowLogoutModal(true)}
                 title="Cerrar Sesión"
             >
-                <LogoutIcon width={20} height={20} />
+                <LogoutIcon />
                 <span className="logout-text">Salir</span>
             </button>
         </div>
