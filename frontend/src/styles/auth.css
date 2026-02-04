@@ -74,6 +74,7 @@
 
     /* Quitamos el background-clip para que el color sea sólido */
     background: none;
+    background-clip: border-box;
     -webkit-background-clip: border-box;
     -webkit-text-fill-color: currentColor;
 }
@@ -182,7 +183,7 @@
 .auth-switch button {
     background: none;
     border: none;
-    color: var(--tk-gold-muted);
+    color: var(--tk-gold-bright);
     cursor: pointer;
     font-family: 'Cinzel', serif;
     font-weight: bold;
@@ -198,9 +199,9 @@
 }
 
 .error-message {
-    color: #ff6b6b;
-    background: rgba(138, 35, 35, 0.2);
-    border: 1px solid rgba(138, 35, 35, 0.5);
+    color: #ffd6d6;
+    background: rgba(60, 0, 0, 0.8);
+    border: 1px solid rgba(138, 35, 35, 0.8);
     padding: 0.5rem;
     margin-bottom: 1rem;
     font-size: 0.85rem;
