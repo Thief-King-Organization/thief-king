@@ -2,10 +2,10 @@ export const API_ENDPOINTS = {
     AUTH: {
         REGISTER: "/api/auth/register",
         LOGIN: "/api/auth/login",
-        LOGOUT: "/api/auth/logout",
     },
-    USER: {
-        PROFILE: "/api/user/profile",
-        UPDATE: "/api/user/update",
+    PLAYER: {
+        GET_PROFILE: "/api/player/profile",
+        UPDATE_PROFILE: "/api/player/profile",
+        CHANGE_PASSWORD: "/api/player/password",
     },
-} as const; 
+} as const;

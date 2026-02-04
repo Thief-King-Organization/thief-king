@@ -22,20 +22,13 @@ export async function apiFetch<T>(path: string, options?: RequestInit): Promise<
 
   if (!res.ok) {
     if (res.status === 401 || res.status === 403) {
-        localStorage.removeItem("token");
-        localStorage.removeItem("profile");
-        globalThis.location.href = "/login"; 
+        globalThis.dispatchEvent(new Event("auth:logout"));
     }
-
     const contentType = res.headers.get("content-type") ?? "";
-    if (contentType.includes("application/json")) {
-      const data = await res.json();
-      const error = new Error(data?.message ?? `HTTP ${res.status}`);
-      throw Object.assign(error, { status: res.status, ...data });
-    }
-    const text = await res.text();
-    const error = new Error(text || `HTTP ${res.status}`);
-    throw Object.assign(error, { status: res.status });
+    const data = contentType.includes("application/json") ? await res.json().catch(() => null) : await res.text().catch(() => null);
+
+    const error = new Error((data?.message) ? data.message : `HTTP ${res.status}`);
+    throw Object.assign(error, { status: res.status, ...(typeof data === "object" && data ? data : { raw: data }) });
   }
 
   if (res.status === 204) {
