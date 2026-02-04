@@ -1,0 +1,258 @@
+/* --- Contenedor Pantalla Completa --- */
+/* Fondo semitransparente para oscurecer la ciudad de fondo y dar foco al perfil */
+.profile-screen {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.75); /* Velo oscuro sobre la imagen de fondo */
+    backdrop-filter: blur(4px); /* Un ligero desenfoque para calidad premium */
+    position: relative;
+    padding: 1rem;
+    animation: fadeIn 0.5s ease-out;
+}
+
+/* --- Botón Volver --- */
+.back-btn {
+    position: absolute;
+    top: 2rem;
+    left: 2rem;
+    background: transparent;
+    border: 1px solid var(--tk-gold-muted);
+    color: var(--tk-gold-muted);
+    padding: 0.5rem 1.5rem;
+    font-family: 'Cinzel', serif;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+}
+
+.back-btn:hover {
+    background: var(--tk-gold-muted);
+    color: #000;
+    box-shadow: var(--tk-glow-gold);
+}
+
+/* --- La Ficha del Gremio (Contenedor Principal) --- */
+.guild-sheet-container {
+    background: linear-gradient(180deg, #1a1a20 0%, #0a0a0c 100%);
+    border: 2px solid var(--tk-gold-muted);
+    width: 100%;
+    max-width: 500px;
+    padding: 0; /* El padding lo manejan los hijos para bordes limpios */
+    border-radius: 4px; /* Bordes ligeramente redondeados, pero más rectos que la carta */
+    box-shadow: 
+        0 0 0 4px rgba(0, 0, 0, 0.5), /* Doble borde visual */
+        0 20px 50px rgba(0, 0, 0, 0.9),
+        inset 0 0 60px rgba(0, 0, 0, 0.8);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Esquinas decorativas doradas usando pseudo-elementos */
+.guild-sheet-container::before,
+.guild-sheet-container::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    border: 1px solid var(--tk-gold-muted);
+    top: -6px;
+    left: -6px;
+    width: calc(100% + 12px);
+    height: calc(100% + 12px);
+    opacity: 0.3;
+}
+
+/* --- Cabecera --- */
+.guild-header {
+    text-align: center;
+    padding: 2rem 2rem 1rem 2rem;
+    background: linear-gradient(to bottom, rgba(200, 169, 81, 0.05), transparent);
+}
+
+.pirata-title {
+    font-family: 'Pirata One', cursive;
+    font-size: 3rem;
+    color: #fff;
+    margin: 0;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.divider-gold {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--tk-gold-muted), transparent);
+    margin-top: 1rem;
+    width: 80%;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* --- Cuerpo: Avatar y Datos --- */
+.guild-body {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+/* Avatar */
+.avatar-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.avatar-frame {
+    width: 100px;
+    height: 100px;
+    border: 2px solid var(--tk-gold-muted);
+    border-radius: 50%; /* Círculo perfecto */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #000;
+    box-shadow: 0 0 15px rgba(200, 169, 81, 0.2);
+    margin-bottom: 0.5rem;
+}
+
+.avatar-letter {
+    font-family: 'Pirata One', cursive;
+    font-size: 3.5rem;
+    color: var(--tk-text-parchment);
+}
+
+.alias-display {
+    font-family: 'Pirata One', cursive;
+    font-size: 2rem;
+    color: var(--tk-gold-bright);
+    margin: 0;
+    text-transform: uppercase;
+}
+
+.rank-label {
+    font-size: 0.75rem;
+    color: var(--tk-text-muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 2px;
+}
+
+/* Sección de Información (tipo ficha técnica) */
+.info-parchment {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(200, 169, 81, 0.2);
+    border-radius: 4px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.info-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.info-field label {
+    font-size: 0.7rem;
+    color: var(--tk-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.info-field p {
+    font-size: 1.1rem;
+    color: var(--tk-text-parchment);
+    font-family: 'Cinzel', serif;
+    font-weight: bold;
+    border-bottom: 1px dashed rgba(200, 169, 81, 0.3);
+    padding-bottom: 0.2rem;
+    margin: 0;
+}
+
+/* --- Footer --- */
+.guild-footer {
+    padding: 1.5rem 2rem 2.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.action-btn-small {
+    flex: 1;
+    padding: 0.8rem;
+    background: transparent;
+    border: 1px solid var(--tk-text-muted);
+    color: var(--tk-text-parchment);
+    font-family: 'Cinzel', serif;
+    cursor: pointer;
+    transition: 0.2s;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+}
+
+.action-btn-small:hover {
+    border-color: var(--tk-gold-muted);
+    color: var(--tk-gold-muted);
+}
+
+.action-btn-danger {
+    flex: 1;
+    padding: 0.8rem;
+    background: rgba(80, 10, 10, 0.75); /* Fondo más oscuro para mayor contraste */
+    border: 1px solid rgba(138, 35, 35, 0.6);
+    color: #ffe5e5;
+    font-family: 'Cinzel', serif;
+    cursor: pointer;
+    transition: 0.2s;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+}
+
+.action-btn-danger:hover {
+    background: rgba(80, 10, 10, 0.9);
+    border-color: #ffd1d1;
+    box-shadow: 0 0 10px rgba(138, 35, 35, 0.2);
+}
+
+/* Animación de entrada */
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.98); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* Ajustes Responsive */
+@media (max-width: 600px) {
+    .profile-screen {
+        padding: 0;
+        background: #0a0a0c; /* En móvil fondo sólido si prefieres */
+    }
+    
+    .guild-sheet-container {
+        height: 100%;
+        max-width: 100%;
+        border: none;
+        border-radius: 0;
+    }
+
+    .back-btn {
+        position: relative;
+        top: 0;
+        left: 0;
+        margin: 1rem;
+        align-self: flex-start;
+    }
+}

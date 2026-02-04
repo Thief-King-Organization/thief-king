@@ -1,6 +1,9 @@
 package com.example.thief_king.service;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+
+import com.example.thief_king.model.dto.ProfileResponse;
 import com.example.thief_king.model.entity.Jugador;
 import com.example.thief_king.repository.JugadorRepository;
 
@@ -70,5 +73,21 @@ public class JugadorService {
         } catch (Exception e) {
             throw new ResponseStatusException(CONFLICT, "Error checking existence by alias", e);
         }
+    }
+
+    @Transactional(readOnly = true)
+    public ProfileResponse getProfileByEmail(String email) {
+        Jugador jugador = jugadorRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Ladrón no encontrado"
+                ));
+
+        return new ProfileResponse(
+                jugador.getId(),
+                jugador.getNombre(),
+                jugador.getApellidos(),
+                jugador.getEmail(),
+                jugador.getAlias()
+        );
     }
 }

@@ -1,6 +1,8 @@
 import Home from './pages/Home.tsx';
 import Login from './pages/Login.tsx';
 import Register from './pages/Register.tsx';
+import Profile from './pages/Profile.tsx';
+import RequireAuth from './auth/RequireAuth.tsx';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { PATHS } from './routes/paths.ts';
 function App() {
@@ -9,7 +11,11 @@ function App() {
         <Route path="/" element={<Navigate to={PATHS.LOGIN} replace />} />
         <Route path={PATHS.LOGIN} element={<Login />} />
         <Route path={PATHS.REGISTER} element={<Register />} />
-        <Route path={PATHS.HOME} element={<Home />} />
+
+        <Route element={<RequireAuth />}>
+          <Route path={PATHS.HOME} element={<Home />} />
+          <Route path={PATHS.PROFILE} element={<Profile />} />
+        </Route>
       </Routes>
   );
 }
