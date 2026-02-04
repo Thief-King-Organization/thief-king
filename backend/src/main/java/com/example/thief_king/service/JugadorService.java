@@ -84,6 +84,16 @@ public class JugadorService {
     }
 
     @Transactional(readOnly = true)
+    public ProfileResponse getProfileByEmail(String email) {
+        Jugador jugador = jugadorRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Ladrón no encontrado"
+                ));
+
+        return jugadorMapper.toProfileResponse(jugador);
+    }
+
+    @Transactional(readOnly = true)
     public boolean existsByEmailAndIdNot(String email, Integer id) {
         try {
             return jugadorRepository.existsByEmailAndIdNot(email, id);
