@@ -18,6 +18,6 @@ public record UpdateProfileRequestDTO(
     @Email(message = "El formato del correo electrónico no es válido.")
     String email,
 
-    @Size(min = 3, max = 20, message = "El alias debe tener entre 3 y 20 caracteres.")
+    @Size(min = 3, max = 40, message = "El alias debe tener entre 3 y 40 caracteres.")
     String alias
 ) {}
