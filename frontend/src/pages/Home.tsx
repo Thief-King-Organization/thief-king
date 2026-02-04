@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { PATHS } from "../routes/paths";
 import { useAuth } from "../auth/useAuth";
-import "../home.css";
+import "../styles/home.css";
 
 export default function Home() {
   const nav = useNavigate();

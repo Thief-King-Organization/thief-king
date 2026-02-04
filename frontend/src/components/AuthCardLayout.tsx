@@ -1,5 +1,5 @@
 import React from 'react';
-import '../auth.css';
+import '../styles/auth.css';
 
 interface AuthCardLayoutProps {
     children: React.ReactNode;
