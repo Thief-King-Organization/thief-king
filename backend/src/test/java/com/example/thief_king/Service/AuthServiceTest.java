@@ -1,4 +1,4 @@
-package com.example.thief_king.service;
+package com.example.thief_king.Service;
 
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,7 +12,10 @@ import org.springframework.http.HttpStatus;
 
 import com.example.thief_king.model.dto.*;
 import com.example.thief_king.model.entity.Jugador;
-import com.example.thief_king.mapper.JugadorMapper; // <--- 1. IMPORT NECESARIO
+import com.example.thief_king.service.AuthService;
+import com.example.thief_king.service.JugadorService;
+import com.example.thief_king.service.JwtService;
+import com.example.thief_king.mapper.JugadorMapper;
 
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -35,7 +38,7 @@ class AuthServiceTest {
     private JwtService jwtService;
 
     @Mock
-    private JugadorMapper jugadorMapper; // <--- 2. EL MOCK QUE FALTABA
+    private JugadorMapper jugadorMapper;
 
     @InjectMocks
     AuthService authService;

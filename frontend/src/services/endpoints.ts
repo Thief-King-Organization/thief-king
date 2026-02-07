@@ -7,5 +7,6 @@ export const API_ENDPOINTS = {
         GET_PROFILE: "/api/player/profile",
         UPDATE_PROFILE: "/api/player/profile",
         CHANGE_PASSWORD: "/api/player/password",
+        DELETE_ACCOUNT: "/api/player",
     },
 } as const;

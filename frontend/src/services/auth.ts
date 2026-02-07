@@ -71,3 +71,11 @@ export function changePassword(req: ChangePasswordRequest) {
     body: JSON.stringify(req),
   });
 }
+
+export function deleteAccount() {
+  return apiFetch<void>(API_ENDPOINTS.PLAYER.DELETE_ACCOUNT, {
+    method: "DELETE",
+  });
+}
+
+

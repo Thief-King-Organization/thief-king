@@ -4,7 +4,6 @@ import { PATHS } from '../routes/paths';
 import { useProfile } from './profile/useProfile';
 import { ProfileHeaderInfo, ProfileViewMode, ProfileEditMode, ProfilePassMode } from './profile/ProfileParts';
 import '../styles/profile.css';
-// Asegúrate de que el nombre del archivo coincida (GameModal.tsx o Modal.tsx)
 import { Modal } from '../components/Modal'; 
 
 const Profile: React.FC = () => {
@@ -17,6 +16,9 @@ const Profile: React.FC = () => {
         handleChangePass,
         showEmailWarning,
         setShowEmailWarning,
+        handleDeleteAccount,
+        showDeleteWarning,
+        setShowDeleteWarning,
         executeUpdate,
         hasChanges
     } = useProfile();
@@ -36,6 +38,24 @@ const Profile: React.FC = () => {
                     Cambiar tu correo electrónico es un asunto serio en el Gremio.
                     <br /><br />
                     <strong>Tu sesión se cerrará inmediatamente</strong> para verificar tu nueva identidad.
+                    <br /><br />
+                    ¿Deseas continuar?
+                </p>
+            </Modal>
+
+            <Modal
+                isOpen={showDeleteWarning}
+                title="¡Última advertencia!"
+                variant="danger"
+                confirmText="Sí, eliminar mi cuenta"
+                cancelText="Mejor me quedo"
+                onConfirm={handleDeleteAccount}
+                onCancel={() => setShowDeleteWarning(false)}
+                >
+                <p>
+                    Esta acción es <strong>irreversible</strong>.
+                    <br /><br />
+                    Tu ficha será destruida y perderás acceso para siempre.
                     <br /><br />
                     ¿Deseas continuar?
                 </p>
@@ -87,6 +107,12 @@ const Profile: React.FC = () => {
                             </button>
                             <button className="action-btn-small secondary" onClick={() => setMode('PASSWORD')}>
                                 Seguridad
+                            </button>
+                            <button
+                                className="action-btn-danger"
+                                onClick={() => setShowDeleteWarning(true)}
+                                >
+                                Eliminar cuenta
                             </button>
                         </>
                     ) : (

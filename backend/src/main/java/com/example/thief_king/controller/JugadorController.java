@@ -51,4 +51,11 @@ public class JugadorController {
         jugadorService.changePassword(authentication.getName(), request);
         return ResponseEntity.noContent().build();
     }
+
+    @DeleteMapping
+    public ResponseEntity<Void> deleteAccount(Authentication authentication) {
+    jugadorService.deleteByEmail(authentication.getName());
+    return ResponseEntity.noContent().build();
+}
+
 }

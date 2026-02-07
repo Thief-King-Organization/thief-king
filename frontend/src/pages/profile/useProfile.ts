@@ -3,7 +3,8 @@ import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "../../auth/useAuth";
 import { 
     updateProfile, 
-    changePassword, 
+    changePassword,
+    deleteAccount, 
     type UpdateProfileRequest, 
     type ChangePasswordRequest 
 } from "../../services/auth";
@@ -16,14 +17,14 @@ type ApiError = {
 };
 
 export function useProfile() {
-    const { user, updateUser } = useAuth();
+    const { user, updateUser, logout } = useAuth();
 
     type ToastMsg = { type: 'success' | 'error'; text: string; hide?: boolean };
     const [mode, setMode] = useState<ProfileMode>('VIEW');
     const [loading, setLoading] = useState(false);
     const [msg, setMsg] = useState<ToastMsg | null>(null);
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-
+    const [showDeleteWarning, setShowDeleteWarning] = useState(false);
     const [showEmailWarning, setShowEmailWarning] = useState(false);
 
     const [profileForm, setProfileForm] = useState<UpdateProfileRequest>({
@@ -117,6 +118,21 @@ export function useProfile() {
         }
     };
 
+    const handleDeleteAccount = async () => {
+        setLoading(true);
+        try {
+            await deleteAccount();
+            showToast({ type: 'success', text: 'Cuenta eliminada con éxito.' });
+            logout();
+        } catch (error: unknown) {
+            const apiError = error as ApiError;
+            showToast({ type: 'error', text: apiError.message || 'Error al eliminar la cuenta.' });
+        } finally {
+            setLoading(false);
+            setShowDeleteWarning(false);
+        }
+    };
+
     const hasChanges = useMemo(() => {
         if (!user) return false;
 
@@ -158,6 +174,10 @@ export function useProfile() {
         showEmailWarning,
         setShowEmailWarning,
         executeUpdate,
-        hasChanges
+        hasChanges,
+
+        showDeleteWarning,
+        setShowDeleteWarning,
+        handleDeleteAccount,
     };
 }
