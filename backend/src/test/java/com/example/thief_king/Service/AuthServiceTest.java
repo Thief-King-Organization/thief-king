@@ -1,4 +1,4 @@
-package com.example.thief_king.Service;
+package com.example.thief_king.service;
 
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,9 +12,6 @@ import org.springframework.http.HttpStatus;
 
 import com.example.thief_king.model.dto.*;
 import com.example.thief_king.model.entity.Jugador;
-import com.example.thief_king.service.AuthService;
-import com.example.thief_king.service.JugadorService;
-import com.example.thief_king.service.JwtService;
 import com.example.thief_king.mapper.JugadorMapper;
 
 
