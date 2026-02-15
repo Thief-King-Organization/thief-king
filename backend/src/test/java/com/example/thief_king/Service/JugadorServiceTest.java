@@ -6,6 +6,7 @@ import com.example.thief_king.model.dto.ProfileResponse;
 import com.example.thief_king.model.dto.UpdateProfileRequestDTO;
 import com.example.thief_king.model.entity.Jugador;
 import com.example.thief_king.repository.JugadorRepository;
+import com.example.thief_king.service.JugadorService;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

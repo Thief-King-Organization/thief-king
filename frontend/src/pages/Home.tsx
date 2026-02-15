@@ -33,7 +33,7 @@ export default function Home() {
           });
           
           setShowCreateModal(false);
-          nav(`/lobby/${response.id}`); 
+          nav(getLobbyPath(response.id)); 
       } catch (error) {
           console.error("Error creando partida:", error);
           
@@ -155,3 +155,8 @@ export default function Home() {
     </div>
   );
 }
+
+function getLobbyPath(id: number){
+    return PATHS.LOBBY.replace(':gameId', String(id));
+}
+

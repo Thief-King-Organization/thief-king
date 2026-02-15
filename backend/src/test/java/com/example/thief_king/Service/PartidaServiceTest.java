@@ -1,4 +1,4 @@
-package com.example.thief_king.service;
+package com.example.thief_king.Service;
 
 import com.example.thief_king.model.dto.CrearPartidaDTO;
 import com.example.thief_king.model.entity.Jugador;
@@ -8,6 +8,8 @@ import com.example.thief_king.model.enums.EstadoPartida;
 import com.example.thief_king.repository.JugadorRepository;
 import com.example.thief_king.repository.ParticipacionRepository;
 import com.example.thief_king.repository.PartidaRepository;
+import com.example.thief_king.service.PartidaService;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -71,7 +73,7 @@ class PartidaServiceTest {
 
         assertEquals(4, savedPartida.getMaxJugadores());
         assertFalse(savedPartida.getEsPrivada());
-        assertNull(savedPartida.getCodigo()); // Pública = Sin código
+        assertNull(savedPartida.getCodigo());
         assertEquals(EstadoPartida.LOBBY, savedPartida.getEstado());
 
         // Verificar Participación

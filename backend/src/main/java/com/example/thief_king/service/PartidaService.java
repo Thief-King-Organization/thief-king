@@ -39,6 +39,7 @@ public class PartidaService {
                 .estado(EstadoPartida.LOBBY)
                 .fechaCreacion(LocalDateTime.now())
                 .codigo(Boolean.TRUE.equals(dto.esPrivada()) ? generarCodigo() : null)
+                .anfitrion(anfitrion)
                 .build();
 
         partida = partidaRepository.save(partida);
@@ -56,6 +57,6 @@ public class PartidaService {
     }
 
     private String generarCodigo() {
-        return UUID.randomUUID().toString().substring(0, 6).toUpperCase();
+        return UUID.randomUUID().toString().substring(0, 10).toUpperCase();
     }
 }
