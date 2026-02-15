@@ -3,4 +3,5 @@ export const PATHS = {
     REGISTER: "/register",
     HOME: "/home",
     PROFILE: "/profile",
+    LOBBY: "/lobby/:gameId",
 } as const;

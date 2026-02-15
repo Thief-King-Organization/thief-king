@@ -9,4 +9,7 @@ export const API_ENDPOINTS = {
         CHANGE_PASSWORD: "/api/player/password",
         DELETE_ACCOUNT: "/api/player",
     },
+    GAMES: {
+        CREATE: "/api/partidas", 
+    }
 } as const;

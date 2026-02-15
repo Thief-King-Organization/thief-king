@@ -10,7 +10,8 @@ import java.util.List;
 
 @Entity
 @Table(name = "partidas")
-@Getter @Setter
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -37,12 +38,12 @@ public class Partida {
     private LocalDateTime fechaCreacion;
 
     // El Anfitrión es un jugador especial (el dueño de la sala)
-    @OneToOne 
+    @OneToOne
     @JoinColumn(name = "anfitrion_id")
     private Jugador anfitrion;
 
     // Lista de jugadores en la sala
-    @OneToMany(mappedBy = "partida", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "partida", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
-    private List<Jugador> jugadores = new ArrayList<>();
+    private List<Participacion> participaciones = new ArrayList<>();
 }

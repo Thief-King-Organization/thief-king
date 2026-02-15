@@ -2,7 +2,6 @@ package com.example.thief_king.service;
 
 import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -15,7 +14,6 @@ import com.example.thief_king.model.dto.RegisterRequestDTO;
 import com.example.thief_king.model.dto.UpdateProfileRequestDTO;
 import com.example.thief_king.model.entity.Jugador;
 
-
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import static org.springframework.http.HttpStatus.CONFLICT;
@@ -27,9 +25,8 @@ public class AuthService {
     private final JwtService jwtService;
     private final JugadorMapper jugadorMapper;
 
-
-
-    public AuthService(JugadorService jugadorService, PasswordEncoder passwordEncoder, JwtService jwtService, JugadorMapper jugadorMapper) {
+    public AuthService(JugadorService jugadorService, PasswordEncoder passwordEncoder, JwtService jwtService,
+            JugadorMapper jugadorMapper) {
         this.jugadorService = jugadorService;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
@@ -56,8 +53,7 @@ public class AuthService {
                 req.apellidos().trim(),
                 email,
                 hash,
-                alias
-        );
+                alias);
 
         jugadorService.save(jugador);
         Jugador saved = jugadorService.getJugadorByEmail(email).orElseThrow();
@@ -67,12 +63,12 @@ public class AuthService {
     public AuthResponse login(LoginRequestDTO req) {
         String identificador = req.identificador().trim();
         String password = req.password();
-        
+
         Jugador jugador = (identificador.contains("@"))
-            ? jugadorService.getJugadorByEmail(identificador.trim().toLowerCase())
-                .orElseThrow(() -> new ResponseStatusException(UNAUTHORIZED, "Credenciales inválidas."))
-            : jugadorService.getJugadorByAlias(identificador)
-                .orElseThrow(() -> new ResponseStatusException(UNAUTHORIZED, "Credenciales inválidas."));
+                ? jugadorService.getJugadorByEmail(identificador.trim().toLowerCase())
+                        .orElseThrow(() -> new ResponseStatusException(UNAUTHORIZED, "Credenciales inválidas."))
+                : jugadorService.getJugadorByAlias(identificador)
+                        .orElseThrow(() -> new ResponseStatusException(UNAUTHORIZED, "Credenciales inválidas."));
 
         if (!passwordEncoder.matches(password, jugador.getPassword())) {
             throw new ResponseStatusException(UNAUTHORIZED, "Credenciales inválidas.");
@@ -81,7 +77,7 @@ public class AuthService {
         String token = jwtService.generateTokenFromEmail(jugador.getEmail());
 
         ProfileResponse profile = jugadorMapper.toProfileResponse(jugador);
-        
+
         return new AuthResponse(token, profile);
     }
 }

@@ -1,25 +1,67 @@
-// src/pages/Home.tsx
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PATHS } from "../routes/paths";
 import { useAuth } from "../auth/useAuth";
 import { Modal } from "../components/Modal";
 import { LogoutIcon } from "../assets/LogoutIcon";
+import { createGame } from "../services/games";
 import "../styles/home.css";
 
 export default function Home() {
   const nav = useNavigate();
   const { user, logout } = useAuth();
+  
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const [maxJugadores, setMaxJugadores] = useState(4);
+  const [creating, setCreating] = useState(false);
 
   const handleLogout = () => {
     logout();
     nav(PATHS.LOGIN, { replace: true });
   };
 
+  const handleCreatePublicGame = async () => {
+      setCreating(true);
+      try {
+          const response = await createGame({
+              maxJugadores: maxJugadores,
+              esPrivada: false 
+          });
+          
+          setShowCreateModal(false);
+          nav(`/lobby/${response.id}`); 
+      } catch (error) {
+          console.error("Error creando partida:", error);
+          
+          setShowCreateModal(false);
+          setErrorMessage("No se pudo crear la sala pública. ¿Es posible que ya estés jugando en otra partida?");
+          
+      } finally {
+          setCreating(false);
+      }
+  };
+
   return (
     <div className="home-container">
       
+      <Modal
+        isOpen={!!errorMessage} 
+        title="¡Maldición!" 
+        variant="danger"    
+        confirmText="Entendido"
+        cancelText=""       
+        onConfirm={() => setErrorMessage(null)}
+        onCancel={() => setErrorMessage(null)}
+      >
+        <p style={{ color: '#ffaaaa' }}>
+            {errorMessage}
+        </p>
+      </Modal>
+
       <Modal
         isOpen={showLogoutModal}
         title="¿Abandonar la Taberna?"
@@ -34,6 +76,39 @@ export default function Home() {
             <br/><br/>
             Tendrás que volver a identificarte para entrar en el Gremio.
         </p>
+      </Modal>
+
+      {/* --- MODAL DE CREACIÓN --- */}
+      <Modal
+        isOpen={showCreateModal}
+        title="Organizar Golpe Público"
+        variant="standard"
+        confirmText={creating ? "Creando..." : "Crear Sala"}
+        cancelText="Cancelar"
+        onConfirm={handleCreatePublicGame}
+        onCancel={() => setShowCreateModal(false)}
+      >
+        <div className="game-creation-form">
+            <p style={{color: '#8f8f9d', fontSize: '0.9rem', marginBottom: '1.5rem', textAlign: 'center'}}>
+                Esta partida será visible para todos los miembros del gremio.
+            </p>
+
+            <fieldset className="game-form-group">
+                <legend className="game-form-label">Miembros de la Banda</legend>
+                <div className="player-selector" id="player-selector">
+                    {[3, 4, 5, 6, 7, 8].map(num => (
+                        <button
+                            key={num}
+                            className={`player-count-btn ${maxJugadores === num ? 'selected' : ''}`}
+                            onClick={() => setMaxJugadores(num)}
+                            type="button"
+                        >
+                            {num}
+                        </button>
+                    ))}
+                </div>
+            </fieldset>
+        </div>
       </Modal>
 
       <div className="home-title-container">
@@ -58,7 +133,13 @@ export default function Home() {
 
         <div className="main-actions">
             <button className="action-btn primary">Buscar Partida</button>
-            <button className="action-btn">Crear Sala</button>
+            
+            <button 
+                className="action-btn"
+                onClick={() => setShowCreateModal(true)}
+            >
+                Crear Sala Pública
+            </button>
         </div>
 
         <div className="logout-section">

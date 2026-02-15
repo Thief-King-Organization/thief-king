@@ -4,7 +4,7 @@
     height: 100vh;
     display: flex;
     flex-direction: column;
-    justify-content: space-between; /* Título arriba/centro, Botones abajo */
+    justify-content: space-between;
     align-items: center;
     padding: 3rem;
     position: relative;
@@ -12,20 +12,19 @@
 }
 
 /* --- TÍTULO GIGANTE CENTRADO --- */
-/* Lo posicionamos absolutamente en el centro visual superior */
 .home-title-container {
     flex-grow: 1;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    margin-bottom: 5rem; /* Dejar espacio para la barra de abajo */
+    margin-bottom: 5rem;
     animation: floatTitle 4s ease-in-out infinite;
 }
 
 .home-title {
     font-family: 'Pirata One', cursive;
-    font-size: 8rem; /* ¡ENORME! */
+    font-size: 8rem;
     line-height: 1;
     color: #ffffff;
     text-transform: uppercase;
@@ -138,7 +137,7 @@
     transition: all 0.2s;
     position: relative;
     overflow: hidden;
-    clip-path: polygon(10% 0, 100% 0, 100% 80%, 90% 100%, 0 100%, 0 20%); /* Forma recortada futurista/mágica */
+    clip-path: polygon(10% 0, 100% 0, 100% 80%, 90% 100%, 0 100%, 0 20%);
 }
 
 .action-btn.primary {
@@ -218,7 +217,71 @@
     .logout-btn {
         width: 100%;
         justify-content: center;
-
         opacity: 0.7;
     }
+}
+
+/* --- ESTILOS DEL MODAL DE CREACIÓN (GLOBALES) --- */
+
+.game-form-group {
+    margin-bottom: 1.5rem;
+    text-align: center;
+    border: 1px solid var(--tk-text-muted);
+    border-radius: 4px;
+    padding: 1.5rem 1rem;
+    position: relative;
+    margin-top: 1rem;
+}
+
+.game-form-label {
+    display: block;
+    color: var(--tk-gold-muted);
+    font-size: 0.9rem;
+    font-weight: bold;
+    font-family: 'Cinzel', serif;
+    letter-spacing: 1px;
+    padding: 0 12px;
+    margin: 0 auto;
+    width: auto;
+}
+
+.player-selector {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(45px, 1fr));
+    gap: 1rem;
+    justify-content: center;
+    justify-items: center;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.player-count-btn {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--tk-text-muted);
+    color: var(--tk-text-muted);
+    font-family: 'Pirata One', cursive;
+    font-size: 1.4rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.player-count-btn:hover {
+    border-color: var(--tk-gold-muted);
+    color: var(--tk-gold-muted);
+    background: rgba(200, 169, 81, 0.1);
+    box-shadow: 0 0 10px rgba(200, 169, 81, 0.2);
+}
+
+.player-count-btn.selected {
+    background: var(--tk-gold-muted);
+    color: #141418;
+    border-color: var(--tk-gold-bright);
+    box-shadow: 0 0 15px rgba(200, 169, 81, 0.6);
+    transform: scale(1.1);
 }

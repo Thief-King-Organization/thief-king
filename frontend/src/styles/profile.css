@@ -278,7 +278,7 @@
 
 .error-text {
     font-size: 0.7rem;
-    color: var(--tk-red-blood);
+    color: var(--tk-red-alert);
     margin-top: 2px;
 }
 
