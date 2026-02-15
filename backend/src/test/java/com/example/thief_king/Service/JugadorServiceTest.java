@@ -1,4 +1,4 @@
-package com.example.thief_king.Service;
+package com.example.thief_king.service;
 
 import com.example.thief_king.mapper.JugadorMapper;
 import com.example.thief_king.model.dto.ChangePasswordRequestDTO;

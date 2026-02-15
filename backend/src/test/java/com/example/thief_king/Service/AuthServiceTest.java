@@ -1,4 +1,4 @@
-package com.example.thief_king.Service;
+package com.example.thief_king.service;
 
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;

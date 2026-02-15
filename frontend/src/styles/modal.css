@@ -1,5 +1,3 @@
-/* src/styles/modal.css */
-
 /* -----------------------------------------------------
     1. CONTENEDOR PRINCIPAL (Solo Layout)
    ----------------------------------------------------- */
@@ -10,19 +8,15 @@
     width: 100vw;
     height: 100vh;
     
-    /* Fondo oscuro semitransparente con desenfoque */
     background: rgba(0, 0, 0, 0.85);
     backdrop-filter: blur(5px);
     
-    /* Centrado absoluto */
     display: flex;
     justify-content: center;
     align-items: center;
     
-    /* Capa superior absoluta */
     z-index: 9999;
     
-    /* Animación de entrada suave */
     animation: fadeIn 0.2s ease-out forwards;
 }
 
@@ -40,9 +34,8 @@
     background: transparent;
     border: none;
     outline: none;
-    cursor: default; /* No mostramos manita para no distraer */
+    cursor: default; 
     
-    /* Se queda DETRÁS del contenido del modal */
     z-index: 0; 
 }
 
@@ -50,29 +43,23 @@
     3. TARJETA DE CONTENIDO
    ----------------------------------------------------- */
 .modal-content {
-    /* Estética base de carta */
     background: var(--tk-bg-card, #141418);
     border: 2px solid var(--tk-gold-muted, #c8a951);
     box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
     border-radius: 4px;
     
-    /* Dimensiones */
     width: 90%;
     max-width: 450px;
     padding: 2rem;
     
-    /* Posicionamiento */
     position: relative;
-    z-index: 10; /* ENCIMA del backdrop button */
+    z-index: 10; 
     
-    /* Texto y alineación */
     text-align: center;
     
-    /* Animación de entrada (pop-up) */
     animation: scaleIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
 
-/* --- Variación: PELIGRO (Danger) --- */
 .modal-content.danger {
     border-color: var(--tk-red-blood, #8a2323);
     box-shadow: 0 0 30px rgba(138, 35, 35, 0.3);
@@ -108,10 +95,10 @@
 .modal-actions {
     display: flex;
     justify-content: center;
-    gap: 1.5rem;
+    gap: 1rem; 
 }
 
-/* Botones base (heredan estilos si tienes globales, aquí los fuerzo por si acaso) */
+/* Botones base */
 .modal-actions button {
     font-family: 'Cinzel', serif;
     font-weight: bold;
@@ -120,6 +107,10 @@
     cursor: pointer;
     transition: all 0.2s ease;
     text-transform: uppercase;
+    text-align: center; 
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
 }
 
 /* Botón Secundario (Cancelar) */

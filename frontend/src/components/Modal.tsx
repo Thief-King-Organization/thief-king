@@ -7,7 +7,7 @@ interface ModalProps {
     onConfirm: () => void;
     onCancel: () => void;
     confirmText?: string;
-    cancelText?: string;
+    cancelText?: string; // Si viene vacío, ocultaremos el botón
     variant?: 'danger' | 'standard';
     children: React.ReactNode;
 }
@@ -50,12 +50,15 @@ export const Modal: React.FC<ModalProps> = ({
                 </div>
 
                 <div className="modal-actions">
-                    <button 
-                        className="action-btn secondary" 
-                        onClick={onCancel}
-                    >
-                        {cancelText}
-                    </button>
+                    {cancelText && (
+                        <button 
+                            className="action-btn secondary" 
+                            onClick={onCancel}
+                        >
+                            {cancelText}
+                        </button>
+                    )}
+                    
                     <button 
                         className={`action-btn primary ${variant}`} 
                         onClick={onConfirm}

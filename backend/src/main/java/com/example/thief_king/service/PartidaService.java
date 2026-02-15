@@ -1,0 +1,62 @@
+package com.example.thief_king.service;
+
+import com.example.thief_king.model.dto.CrearPartidaDTO;
+import com.example.thief_king.model.entity.*;
+import com.example.thief_king.model.enums.EstadoPartida;
+import com.example.thief_king.repository.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+@Service
+public class PartidaService {
+
+    private final PartidaRepository partidaRepository;
+    private final JugadorRepository jugadorRepository;
+    private final ParticipacionRepository participacionRepository;
+
+    public PartidaService(PartidaRepository partidaRepository, JugadorRepository jugadorRepository, ParticipacionRepository participacionRepository) {
+        this.partidaRepository = partidaRepository;
+        this.jugadorRepository = jugadorRepository;
+        this.participacionRepository = participacionRepository;
+    }
+
+    @Transactional
+    public Long crearPartida(String email, CrearPartidaDTO dto) {
+        if (partidaRepository.isJugadorInActiveGame(email)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya estás en una partida activa");
+        }
+
+        Jugador anfitrion = jugadorRepository.findByEmail(email)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
+
+        Partida partida = Partida.builder()
+                .maxJugadores(dto.maxJugadores())
+                .esPrivada(dto.esPrivada())
+                .estado(EstadoPartida.LOBBY)
+                .fechaCreacion(LocalDateTime.now())
+                .codigo(Boolean.TRUE.equals(dto.esPrivada()) ? generarCodigo() : null)
+                .anfitrion(anfitrion)
+                .build();
+
+        partida = partidaRepository.save(partida);
+
+        Participacion participacion = Participacion.builder()
+                .id(new ParticipacionId(anfitrion.getId(), partida.getId()))
+                .jugador(anfitrion)
+                .partida(partida)
+                .esAnfitrion(true)
+                .build();
+
+        participacionRepository.save(participacion);
+
+        return partida.getId();
+    }
+
+    private String generarCodigo() {
+        return UUID.randomUUID().toString().substring(0, 10).toUpperCase();
+    }
+}

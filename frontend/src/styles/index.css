@@ -9,6 +9,7 @@
   --tk-red-blood: #8a2323;      /* Rojo para errores o acentos fuertes */
   --tk-text-parchment: #e0d2b4; /* Color de texto principal (pergamino claro) */
   --tk-text-muted: #8f8f9d;     /* Texto secundario */
+  --tk-red-alert: #ffaaaa;      /* Rojo claro para texto sobre fondo oscuro (High Contrast) */
 
   /* --- Efectos --- */
   --tk-glow-gold: 0 0 20px rgba(200, 169, 81, 0.3);
