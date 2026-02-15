@@ -10,6 +10,12 @@ export type CreateGameResponse = {
     id: number;
 };
 
+export type PublicGame = {
+    id: number;
+    maxJugadores: number;
+    jugadoresActuales: number;
+}
+
 export function createGame(req: CreateGameRequest) {
     return apiFetch<CreateGameResponse>(API_ENDPOINTS.GAMES.CREATE, {
         method: "POST",
@@ -18,5 +24,5 @@ export function createGame(req: CreateGameRequest) {
 }
 
 export function getPublicGames() {
-    return apiFetch<CreateGameResponse[]>(API_ENDPOINTS.GAMES.GET);
+    return apiFetch<PublicGame[]>(API_ENDPOINTS.GAMES.GET);
 }

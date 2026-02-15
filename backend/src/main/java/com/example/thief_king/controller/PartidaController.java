@@ -1,7 +1,9 @@
 package com.example.thief_king.controller;
 
 import com.example.thief_king.model.dto.CrearPartidaDTO;
+import com.example.thief_king.model.dto.PublicGameDTO;
 import com.example.thief_king.model.entity.Partida;
+import com.example.thief_king.service.GameEventPublisher;
 import com.example.thief_king.service.PartidaService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -17,9 +19,11 @@ import java.util.Map;
 public class PartidaController {
 
     private final PartidaService partidaService;
+    private final GameEventPublisher gameEventPublisher;
 
-    public PartidaController(PartidaService partidaService) {
+    public PartidaController(PartidaService partidaService, GameEventPublisher gameEventPublisher) {
         this.partidaService = partidaService;
+        this.gameEventPublisher = gameEventPublisher;
     }
 
     @PostMapping
@@ -29,6 +33,10 @@ public class PartidaController {
         
         Long partidaId = partidaService.crearPartida(authentication.getName(), dto);
         
+        if(dto.esPrivada() == false){
+            PublicGameDTO payload = new PublicGameDTO(partidaId, dto.maxJugadores(),1);
+            gameEventPublisher.created(payload);
+        }
         return ResponseEntity
                 .created(URI.create("/api/games/" + partidaId))
                 .body(Map.of("id", partidaId));
@@ -36,7 +44,7 @@ public class PartidaController {
 
 
     @GetMapping("/public")
-    public ResponseEntity<List<Partida>> findAllPublicGames() {
+    public ResponseEntity<List<PublicGameDTO>> findAllPublicGames() {
         return ResponseEntity.ok(partidaService.findAllPublicGames());
     }
 }

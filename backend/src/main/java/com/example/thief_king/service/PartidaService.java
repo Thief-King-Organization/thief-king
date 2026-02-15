@@ -1,6 +1,7 @@
 package com.example.thief_king.service;
 
 import com.example.thief_king.model.dto.CrearPartidaDTO;
+import com.example.thief_king.model.dto.PublicGameDTO;
 import com.example.thief_king.model.entity.*;
 import com.example.thief_king.model.enums.EstadoPartida;
 import com.example.thief_king.repository.*;
@@ -11,6 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class PartidaService {
@@ -62,7 +64,15 @@ public class PartidaService {
     }
 
     @Transactional(readOnly = true)
-    public List<Partida> findAllPublicGames() {
-        return partidaRepository.findAllPublicGames();
+    public List<PublicGameDTO> findAllPublicGames() {
+        List<Partida> publicGames = partidaRepository.findAllPublicGames();
+        List<PublicGameDTO> publicGamesDTO = publicGames.stream().map(
+          p -> new PublicGameDTO(
+            p.getId(),
+            p.getMaxJugadores(),
+            p.getParticipaciones().size()
+          )
+        ).collect(Collectors.toList());
+        return publicGamesDTO;
     }
 }
