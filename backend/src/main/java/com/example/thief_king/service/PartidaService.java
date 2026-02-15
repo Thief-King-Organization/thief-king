@@ -20,11 +20,14 @@ public class PartidaService {
     private final PartidaRepository partidaRepository;
     private final JugadorRepository jugadorRepository;
     private final ParticipacionRepository participacionRepository;
+    private final GameEventPublisher gameEventPublisher;
 
-    public PartidaService(PartidaRepository partidaRepository, JugadorRepository jugadorRepository, ParticipacionRepository participacionRepository) {
+    public PartidaService(PartidaRepository partidaRepository, JugadorRepository jugadorRepository, 
+      ParticipacionRepository participacionRepository, GameEventPublisher gameEventPublisher) {
         this.partidaRepository = partidaRepository;
         this.jugadorRepository = jugadorRepository;
         this.participacionRepository = participacionRepository;
+        this.gameEventPublisher = gameEventPublisher;
     }
 
     @Transactional
@@ -55,7 +58,14 @@ public class PartidaService {
                 .build();
 
         participacionRepository.save(participacion);
-
+        
+        if (!Boolean.TRUE.equals(dto.esPrivada())) {
+            gameEventPublisher.created(new PublicGameDTO(
+                partida.getId(),
+                partida.getMaxJugadores(),
+                1
+            ));
+        }
         return partida.getId();
     }
 

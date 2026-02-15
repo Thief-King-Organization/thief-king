@@ -19,11 +19,9 @@ import java.util.Map;
 public class PartidaController {
 
     private final PartidaService partidaService;
-    private final GameEventPublisher gameEventPublisher;
 
-    public PartidaController(PartidaService partidaService, GameEventPublisher gameEventPublisher) {
+    public PartidaController(PartidaService partidaService) {
         this.partidaService = partidaService;
-        this.gameEventPublisher = gameEventPublisher;
     }
 
     @PostMapping
@@ -33,10 +31,6 @@ public class PartidaController {
         
         Long partidaId = partidaService.crearPartida(authentication.getName(), dto);
         
-        if(dto.esPrivada() == false){
-            PublicGameDTO payload = new PublicGameDTO(partidaId, dto.maxJugadores(),1);
-            gameEventPublisher.created(payload);
-        }
         return ResponseEntity
                 .created(URI.create("/api/games/" + partidaId))
                 .body(Map.of("id", partidaId));
