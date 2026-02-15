@@ -78,7 +78,6 @@ export default function Home() {
         </p>
       </Modal>
 
-      {/* --- MODAL DE CREACIÓN --- */}
       <Modal
         isOpen={showCreateModal}
         title="Organizar Golpe Público"

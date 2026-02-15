@@ -34,7 +34,7 @@ public class PartidaService {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
 
         Partida partida = Partida.builder()
-                .maxJugadores(dto.numJugadores())
+                .maxJugadores(dto.maxJugadores())
                 .esPrivada(dto.esPrivada())
                 .estado(EstadoPartida.LOBBY)
                 .fechaCreacion(LocalDateTime.now())
