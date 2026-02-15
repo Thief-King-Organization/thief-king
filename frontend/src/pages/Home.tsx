@@ -131,8 +131,12 @@ export default function Home() {
         </button>
 
         <div className="main-actions">
-            <button className="action-btn primary">Buscar Partida</button>
-            
+            <button 
+                className="action-btn primary"
+                onClick={() => nav(PATHS.GAMES)}
+            >
+                Buscar partida
+            </button>
             <button 
                 className="action-btn"
                 onClick={() => setShowCreateModal(true)}

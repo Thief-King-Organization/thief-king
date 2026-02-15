@@ -16,3 +16,7 @@ export function createGame(req: CreateGameRequest) {
         body: JSON.stringify(req),
     });
 }
+
+export function getPublicGames() {
+    return apiFetch<CreateGameResponse[]>(API_ENDPOINTS.GAMES.GET);
+}

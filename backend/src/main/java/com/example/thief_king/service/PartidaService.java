@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -58,5 +59,10 @@ public class PartidaService {
 
     private String generarCodigo() {
         return UUID.randomUUID().toString().substring(0, 10).toUpperCase();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Partida> findAllPublicGames() {
+        return partidaRepository.findAllPublicGames();
     }
 }
