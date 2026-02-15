@@ -14,6 +14,8 @@ export default function Home() {
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
 
+  const [esPrivada, setEsPrivada] = useState(false);
+
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const [maxJugadores, setMaxJugadores] = useState(4);
@@ -24,12 +26,12 @@ export default function Home() {
     nav(PATHS.LOGIN, { replace: true });
   };
 
-  const handleCreatePublicGame = async () => {
+  const handleCreateGame = async () => {
       setCreating(true);
       try {
           const response = await createGame({
               maxJugadores: maxJugadores,
-              esPrivada: false 
+              esPrivada: esPrivada 
           });
           
           setShowCreateModal(false);
@@ -80,16 +82,16 @@ export default function Home() {
 
       <Modal
         isOpen={showCreateModal}
-        title="Organizar Golpe Público"
+        title="Organizar Golpe"
         variant="standard"
         confirmText={creating ? "Creando..." : "Crear Sala"}
         cancelText="Cancelar"
-        onConfirm={handleCreatePublicGame}
+        onConfirm={handleCreateGame}
         onCancel={() => setShowCreateModal(false)}
       >
         <div className="game-creation-form">
             <p style={{color: '#8f8f9d', fontSize: '0.9rem', marginBottom: '1.5rem', textAlign: 'center'}}>
-                Esta partida será visible para todos los miembros del gremio.
+                Establece las normas y sigue adelante.
             </p>
 
             <fieldset className="game-form-group">
@@ -107,6 +109,29 @@ export default function Home() {
                     ))}
                 </div>
             </fieldset>
+
+            <div className="game-type-selector">
+                <button 
+                    className={`type-btn ${!esPrivada ? 'selected' : ''}`}
+                    onClick={() => setEsPrivada(false)}
+                    type="button"
+                >
+                    Pública
+                </button>
+                <button 
+                    className={`type-btn ${esPrivada ? 'selected' : ''}`}
+                    onClick={() => setEsPrivada(true)}
+                    type="button"
+                >
+                    Privada
+                </button>
+            </div>
+
+            <p className="game-mode-hint">
+                {esPrivada 
+                    ? "Solo visible para quien tenga la clave." 
+                    : "Visible para todos los miembros del gremio."}
+            </p>
         </div>
       </Modal>
 
@@ -137,7 +162,7 @@ export default function Home() {
                 className="action-btn"
                 onClick={() => setShowCreateModal(true)}
             >
-                Crear Sala Pública
+                Crear Sala
             </button>
         </div>
 
