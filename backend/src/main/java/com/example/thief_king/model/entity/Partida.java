@@ -21,7 +21,7 @@ public class Partida {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true, length = 6, nullable = true)
+    @Column(unique = true, length = 10, nullable = true)
     private String codigo;
 
     @Column(nullable = false)
@@ -37,12 +37,10 @@ public class Partida {
     @Column(nullable = false)
     private LocalDateTime fechaCreacion;
 
-    // El Anfitrión es un jugador especial (el dueño de la sala)
     @OneToOne
     @JoinColumn(name = "anfitrion_id")
     private Jugador anfitrion;
 
-    // Lista de jugadores en la sala
     @OneToMany(mappedBy = "partida", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<Participacion> participaciones = new ArrayList<>();
