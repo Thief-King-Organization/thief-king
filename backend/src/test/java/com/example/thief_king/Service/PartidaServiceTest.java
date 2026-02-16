@@ -1,6 +1,7 @@
-package com.example.thief_king.Service;
+package com.example.thief_king.service;
 
 import com.example.thief_king.model.dto.CrearPartidaDTO;
+import com.example.thief_king.model.dto.PublicGameDTO;
 import com.example.thief_king.model.entity.Jugador;
 import com.example.thief_king.model.entity.Participacion;
 import com.example.thief_king.model.entity.Partida;
@@ -8,6 +9,7 @@ import com.example.thief_king.model.enums.EstadoPartida;
 import com.example.thief_king.repository.JugadorRepository;
 import com.example.thief_king.repository.ParticipacionRepository;
 import com.example.thief_king.repository.PartidaRepository;
+import com.example.thief_king.service.GameEventPublisher;
 import com.example.thief_king.service.PartidaService;
 
 import org.junit.jupiter.api.Test;
@@ -36,6 +38,9 @@ class PartidaServiceTest {
 
     @Mock
     private ParticipacionRepository participacionRepository;
+
+    @Mock
+    private GameEventPublisher publicGamesEvents;
 
     @InjectMocks
     private PartidaService partidaService;
@@ -112,7 +117,7 @@ class PartidaServiceTest {
 
         assertTrue(savedPartida.getEsPrivada());
         assertNotNull(savedPartida.getCodigo());
-        assertEquals(6, savedPartida.getCodigo().length());
+        assertEquals(10, savedPartida.getCodigo().length());
     }
 
     @Test
@@ -147,5 +152,70 @@ class PartidaServiceTest {
                 () -> partidaService.crearPartida(email, dto));
 
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+    }
+
+    @Test
+    void createPartidaPublicaEmiteEventoCreated() {
+        // GIVEN
+        String email = "host@test.com";
+        CrearPartidaDTO dto = new CrearPartidaDTO(4, false);
+
+        Jugador anfitrion = new Jugador();
+        anfitrion.setId(1);
+        anfitrion.setEmail(email);
+
+        when(partidaRepository.isJugadorInActiveGame(email)).thenReturn(false);
+        when(jugadorRepository.findByEmail(email)).thenReturn(Optional.of(anfitrion));
+
+        when(partidaRepository.save(any(Partida.class))).thenAnswer(i -> {
+            Partida p = i.getArgument(0);
+            p.setId(100L);
+            return p;
+        });
+
+        when(participacionRepository.save(any(Participacion.class))).thenAnswer(i -> i.getArgument(0));
+
+        // WHEN
+        Long partidaId = partidaService.crearPartida(email, dto);
+
+        // THEN
+        assertEquals(100L, partidaId);
+
+        ArgumentCaptor<PublicGameDTO> payloadCaptor = ArgumentCaptor.forClass(PublicGameDTO.class);
+        verify(publicGamesEvents, times(1)).created(payloadCaptor.capture());
+
+        PublicGameDTO payload = payloadCaptor.getValue();
+        assertEquals(100L, payload.id());
+        assertEquals(4, payload.maxJugadores());
+        assertEquals(1, payload.jugadoresActuales());
+    }
+
+    @Test
+    void createPartidaPrivadaNoEmiteEventoCreated() {
+        // GIVEN
+        String email = "host@test.com";
+        CrearPartidaDTO dto = new CrearPartidaDTO(2, true);
+
+        Jugador anfitrion = new Jugador();
+        anfitrion.setId(1);
+        anfitrion.setEmail(email);
+
+        when(partidaRepository.isJugadorInActiveGame(email)).thenReturn(false);
+        when(jugadorRepository.findByEmail(email)).thenReturn(Optional.of(anfitrion));
+
+        when(partidaRepository.save(any(Partida.class))).thenAnswer(i -> {
+            Partida p = i.getArgument(0);
+            p.setId(200L);
+            return p;
+        });
+
+        when(participacionRepository.save(any(Participacion.class))).thenAnswer(i -> i.getArgument(0));
+
+        // WHEN
+        Long partidaId = partidaService.crearPartida(email, dto);
+
+        // THEN
+        assertEquals(200L, partidaId);
+        verify(publicGamesEvents, never()).created(any());
     }
 }

@@ -11,5 +11,6 @@ export const API_ENDPOINTS = {
     },
     GAMES: {
         CREATE: "/api/games", 
+        GET: "/api/games/public",
     }
 } as const;

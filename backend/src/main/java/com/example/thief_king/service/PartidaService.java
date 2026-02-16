@@ -1,6 +1,7 @@
 package com.example.thief_king.service;
 
 import com.example.thief_king.model.dto.CrearPartidaDTO;
+import com.example.thief_king.model.dto.PublicGameDTO;
 import com.example.thief_king.model.entity.*;
 import com.example.thief_king.model.enums.EstadoPartida;
 import com.example.thief_king.repository.*;
@@ -9,7 +10,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class PartidaService {
@@ -17,11 +20,14 @@ public class PartidaService {
     private final PartidaRepository partidaRepository;
     private final JugadorRepository jugadorRepository;
     private final ParticipacionRepository participacionRepository;
+    private final GameEventPublisher gameEventPublisher;
 
-    public PartidaService(PartidaRepository partidaRepository, JugadorRepository jugadorRepository, ParticipacionRepository participacionRepository) {
+    public PartidaService(PartidaRepository partidaRepository, JugadorRepository jugadorRepository, 
+      ParticipacionRepository participacionRepository, GameEventPublisher gameEventPublisher) {
         this.partidaRepository = partidaRepository;
         this.jugadorRepository = jugadorRepository;
         this.participacionRepository = participacionRepository;
+        this.gameEventPublisher = gameEventPublisher;
     }
 
     @Transactional
@@ -52,11 +58,31 @@ public class PartidaService {
                 .build();
 
         participacionRepository.save(participacion);
-
+        
+        if (!Boolean.TRUE.equals(dto.esPrivada())) {
+            gameEventPublisher.created(new PublicGameDTO(
+                partida.getId(),
+                partida.getMaxJugadores(),
+                1
+            ));
+        }
         return partida.getId();
     }
 
     private String generarCodigo() {
         return UUID.randomUUID().toString().substring(0, 10).toUpperCase();
+    }
+
+    @Transactional(readOnly = true)
+    public List<PublicGameDTO> findAllPublicGames() {
+        List<Partida> publicGames = partidaRepository.findAllPublicGames();
+        List<PublicGameDTO> publicGamesDTO = publicGames.stream().map(
+          p -> new PublicGameDTO(
+            p.getId(),
+            p.getMaxJugadores(),
+            p.getParticipaciones().size()
+          )
+        ).collect(Collectors.toList());
+        return publicGamesDTO;
     }
 }

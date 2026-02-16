@@ -16,7 +16,7 @@ import com.example.thief_king.service.AuthService;
 import com.example.thief_king.service.JugadorService;
 import com.example.thief_king.service.JwtService;
 import com.example.thief_king.mapper.JugadorMapper;
-
+import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;

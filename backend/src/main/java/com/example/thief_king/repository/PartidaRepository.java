@@ -1,6 +1,9 @@
 package com.example.thief_king.repository;
 
 import com.example.thief_king.model.entity.Partida;
+
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -11,4 +14,7 @@ public interface PartidaRepository extends JpaRepository<Partida, Long> {
             "WHERE p.jugador.email = :email " +
             "AND p.partida.estado IN ('LOBBY', 'EN_CURSO')")
     boolean isJugadorInActiveGame(@Param("email") String email);
+
+    @Query("SELECT p FROM Partida p WHERE p.esPrivada = false")
+    List<Partida> findAllPublicGames();
 }
