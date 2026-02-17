@@ -1,12 +1,14 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PATHS } from "../routes/paths";
 import { usePublicGames } from "../hooks/usePublicGames";
+import { joinGame } from "../services/games";
 import "../styles/games.css";
 
 export default function Games() {
   const nav = useNavigate();
   const { games, status, wsConnected } = usePublicGames();
+  const [joiningId, setJoiningId] = useState<number | null>(null);
 
   const statusLabel = useMemo(() => {
     if (status === "idle") return { text: "Conectando...", tone: "standard" };
@@ -18,9 +20,15 @@ export default function Games() {
       : { text: "Desconectado", tone: "danger" };
   }, [status, wsConnected]);
 
-  /* const handleJoin = (gameId: number) => {
+  const handleJoin = async (gameId: number) => {
+    setJoiningId(gameId);
+    try {
+      await joinGame(gameId);
       nav(`/lobby/${gameId}`);
-  }; */
+    } catch {
+      setJoiningId(null);
+    }
+  };
 
   return (
     <div className="games-container">
@@ -72,6 +80,10 @@ export default function Games() {
                   if (percent > 50) barClass = "med";
                   if (percent > 85) barClass = "full";
 
+                  let buttonLabel = "UNIRSE";
+                  if (joiningId === g.id) buttonLabel = "UNIENDO...";
+                  else if (isFull) buttonLabel = "LLENA";
+
                   return (
                     <li className={`game-item ${isFull ? 'full' : ''}`} key={g.id}>
                       
@@ -93,14 +105,13 @@ export default function Games() {
                         </div>
                       </div>
 
-                      {/* Localización del botón para la funcionalidadC37 */}
-                      {/* <button 
+                      <button 
                         className="join-btn"
-                        disabled={isFull}
+                        disabled={isFull || joiningId === g.id}
                         onClick={() => handleJoin(g.id)}
                       >
-                        {isFull ? "LLENA" : "UNIRSE"}
-                      </button> */}
+                        {buttonLabel}
+                      </button>
 
                     </li>
                   );
