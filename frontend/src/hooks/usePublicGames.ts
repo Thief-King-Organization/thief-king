@@ -1,10 +1,45 @@
 import { useEffect, useRef, useState } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { Client } from "@stomp/stompjs";
 import { createStompClient } from "../realtime/stompClient";
 import type { PublicGame } from "../services/games";
 import { getPublicGames } from "../services/games";
 
 type Status = "idle" | "loading" | "ready" | "error";
+
+/* ── helpers (keep nesting ≤ 4 levels) ── */
+
+function addGame(created: PublicGame, prev: PublicGame[]): PublicGame[] {
+  return prev.some((g) => g.id === created.id) ? prev : [created, ...prev];
+}
+
+function replaceGame(updated: PublicGame, prev: PublicGame[]): PublicGame[] {
+  return prev.map((g) => (g.id === updated.id ? updated : g));
+}
+
+function handleCreated(
+  msg: { body: string },
+  setGames: Dispatch<SetStateAction<PublicGame[]>>,
+) {
+  const created: PublicGame = JSON.parse(msg.body);
+  setGames((prev) => addGame(created, prev));
+}
+
+function handleUpdated(
+  msg: { body: string },
+  setGames: Dispatch<SetStateAction<PublicGame[]>>,
+) {
+  const updated: PublicGame = JSON.parse(msg.body);
+  setGames((prev) => replaceGame(updated, prev));
+}
+
+function deactivateQuietly(client: Client) {
+  client.deactivate().catch(() => {
+    // ignore deactivation errors during cleanup
+  });
+}
+
+/* ── hook ── */
 
 export function usePublicGames() {
   const [games, setGames] = useState<PublicGame[]>([]);
@@ -37,11 +72,12 @@ export function usePublicGames() {
     client.onConnect = () => {
       if (cancelled) return;
       setWsConnected(true);
-
-      client.subscribe("/topic/public-games/created", (msg) => {
-        const created: PublicGame = JSON.parse(msg.body);
-        setGames((prev) => (prev.some((g) => g.id === created.id) ? prev : [created, ...prev]));
-      });
+      client.subscribe("/topic/public-games/created", (msg) =>
+        handleCreated(msg, setGames),
+      );
+      client.subscribe("/topic/public-games/updated", (msg) =>
+        handleUpdated(msg, setGames),
+      );
     };
 
     client.onDisconnect = () => {
@@ -57,11 +93,7 @@ export function usePublicGames() {
 
     return () => {
       cancelled = true;
-      try {
-        client.deactivate();
-      } catch {
-        // ignore
-      }
+      deactivateQuietly(client);
     };
   }, []);
 

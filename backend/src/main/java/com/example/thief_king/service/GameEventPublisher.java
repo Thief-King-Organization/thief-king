@@ -1,21 +1,39 @@
 package com.example.thief_king.service;
 
+import com.example.thief_king.model.dto.LobbyDTO;
+import com.example.thief_king.model.dto.PublicGameDTO;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
-import com.example.thief_king.model.dto.PublicGameDTO;
+import java.util.Map;
 
 @Service
 public class GameEventPublisher {
 
-    private final SimpMessagingTemplate messaging;
+  private final SimpMessagingTemplate messaging;
 
-    public GameEventPublisher(SimpMessagingTemplate messaging) {
-        this.messaging = messaging;
-    }
+  public GameEventPublisher(SimpMessagingTemplate messaging) {
+    this.messaging = messaging;
+  }
 
-    public void created(PublicGameDTO game) {
-        messaging.convertAndSend("/topic/public-games/created", game);
-    }
+  public void created(PublicGameDTO game) {
+    messaging.convertAndSend("/topic/public-games/created", game);
+  }
 
+  public void playerJoined(PublicGameDTO game) {
+    messaging.convertAndSend("/topic/public-games/updated", game);
+  }
+
+  public void playerLeft(PublicGameDTO game) {
+    messaging.convertAndSend("/topic/public-games/updated", game);
+  }
+
+  public void gameRemoved(Long gameId) {
+    Object payload = Map.of("id", gameId);
+    messaging.convertAndSend("/topic/public-games/removed", payload);
+  }
+
+  public void lobbyUpdated(Long gameId, LobbyDTO lobby) {
+    messaging.convertAndSend("/topic/lobby/" + gameId, lobby);
+  }
 }

@@ -2,6 +2,7 @@ import React, { useMemo, useState, useEffect, useCallback } from "react";
 import { AuthContext, type AuthContextValue } from "./AuthContext";
 import { login as apiLogin, type LoginRequest, type ProfileResponse } from "../services/auth";
 import { LS_TOKEN, LS_USER, loadToken, loadUser } from "./authStorage";
+import { getActiveLobby, leaveLobby } from "../services/lobby";
 
 export function AuthProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   const [token, setToken] = useState<string | null>(() => loadToken());
@@ -15,7 +16,14 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
     setUser(res.user);
   }
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    try {
+      const active = await getActiveLobby();
+      await leaveLobby(active.id);
+    } catch {
+      // No active game or already left — continue with logout
+    }
+
     localStorage.removeItem(LS_TOKEN);
     localStorage.removeItem(LS_USER);
     setToken(null);
@@ -28,7 +36,7 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
   };
 
   useEffect(() => {
-    const handleLogout = () => logout();
+    const handleLogout = () => { void logout(); };
     
     globalThis.addEventListener("auth:logout", handleLogout);
     

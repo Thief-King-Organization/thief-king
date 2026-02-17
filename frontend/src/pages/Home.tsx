@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { PATHS } from "../routes/paths";
 import { useAuth } from "../auth/useAuth";
 import { Modal } from "../components/Modal";
 import { LogoutIcon } from "../assets/LogoutIcon";
 import { createGame } from "../services/games";
+import { getActiveLobby } from "../services/lobby";
 import "../styles/home.css";
 
 export default function Home() {
@@ -20,10 +21,18 @@ export default function Home() {
 
   const [maxJugadores, setMaxJugadores] = useState(4);
   const [creating, setCreating] = useState(false);
+  const [activeGameId, setActiveGameId] = useState<number | null>(null);
+
+  useEffect(() => {
+    getActiveLobby()
+      .then((res) => setActiveGameId(res.id))
+      .catch(() => setActiveGameId(null));
+  }, []);
 
   const handleLogout = () => {
-    logout();
-    nav(PATHS.LOGIN, { replace: true });
+    void Promise.resolve(logout()).then(() => {
+      nav(PATHS.LOGIN, { replace: true });
+    });
   };
 
   const handleCreateGame = async () => {
@@ -36,11 +45,22 @@ export default function Home() {
           
           setShowCreateModal(false);
           nav(getLobbyPath(response.id)); 
-      } catch (error) {
+      } catch (error: unknown) {
           console.error("Error creando partida:", error);
-          
           setShowCreateModal(false);
-          setErrorMessage("No se pudo crear la sala pública. ¿Es posible que ya estés jugando en otra partida?");
+
+          const err = error as { status?: number };
+          if (err.status === 409) {
+              try {
+                  const active = await getActiveLobby();
+                  nav(getLobbyPath(active.id));
+                  return;
+              } catch {
+                  // Fall through to generic error
+              }
+          }
+
+          setErrorMessage("No se pudo crear la sala. Inténtalo de nuevo.");
           
       } finally {
           setCreating(false);
@@ -112,7 +132,7 @@ export default function Home() {
 
             <div className="game-type-selector">
                 <button 
-                    className={`type-btn ${!esPrivada ? 'selected' : ''}`}
+                    className={`type-btn ${esPrivada ? '' : 'selected'}`}
                     onClick={() => setEsPrivada(false)}
                     type="button"
                 >
@@ -134,6 +154,18 @@ export default function Home() {
             </p>
         </div>
       </Modal>
+
+      {activeGameId && (
+        <div className="active-game-banner">
+          <span>⚔️ Tienes una partida en curso</span>
+          <button
+            className="banner-return-btn"
+            onClick={() => nav(getLobbyPath(activeGameId))}
+          >
+            Volver a la Sala
+          </button>
+        </div>
+      )}
 
       <div className="home-title-container">
         <h1 className="home-title">Thief King</h1>
