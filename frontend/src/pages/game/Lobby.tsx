@@ -15,6 +15,7 @@ export default function Lobby() {
     const { lobby, loading, leaving, error, kicked, leave } = useLobby(id);
 
     const [showLeaveModal, setShowLeaveModal] = useState(false);
+    const [copied, setCopied] = useState(false);
 
     const isHost = user?.alias === lobby?.anfitrion;
 
@@ -27,148 +28,143 @@ export default function Lobby() {
         if (ok) nav(PATHS.GAMES, { replace: true });
     };
 
+    const handleCopyCode = () => {
+        if (lobby?.codigo) {
+            navigator.clipboard.writeText(lobby.codigo);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        }
+    };
+
     if (loading) {
         return (
             <div className="lobby-container">
                 <div className="lobby-loading">
                     <div className="lobby-spinner" />
-                    <p>Entrando a la sala...</p>
+                    <p>Entrando a la guarida...</p>
                 </div>
             </div>
         );
     }
 
-    if (error && !lobby) {
+    if (error || !lobby) {
         return (
             <div className="lobby-container">
-                <div className="lobby-error">
-                    <p>{error}</p>
-                    <button className="lobby-btn secondary" onClick={() => nav(PATHS.HOME)}>
-                        Volver al Gremio
-                    </button>
+                <div className="lobby-shell">
+                    <div className="lobby-card" style={{ textAlign: "center" }}>
+                        <h2 style={{ color: "var(--tk-red-alert)" }}>El golpe ha fallado</h2>
+                        <p>{error || "No se ha podido encontrar la sala."}</p>
+                        <button className="lobby-btn secondary" onClick={() => nav(PATHS.GAMES)}>
+                            Volver al Gremio
+                        </button>
+                    </div>
                 </div>
             </div>
         );
     }
 
-    if (!lobby) return null;
-
-    const emptySlots = lobby.maxJugadores - lobby.jugadores.length;
+    const emptySlots = Math.max(0, lobby.maxJugadores - lobby.jugadores.length);
+    const fillPercent = (lobby.jugadores.length / lobby.maxJugadores) * 100;
 
     return (
         <div className="lobby-container">
             <Modal
                 isOpen={showLeaveModal}
-                title="¿Abandonar la Sala?"
+                title="¿Abandonar el golpe?"
                 variant="danger"
-                confirmText={leaving ? "Saliendo..." : "Abandonar"}
-                cancelText="Quedarse"
                 onConfirm={handleLeave}
                 onCancel={() => setShowLeaveModal(false)}
+                confirmText="Huir cobardemente"
+                cancelText="Quedarme"
             >
-                <p>
-                    Si abandonas la sala, perderás tu sitio.
-                    {isHost && (
-                        <>
-                            <br /><br />
-                            <strong style={{color: 'var(--tk-gold-muted)'}}>
-                                Como anfitrión, el rol pasará a otro jugador.
-                            </strong>
-                        </>
-                    )}
-                </p>
+                <p>Si sales ahora, los demás ladrones tendrán que buscar un reemplazo.</p>
             </Modal>
 
             <div className="lobby-shell">
-                {/* HEADER */}
-                <header className="lobby-header">
-                    <div className="lobby-title-wrap">
-                        <h1 className="lobby-title">Sala #{lobby.id}</h1>
-                        <span className="lobby-status-badge">
-                            <span className="dot live" />{" "}
-                            EN ESPERA
-                        </span>
-                    </div>
-
-                    {lobby.esPrivada && lobby.codigo && (
-                        <div className="lobby-code-section">
-                            <span className="code-label">Código de Invitación</span>
-                            <div className="code-display">
-                                <span className="code-value">{lobby.codigo}</span>
-                                <button
-                                    className="code-copy-btn"
-                                    onClick={() => navigator.clipboard.writeText(lobby.codigo!)}
-                                    title="Copiar código"
-                                >
-                                    📋
-                                </button>
+                <div className="lobby-card">
+                    {/* HEADER */}
+                    <header className="lobby-header">
+                        <h1 className="lobby-title">Sala de Planificación</h1>
+                        <div className="lobby-meta">
+                            <span>Misión #{lobby.id} {lobby.esPrivada ? "(Privada)" : "(Pública)"}</span>
+                            
+                            <div className="capacity-wrapper">
+                                <span className="capacity-text">
+                                    Ladrones: {lobby.jugadores.length} / {lobby.maxJugadores}
+                                </span>
+                                <div className="capacity-bar-bg">
+                                    <div 
+                                        className="capacity-bar-fill" 
+                                        style={{ width: `${fillPercent}%` }}
+                                    />
+                                </div>
                             </div>
                         </div>
-                    )}
-                </header>
 
-                {/* HOST INFO */}
-                <div className="lobby-host-bar">
-                    <span className="host-label">👑 Anfitrión:</span>
-                    <span className="host-name">{lobby.anfitrion}</span>
-                    <span className="lobby-capacity">
-                        {lobby.jugadores.length} / {lobby.maxJugadores} ladrones
-                    </span>
-                </div>
-
-                {/* ERROR BANNER */}
-                {error && (
-                    <div className="lobby-error-banner">
-                        {error}
-                    </div>
-                )}
-
-                {/* PLAYER GRID */}
-                <section className="lobby-players">
-                    <h2 className="players-title">La Banda</h2>
-                    <div className="players-grid">
-                        {lobby.jugadores.map((p) => (
-                            <div
-                                key={p.alias}
-                                className={`player-card ${p.esAnfitrion ? "host" : ""} ${p.alias === user?.alias ? "self" : ""}`}
-                            >
-                                <div className="player-avatar">
-                                    {p.alias.charAt(0).toUpperCase()}
+                        {/* CÓDIGO PRIVADO */}
+                        {lobby.esPrivada && lobby.codigo && (
+                            <div className="invite-code-section">
+                                <span className="invite-code-label">Contraseña de acceso:</span>
+                                <div className="invite-code-pill" title="Pasa el ratón para revelar">
+                                    <span className="invite-code-text censored">
+                                        {lobby.codigo}
+                                    </span>
+                                    <button className="copy-btn" onClick={handleCopyCode}>
+                                        {copied ? "¡Copiado!" : "Copiar"}
+                                    </button>
                                 </div>
-                                <span className="player-name">{p.alias}</span>
-                                {p.esAnfitrion && <span className="player-role">👑</span>}
                             </div>
-                        ))}
+                        )}
+                    </header>
 
-                        {Array.from({ length: emptySlots }).map((_, i) => (
-                            <div key={`empty-seat-${lobby.jugadores.length + i + 1}`} className="player-card empty">
-                                <div className="player-avatar empty-avatar">?</div>
-                                <span className="player-name empty-name">Esperando...</span>
-                            </div>
-                        ))}
-                    </div>
-                </section>
+                    {/* PLAYERS */}
+                    <section className="lobby-players-section">
+                        <div className="lobby-players">
+                            {lobby.jugadores.map((p) => (
+                                <div 
+                                    key={p.alias} 
+                                    className={`player-card ${p.esAnfitrion ? 'is-host' : ''}`}
+                                >
+                                    {p.esAnfitrion && <span className="host-badge" title="Jefe de la banda">LÍDER</span>}
+                                    <div className="player-avatar">
+                                        {p.alias.charAt(0).toUpperCase()}
+                                    </div>
+                                    <span className="player-name">
+                                        {p.alias} {p.alias === user?.alias && "(Tú)"}
+                                    </span>
+                                </div>
+                            ))}
 
-                {/* ACTIONS */}
-                <footer className="lobby-actions">
-                    <button
-                        className="lobby-btn danger"
-                        onClick={() => setShowLeaveModal(true)}
-                        disabled={leaving}
-                    >
-                        Abandonar Sala
-                    </button>
+                            {Array.from({ length: emptySlots }).map((_, i) => (
+                                <div key={`empty-seat-${lobby.jugadores.length + i + 1}`} className="player-card empty">
+                                    <div className="player-avatar empty-avatar">?</div>
+                                    <span className="player-name empty-name">Esperando...</span>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
 
-                    {isHost && (
+                    {/* ACTIONS */}
+                    <footer className="lobby-actions">
                         <button
-                            className="lobby-btn primary"
-                            disabled={lobby.jugadores.length < lobby.maxJugadores}
-                            title={lobby.jugadores.length < 2 ? "Se necesitan al menos 2 jugadores" : ""}
+                            className="lobby-btn danger"
+                            onClick={() => setShowLeaveModal(true)}
+                            disabled={leaving}
                         >
-                            {lobby.jugadores.length !== lobby.maxJugadores ? "Esperando jugadores..." : "Iniciar Partida"}
+                            Abandonar Sala
                         </button>
-                    )}
-                </footer>
+
+                        {isHost && (
+                            <button
+                                className="lobby-btn primary"
+                                disabled={lobby.jugadores.length < lobby.maxJugadores}
+                                title={lobby.jugadores.length < 2 ? "Falta equipo para el golpe" : ""}
+                            >
+                                {lobby.jugadores.length !== lobby.maxJugadores ? "Reuniendo al equipo..." : "Iniciar Golpe"}
+                            </button>
+                        )}
+                    </footer>
+                </div>
             </div>
         </div>
     );

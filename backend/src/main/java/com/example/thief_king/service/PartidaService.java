@@ -89,28 +89,15 @@ public class PartidaService {
 
   @Transactional
   public void unirseAPartida(String email, Long partidaId) {
-    if (partidaRepository.isJugadorInActiveGame(email)) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya estás en una partida activa");
-    }
 
     Partida partida = partidaRepository.findById(partidaId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PARTIDA_NO_ENCONTRADA));
-
-    if (partida.getEstado() != EstadoPartida.LOBBY) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "La partida no está en fase de espera");
-    }
     int jugadoresActuales = partida.getParticipaciones().size();
-    if (jugadoresActuales >= partida.getMaxJugadores()) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "La partida está llena");
-    }
-
     Jugador jugador = jugadorRepository.findByEmail(email)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USUARIO_NO_ENCONTRADO));
-
     ParticipacionId participacionId = new ParticipacionId(jugador.getId(), partida.getId());
-    if (participacionRepository.existsById(participacionId)) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya estás en esta partida");
-    }
+
+    errorAlUnirseAPartida(email, partidaId);
 
     Participacion participacion = Participacion.builder()
         .id(participacionId)
@@ -129,6 +116,40 @@ public class PartidaService {
     }
 
     gameEventPublisher.lobbyUpdated(partida.getId(), buildLobbyDTO(partida));
+  }
+
+  public void unirseAPartidaPrivada(String email, String codigo) {
+    if (partidaRepository.isJugadorInActiveGame(email)) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya estás en una partida activa");
+    }
+
+    Partida partida = partidaRepository.findByCodigo(codigo)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Código de partida no válido"));
+
+    unirseAPartida(email, partida.getId());
+  }
+
+  private void errorAlUnirseAPartida(String email, Long partidaId) {
+    
+    Partida partida = partidaRepository.findById(partidaId)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PARTIDA_NO_ENCONTRADA));
+    int jugadoresActuales = partida.getParticipaciones().size();
+    Jugador jugador = jugadorRepository.findByEmail(email)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USUARIO_NO_ENCONTRADO));
+    ParticipacionId participacionId = new ParticipacionId(jugador.getId(), partida.getId());
+    if (partidaRepository.isJugadorInActiveGame(email)) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya estás en una partida activa");
+    }
+    if (partida.getEstado() != EstadoPartida.LOBBY) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "La partida no está en fase de espera");
+    }
+    if (jugadoresActuales >= partida.getMaxJugadores()) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "La partida está llena");
+    }
+    if (participacionRepository.existsById(participacionId)) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya estás en esta partida");
+    }
+
   }
 
   @Transactional(readOnly = true)

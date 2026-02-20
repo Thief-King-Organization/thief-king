@@ -9,6 +9,9 @@ export default function Games() {
   const nav = useNavigate();
   const { games, status, wsConnected } = usePublicGames();
   const [joiningId, setJoiningId] = useState<number | null>(null);
+  const [privateCode, setPrivateCode] = useState("");
+  const [joiningPrivate, setJoiningPrivate] = useState(false);
+  const [privateError, setPrivateError] = useState<string | null>(null);
 
   const statusLabel = useMemo(() => {
     if (status === "idle") return { text: "Conectando...", tone: "standard" };
@@ -30,6 +33,30 @@ export default function Games() {
     }
   };
 
+  const handleJoinPrivate = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    setPrivateError(null);
+
+    const code = privateCode.trim();
+    if (!code) return;
+
+    // Si el "código" es el ID numérico de la sala (ajusta según tu backend):
+    const maybeId = Number(code);
+    if (!Number.isFinite(maybeId) || maybeId <= 0) {
+      setPrivateError("El código no es válido.");
+      return;
+    }
+
+    setJoiningPrivate(true);
+    try {
+      await joinGame(maybeId);
+      nav(`/lobby/${maybeId}`, { replace: true });
+    } catch {
+      setPrivateError("No se pudo unir. Revisa el código.");
+      setJoiningPrivate(false);
+    }
+  };
+
   return (
     <div className="games-container">
       <div className="games-shell">
@@ -41,7 +68,6 @@ export default function Games() {
 
           <div className="games-title-wrap">
             <h1 className="games-title">Tablón de Golpes</h1>
-            <div className="games-subtitle">Partidas Públicas Disponibles</div>
           </div>
 
           <div className={`games-badge ${statusLabel.tone}`}>
@@ -52,6 +78,47 @@ export default function Games() {
 
         <main className="games-main">
             
+            {/* --- SECCIÓN PARTIDA PRIVADA (Rediseñada) --- */}
+            <section className="games-private">
+              <div className="games-private-card">
+                
+                {/* INFO A LA IZQUIERDA */}
+                <div className="games-private-info">
+                  <div className="games-private-kicker">CÓDIGO DEL GOLPE</div>
+                  <div className="games-private-hint">Introduce la contraseña para acceder a una sala privada.</div>
+                </div>
+
+                {/* FORMULARIO A LA DERECHA */}
+                <div className="games-private-action-area">
+                  <form id="join-private-form" className="games-private-form" onSubmit={handleJoinPrivate}>
+                    <input
+                      className="games-private-input"
+                      value={privateCode}
+                      onChange={(e) => setPrivateCode(e.target.value)}
+                      placeholder="CÓDIGO..."
+                      autoComplete="off"
+                      maxLength={10} 
+                    />
+                    <button
+                      className="games-private-cta"
+                      type="submit"
+                      disabled={!privateCode.trim() || joiningPrivate}
+                    >
+                      {joiningPrivate ? "UNIENDO..." : "UNIRSE"}
+                    </button>
+                  </form>
+                  
+                  {/* MENSAJE DE ERROR DEBAJO DEL INPUT */}
+                  {privateError && <div className="games-private-error">{privateError}</div>}
+                </div>
+
+              </div>
+            </section>
+
+            <div className="games-section-sep">
+              <span className="games-section-sep-label">PARTIDAS PÚBLICAS</span>
+            </div>
+
             {games.length === 0 && status !== 'loading' ? (
               <div className="games-empty">
                 <div className="games-empty-icon">🕯️</div>

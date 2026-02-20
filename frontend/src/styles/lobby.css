@@ -1,34 +1,383 @@
 /* ===========================
-   LOBBY PAGE — Thief King
+   LOBBY PAGE — Thief King (Tu Diseño Elegido)
    =========================== */
 
+/* --- FONDO DE LA ESCENA --- */
 .lobby-container {
+    height: 100vh;
     width: 100vw;
-    min-height: 100vh;
+    padding: 1rem;
+    
+    /* Fondo transparente para dejar pasar la imagen del body */
+    background-color: transparent;
+    
+    /* Capa 1: Brillo dorado muy sutil en el centro (luz de lámpara).
+       Capa 2: Velo negro semi-transparente (0.85 a 0.95) para oscurecer la ciudad de fondo. */
+    background-image: 
+        radial-gradient(circle at 50% 30%, rgba(200, 169, 81, 0.08) 0%, transparent 60%),
+        linear-gradient(to bottom, rgba(10, 10, 12, 0.85), rgba(10, 10, 12, 0.98));
+    
+    /* Desenfoque para dar sensación de profundidad y foco en la mesa */
+    backdrop-filter: blur(3px);
+    
     display: flex;
     justify-content: center;
-    align-items: flex-start;
-    padding: 2rem;
+    align-items: center;
     font-family: 'Cinzel', serif;
     color: var(--tk-text-parchment);
+    overflow: hidden;
 }
 
+/* Envoltorio para centrar */
 .lobby-shell {
     width: 100%;
-    max-width: 800px;
+    max-width: 1000px;
     display: flex;
-    flex-direction: column;
-    gap: 2rem;
-    animation: lobbyFadeIn 0.6s ease-out;
+    justify-content: center;
+    animation: lobbyFadeIn 0.5s ease-out;
 }
 
-/* --- LOADING --- */
+/* --- LA MESA DE REUNIÓN (Tarjeta Principal) --- */
+.lobby-card {
+    width: 100%;
+    max-height: 95vh;
+    
+    /* Fondo de la tarjeta: un poco más opaco para legibilidad */
+    background: rgba(20, 20, 24, 0.95);
+    border: 2px solid var(--tk-gold-muted);
+    border-radius: 12px;
+    padding: 2rem;
+    
+    /* Sombra negra fuerte detrás de la tarjeta para separarla del fondo */
+    box-shadow: 0 20px 80px rgba(0, 0, 0, 1);
+    
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+/* --- CABECERA --- */
+.lobby-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 1.5rem;
+    flex-shrink: 0;
+}
+
+.lobby-title {
+    font-family: 'Pirata One', cursive;
+    font-size: clamp(2rem, 3.5vw, 3.5rem);
+    color: #fff;
+    margin: 0;
+    text-shadow: 0 0 20px rgba(200, 169, 81, 0.3);
+    letter-spacing: 2px;
+    line-height: 1.1;
+}
+
+.lobby-meta {
+    font-size: 0.85rem;
+    color: var(--tk-text-muted);
+    font-style: italic;
+    margin-bottom: 0.5rem;
+    margin-top: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+    width: 100%;
+}
+
+/* Barra de capacidad (adaptada a tu diseño minimalista) */
+.capacity-wrapper {
+    width: 100%;
+    max-width: 300px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+}
+
+.capacity-text {
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.capacity-bar-bg {
+    width: 100%;
+    height: 4px;
+    background: rgba(0, 0, 0, 0.8);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.capacity-bar-fill {
+    height: 100%;
+    background: var(--tk-gold-muted);
+    transition: width 0.4s ease-in-out;
+}
+
+/* CÓDIGO DE INVITACIÓN SECRETO */
+.invite-code-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+}
+
+.invite-code-label {
+    font-size: 0.75rem;
+    color: var(--tk-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.invite-code-pill {
+    display: flex;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px dashed var(--tk-gold-muted);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.invite-code-text {
+    padding: 0.2rem 1rem;
+    color: var(--tk-gold-bright);
+    font-family: monospace;
+    font-size: 1.2rem;
+    letter-spacing: 3px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.invite-code-text.censored {
+    filter: blur(5px);
+    opacity: 0.6;
+}
+
+.invite-code-text.censored:hover {
+    filter: blur(0);
+    opacity: 1;
+}
+
+.copy-btn {
+    background: var(--tk-gold-muted);
+    color: #000;
+    border: none;
+    border-left: 1px dashed rgba(0,0,0,0.5);
+    padding: 0.4rem 0.8rem;
+    font-family: 'Cinzel', serif;
+    font-weight: bold;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    height: 100%;
+}
+
+.copy-btn:hover {
+    background: var(--tk-gold-bright);
+}
+
+/* --- GRID DE JUGADORES Y SCROLL --- */
+.lobby-players-section {
+    overflow-y: auto; 
+    flex-grow: 1; 
+    padding: 1rem 0;
+    
+    scrollbar-width: thin;
+    scrollbar-color: var(--tk-gold-muted) #0a0a0c;
+}
+
+.lobby-players-section::-webkit-scrollbar { width: 6px; }
+.lobby-players-section::-webkit-scrollbar-track { background: #0a0a0c; }
+.lobby-players-section::-webkit-scrollbar-thumb { background-color: var(--tk-gold-muted); border-radius: 10px; }
+
+.lobby-players {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    align-content: start;
+}
+
+/* --- TARJETA DE JUGADOR --- */
+.player-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 1.2rem 0.5rem;
+    text-align: center;
+    position: relative;
+    transition: transform 0.2s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.player-card:hover:not(.empty) {
+    background: rgba(255, 255, 255, 0.06);
+    transform: translateY(-2px);
+}
+
+.player-card.is-host {
+    border: 1px solid var(--tk-gold-muted);
+    background: linear-gradient(to bottom, rgba(200, 169, 81, 0.1), transparent);
+    box-shadow: inset 0 0 15px rgba(200, 169, 81, 0.05);
+}
+
+/* Badge LÍDER (Tu píldora pequeña original) */
+.host-badge {
+    position: absolute;
+    top: -8px;
+    right: 50%;
+    transform: translateX(50%);
+    background: var(--tk-gold-muted);
+    color: #000;
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 1px 10px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    border: 1px solid #fff;
+    z-index: 2;
+    white-space: nowrap;
+}
+
+/* Avatar */
+.player-avatar {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 0.8rem;
+    background: #222;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Pirata One', cursive;
+    font-size: 2rem;
+    color: #fff;
+    border: 2px solid var(--tk-text-muted);
+}
+
+.player-card.is-host .player-avatar {
+    border-color: var(--tk-gold-bright);
+    color: var(--tk-gold-bright);
+    box-shadow: 0 0 10px rgba(200, 169, 81, 0.2);
+}
+
+.player-name {
+    font-size: 1rem;
+    font-weight: bold;
+    color: #e0e0e0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    padding: 0 5px;
+}
+
+/* Huecos vacíos */
+.player-card.empty {
+    border: 1px dashed rgba(255, 255, 255, 0.15);
+    opacity: 0.4;
+    background: transparent;
+}
+.player-card.empty .player-avatar {
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.2);
+    font-size: 1.5rem;
+    font-family: 'Cinzel', serif;
+}
+
+/* --- FOOTER / ACCIONES --- */
+.lobby-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    gap: 1rem;
+    flex-shrink: 0;
+    margin-top: 1rem;
+}
+
+/* Botón de Abandonar Sala */
+.lobby-btn.danger {
+    background: transparent;
+    border: 1px solid var(--tk-text-muted);
+    color: var(--tk-text-muted);
+    padding: 0.6rem 1.2rem;
+    font-family: 'Cinzel', serif;
+    font-weight: bold;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+    font-size: 0.85rem;
+}
+
+.lobby-btn.danger:hover:not(:disabled) {
+    border-color: var(--tk-red-blood);
+    color: var(--tk-red-blood);
+    background: rgba(138, 35, 35, 0.1);
+}
+
+.lobby-btn.danger:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Botón de Iniciar Partida */
+.lobby-btn.primary {
+    background: var(--tk-gold-muted);
+    color: #000;
+    border: none;
+    padding: 0.7rem 2rem;
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 1rem;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 4px;
+    box-shadow: 0 0 15px rgba(200, 169, 81, 0.3);
+    transition: all 0.2s;
+}
+
+.lobby-btn.primary:hover:not(:disabled) {
+    background: var(--tk-gold-bright);
+    transform: translateY(-2px);
+    box-shadow: 0 0 25px rgba(255, 215, 0, 0.5);
+}
+
+.lobby-btn.primary:disabled {
+    background: #333;
+    color: #666;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+
+/* --- ANIMATIONS --- */
+@keyframes lobbyFadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- LOADING ESTADO --- */
 .lobby-loading {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 1.5rem;
-    padding: 6rem 2rem;
     color: var(--tk-text-muted);
     font-size: 1.1rem;
 }
@@ -39,393 +388,18 @@
     border: 3px solid rgba(200, 169, 81, 0.2);
     border-top-color: var(--tk-gold-muted);
     border-radius: 50%;
-    animation: spin 0.8s linear infinite;
+    animation: spin 1s linear infinite;
 }
 
 @keyframes spin {
     to { transform: rotate(360deg); }
 }
 
-/* --- ERROR --- */
-.lobby-error {
-    text-align: center;
-    padding: 4rem 2rem;
-    color: var(--tk-red-alert);
-    font-size: 1.1rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.5rem;
-}
-
-.lobby-error-banner {
-    background: rgba(138, 35, 35, 0.15);
-    border: 1px solid var(--tk-red-blood);
-    color: var(--tk-red-alert);
-    padding: 0.8rem 1.2rem;
-    border-radius: 4px;
-    text-align: center;
-    font-size: 0.9rem;
-    animation: lobbyFadeIn 0.3s ease-out;
-}
-
-/* --- HEADER --- */
-.lobby-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.lobby-title-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-}
-
-.lobby-title {
-    font-family: 'Pirata One', cursive;
-    font-size: 3rem;
-    color: #fff;
-    margin: 0;
-    text-shadow: 0 0 25px rgba(200, 169, 81, 0.3);
-    letter-spacing: 2px;
-}
-
-.lobby-status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 4px 12px;
-    border-radius: 20px;
-    background: rgba(0, 0, 0, 0.4);
-    border: 1px solid rgba(40, 167, 69, 0.3);
-    color: #aaffaa;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    width: fit-content;
-}
-
-.dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-}
-
-.dot.live {
-    background: #28a745;
-    box-shadow: 0 0 8px #28a745;
-    animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-    0%, 100% { opacity: 1; box-shadow: 0 0 8px #28a745; }
-    50% { opacity: 0.5; box-shadow: 0 0 16px #28a745; }
-}
-
-/* --- CODE SECTION (Private Games) --- */
-.lobby-code-section {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.4rem;
-}
-
-.code-label {
-    font-size: 0.75rem;
-    color: var(--tk-text-muted);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-
-.code-display {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: rgba(200, 169, 81, 0.08);
-    border: 1px solid var(--tk-gold-muted);
-    padding: 0.5rem 1rem;
-    border-radius: 4px;
-}
-
-.code-value {
-    font-family: 'Pirata One', cursive;
-    font-size: 1.4rem;
-    color: var(--tk-gold-bright);
-    letter-spacing: 3px;
-}
-
-.code-copy-btn {
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    font-size: 1rem;
-    padding: 4px;
-    transition: transform 0.2s;
-}
-
-.code-copy-btn:hover {
-    transform: scale(1.2);
-}
-
-/* --- HOST BAR --- */
-.lobby-host-bar {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    padding: 1rem 1.5rem;
-    background: linear-gradient(to right, rgba(200, 169, 81, 0.08), transparent);
-    border-left: 3px solid var(--tk-gold-muted);
-    border-radius: 0 4px 4px 0;
-}
-
-.host-label {
-    font-size: 0.85rem;
-    color: var(--tk-text-muted);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-
-.host-name {
-    font-family: 'Pirata One', cursive;
-    font-size: 1.3rem;
-    color: var(--tk-gold-bright);
-}
-
-.lobby-capacity {
-    margin-left: auto;
-    font-size: 0.85rem;
-    color: var(--tk-text-muted);
-    padding: 4px 12px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 20px;
-    background: rgba(0, 0, 0, 0.3);
-}
-
-/* --- PLAYER GRID --- */
-.lobby-players {
-    display: flex;
-    flex-direction: column;
-    gap: 1.2rem;
-}
-
-.players-title {
-    font-family: 'Pirata One', cursive;
-    font-size: 1.6rem;
-    color: var(--tk-text-parchment);
-    text-align: center;
-    text-transform: uppercase;
-    letter-spacing: 3px;
-    margin: 0;
-}
-
-.players-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 1rem;
-}
-
-/* --- PLAYER CARD --- */
-.player-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 1.5rem 1rem;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 8px;
-    transition: all 0.3s ease;
-    position: relative;
-}
-
-.player-card:hover:not(.empty) {
-    transform: translateY(-3px);
-    background: rgba(200, 169, 81, 0.05);
-    border-color: var(--tk-gold-muted);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
-}
-
-.player-card.host {
-    border-color: var(--tk-gold-muted);
-    background: rgba(200, 169, 81, 0.06);
-}
-
-.player-card.self {
-    border-color: rgba(40, 167, 69, 0.4);
-    box-shadow: inset 0 0 20px rgba(40, 167, 69, 0.05);
-}
-
-.player-card.empty {
-    border-style: dashed;
-    border-color: rgba(255, 255, 255, 0.06);
-    opacity: 0.5;
-}
-
-/* --- PLAYER AVATAR --- */
-.player-avatar {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    background: var(--tk-gold-muted);
-    border: 2px solid rgba(255, 255, 255, 0.3);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-family: 'Pirata One', cursive;
-    font-size: 1.6rem;
-    color: #0a0a0c;
-    transition: all 0.3s ease;
-}
-
-.player-card.host .player-avatar {
-    border-color: var(--tk-gold-bright);
-    box-shadow: 0 0 12px rgba(255, 215, 0, 0.3);
-}
-
-.empty-avatar {
-    background: rgba(255, 255, 255, 0.05) !important;
-    border-color: rgba(255, 255, 255, 0.1) !important;
-    color: var(--tk-text-muted) !important;
-    animation: emptyPulse 3s infinite ease-in-out;
-}
-
-@keyframes emptyPulse {
-    0%, 100% { opacity: 0.4; transform: scale(1); }
-    50% { opacity: 0.7; transform: scale(1.05); }
-}
-
-/* --- PLAYER NAME --- */
-.player-name {
-    font-family: 'Cinzel', serif;
-    font-size: 0.9rem;
-    font-weight: bold;
-    color: var(--tk-text-parchment);
-    text-align: center;
-    word-break: break-word;
-}
-
-.empty-name {
-    color: var(--tk-text-muted) !important;
-    font-weight: normal !important;
-    font-style: italic;
-}
-
-.player-role {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    font-size: 1.1rem;
-}
-
-/* --- ACTIONS --- */
-.lobby-actions {
-    display: flex;
-    justify-content: center;
-    gap: 1.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.lobby-btn {
-    padding: 1rem 2.5rem;
-    font-family: 'Cinzel', serif;
-    font-weight: bold;
-    font-size: 1rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    border-radius: 4px;
-}
-
-.lobby-btn.primary {
-    background: var(--tk-gold-muted);
-    border: 2px solid var(--tk-gold-bright);
-    color: #0a0a0c;
-    box-shadow: 0 0 15px rgba(200, 169, 81, 0.3);
-}
-
-.lobby-btn.primary:hover:not(:disabled) {
-    background: var(--tk-gold-bright);
-    box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
-    transform: translateY(-2px);
-}
-
-.lobby-btn.primary:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-    box-shadow: none;
-}
-
-.lobby-btn.danger {
-    background: transparent;
-    border: 1px solid var(--tk-red-blood);
-    color: var(--tk-red-alert);
-}
-
-.lobby-btn.danger:hover:not(:disabled) {
-    background: rgba(138, 35, 35, 0.15);
-    box-shadow: 0 0 15px rgba(138, 35, 35, 0.3);
-    transform: translateY(-2px);
-}
-
-.lobby-btn.danger:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
-
-.lobby-btn.secondary {
-    background: transparent;
-    border: 1px solid var(--tk-text-muted);
-    color: var(--tk-text-muted);
-}
-
-.lobby-btn.secondary:hover {
-    border-color: var(--tk-gold-muted);
-    color: var(--tk-gold-muted);
-}
-
-/* --- ANIMATIONS --- */
-@keyframes lobbyFadeIn {
-    from { opacity: 0; transform: translateY(15px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
 /* --- RESPONSIVE --- */
 @media (max-width: 768px) {
-    .lobby-header {
-        flex-direction: column;
-        gap: 1.5rem;
-    }
-
-    .lobby-code-section {
-        align-items: flex-start;
-    }
-
-    .lobby-host-bar {
-        flex-wrap: wrap;
-    }
-
-    .lobby-capacity {
-        margin-left: 0;
-        margin-top: 0.5rem;
-        width: 100%;
-        text-align: center;
-    }
-
-    .players-grid {
-        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-    }
-
-    .lobby-actions {
-        flex-direction: column;
-    }
-
-    .lobby-btn {
-        width: 100%;
-        text-align: center;
-    }
+    .lobby-players { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+    .lobby-card { padding: 1.5rem; }
+    .lobby-title { font-size: 2.5rem; }
+    .lobby-actions { flex-direction: column-reverse; gap: 1rem; }
+    .lobby-btn.danger, .lobby-btn.primary { width: 100%; }
 }
