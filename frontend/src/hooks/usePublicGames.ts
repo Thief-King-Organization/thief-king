@@ -78,6 +78,10 @@ export function usePublicGames() {
       client.subscribe("/topic/public-games/updated", (msg) =>
         handleUpdated(msg, setGames),
       );
+      client.subscribe("/topic/public-games/removed", (msg) => {
+        const payload = JSON.parse(msg.body) as { id: number };
+        setGames((prev) => prev.filter((g) => g.id !== payload.id));
+      });
     };
 
     client.onDisconnect = () => {

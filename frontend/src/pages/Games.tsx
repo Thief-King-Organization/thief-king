@@ -24,7 +24,7 @@ export default function Games() {
     setJoiningId(gameId);
     try {
       await joinGame(gameId);
-      nav(`/lobby/${gameId}`);
+      nav(`/lobby/${gameId}`, { replace: true });
     } catch {
       setJoiningId(null);
     }

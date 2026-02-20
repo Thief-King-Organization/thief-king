@@ -1,11 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PATHS } from "../routes/paths";
 import { useAuth } from "../auth/useAuth";
 import { Modal } from "../components/Modal";
 import { LogoutIcon } from "../assets/LogoutIcon";
 import { createGame } from "../services/games";
-import { getActiveLobby } from "../services/lobby";
 import "../styles/home.css";
 
 export default function Home() {
@@ -14,20 +13,10 @@ export default function Home() {
   
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
-
   const [esPrivada, setEsPrivada] = useState(false);
-
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
   const [maxJugadores, setMaxJugadores] = useState(4);
   const [creating, setCreating] = useState(false);
-  const [activeGameId, setActiveGameId] = useState<number | null>(null);
-
-  useEffect(() => {
-    getActiveLobby()
-      .then((res) => setActiveGameId(res.id))
-      .catch(() => setActiveGameId(null));
-  }, []);
 
   const handleLogout = () => {
     void Promise.resolve(logout()).then(() => {
@@ -44,20 +33,17 @@ export default function Home() {
           });
           
           setShowCreateModal(false);
-          nav(getLobbyPath(response.id)); 
+          nav(getLobbyPath(response.id), { replace: true });
       } catch (error: unknown) {
           console.error("Error creando partida:", error);
           setShowCreateModal(false);
-
           const err = error as { status?: number };
+
           if (err.status === 409) {
-              try {
-                  const active = await getActiveLobby();
-                  nav(getLobbyPath(active.id));
-                  return;
-              } catch {
-                  // Fall through to generic error
-              }
+            setErrorMessage(
+              "Parece que ya estabas en una sala. Vuelve a entrar desde el listado de partidas o refresca."
+            );
+            return;
           }
 
           setErrorMessage("No se pudo crear la sala. Inténtalo de nuevo.");
@@ -154,18 +140,6 @@ export default function Home() {
             </p>
         </div>
       </Modal>
-
-      {activeGameId && (
-        <div className="active-game-banner">
-          <span>⚔️ Tienes una partida en curso</span>
-          <button
-            className="banner-return-btn"
-            onClick={() => nav(getLobbyPath(activeGameId))}
-          >
-            Volver a la Sala
-          </button>
-        </div>
-      )}
 
       <div className="home-title-container">
         <h1 className="home-title">Thief King</h1>

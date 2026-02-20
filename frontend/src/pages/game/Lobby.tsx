@@ -18,14 +18,13 @@ export default function Lobby() {
 
     const isHost = user?.alias === lobby?.anfitrion;
 
-    // Navigate away when kicked (WebSocket disconnect or game removed)
     useEffect(() => {
         if (kicked) nav(PATHS.HOME, { replace: true });
     }, [kicked, nav]);
 
     const handleLeave = async () => {
         const ok = await leave();
-        if (ok) nav(PATHS.HOME, { replace: true });
+        if (ok) nav(PATHS.GAMES, { replace: true });
     };
 
     if (loading) {
@@ -163,10 +162,10 @@ export default function Lobby() {
                     {isHost && (
                         <button
                             className="lobby-btn primary"
-                            disabled={lobby.jugadores.length < 2}
+                            disabled={lobby.jugadores.length < lobby.maxJugadores}
                             title={lobby.jugadores.length < 2 ? "Se necesitan al menos 2 jugadores" : ""}
                         >
-                            {lobby.jugadores.length < 2 ? "Esperando jugadores..." : "Iniciar Partida"}
+                            {lobby.jugadores.length !== lobby.maxJugadores ? "Esperando jugadores..." : "Iniciar Partida"}
                         </button>
                     )}
                 </footer>
