@@ -13,16 +13,23 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(MockitoExtension.class)
 class GameEventPublisherTest {
 
-    @Mock
-    private SimpMessagingTemplate messagingTemplate;
+  @Mock
+  private SimpMessagingTemplate messagingTemplate;
 
-    @InjectMocks
-    private GameEventPublisher publisher;
+  @InjectMocks
+  private GameEventPublisher publisher;
 
-    @Test
-    void createdSendsMessageToCorrectTopic() {
-        PublicGameDTO dto = new PublicGameDTO(10L, 6, 1);
-        publisher.created(dto);
-        verify(messagingTemplate).convertAndSend("/topic/public-games/created", dto);
-    }
+  @Test
+  void createdSendsMessageToCorrectTopic() {
+    PublicGameDTO dto = new PublicGameDTO(10L, 6, 1);
+    publisher.created(dto);
+    verify(messagingTemplate).convertAndSend("/topic/public-games/created", dto);
+  }
+
+  @Test
+  void playerJoinedSendsMessageToCorrectTopic() {
+    PublicGameDTO dto = new PublicGameDTO(10L, 6, 3);
+    publisher.playerJoined(dto);
+    verify(messagingTemplate).convertAndSend("/topic/public-games/updated", dto);
+  }
 }

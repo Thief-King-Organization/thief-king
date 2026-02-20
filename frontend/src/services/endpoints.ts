@@ -10,7 +10,13 @@ export const API_ENDPOINTS = {
         DELETE_ACCOUNT: "/api/player",
     },
     GAMES: {
-        CREATE: "/api/games", 
-        GET: "/api/games/public",
-    }
+        CREATE: "/api/games",
+        PUBLIC: "/api/games/public",
+        JOIN: (id: number) => `/api/games/${id}/join`,
+    },
+    LOBBY: {
+        GET: (id: number) => `/api/games/${id}/lobby`,
+        LEAVE: (id: number) => `/api/games/${id}/leave`,
+        ACTIVE: "/api/games/active",
+    },
 } as const;

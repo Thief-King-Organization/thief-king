@@ -1,9 +1,8 @@
 package com.example.thief_king.controller;
 
 import com.example.thief_king.model.dto.CrearPartidaDTO;
+import com.example.thief_king.model.dto.LobbyDTO;
 import com.example.thief_king.model.dto.PublicGameDTO;
-import com.example.thief_king.model.entity.Partida;
-import com.example.thief_king.service.GameEventPublisher;
 import com.example.thief_king.service.PartidaService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -18,27 +17,56 @@ import java.util.Map;
 @RequestMapping("/api/games")
 public class PartidaController {
 
-    private final PartidaService partidaService;
+  private final PartidaService partidaService;
 
-    public PartidaController(PartidaService partidaService) {
-        this.partidaService = partidaService;
+  public PartidaController(PartidaService partidaService) {
+    this.partidaService = partidaService;
+  }
+
+  @PostMapping
+  public ResponseEntity<Map<String, Long>> crearPartida(
+      Authentication authentication,
+      @RequestBody @Valid CrearPartidaDTO dto) {
+
+    Long partidaId = partidaService.crearPartida(authentication.getName(), dto);
+
+    return ResponseEntity
+        .created(URI.create("/api/games/" + partidaId))
+        .body(Map.of("id", partidaId));
+  }
+
+  @GetMapping("/public")
+  public ResponseEntity<List<PublicGameDTO>> findAllPublicGames() {
+    return ResponseEntity.ok(partidaService.findAllPublicGames());
+  }
+
+  @PostMapping("/{id}/join")
+  public ResponseEntity<Void> unirseAPartida(
+      Authentication authentication,
+      @PathVariable Long id) {
+    partidaService.unirseAPartida(authentication.getName(), id);
+    return ResponseEntity.noContent().build();
+  }
+
+  @GetMapping("/{id}/lobby")
+  public ResponseEntity<LobbyDTO> getLobby(@PathVariable Long id) {
+    return ResponseEntity.ok(partidaService.getLobbyData(id));
+  }
+
+  @PostMapping("/{id}/leave")
+  public ResponseEntity<Void> leaveGame(
+      Authentication authentication,
+      @PathVariable Long id) {
+    partidaService.abandonarPartida(authentication.getName(), id);
+    return ResponseEntity.noContent().build();
+  }
+
+  @GetMapping("/active")
+  public ResponseEntity<Map<String, Long>> getActiveGame(Authentication authentication) {
+    Long activeId = partidaService.getActiveGameId(authentication.getName());
+    if (activeId == null) {
+      return ResponseEntity.notFound().build();
     }
-
-    @PostMapping
-    public ResponseEntity<Map<String, Long>> crearPartida(
-            Authentication authentication,
-            @RequestBody @Valid CrearPartidaDTO dto) {
-        
-        Long partidaId = partidaService.crearPartida(authentication.getName(), dto);
-        
-        return ResponseEntity
-                .created(URI.create("/api/games/" + partidaId))
-                .body(Map.of("id", partidaId));
-    }
-
-
-    @GetMapping("/public")
-    public ResponseEntity<List<PublicGameDTO>> findAllPublicGames() {
-        return ResponseEntity.ok(partidaService.findAllPublicGames());
-    }
+    return ResponseEntity.ok(Map.of("id", activeId));
+  }
 }

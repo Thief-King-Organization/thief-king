@@ -1,0 +1,431 @@
+/* ===========================
+   LOBBY PAGE — Thief King
+   =========================== */
+
+.lobby-container {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 2rem;
+    font-family: 'Cinzel', serif;
+    color: var(--tk-text-parchment);
+}
+
+.lobby-shell {
+    width: 100%;
+    max-width: 800px;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    animation: lobbyFadeIn 0.6s ease-out;
+}
+
+/* --- LOADING --- */
+.lobby-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 6rem 2rem;
+    color: var(--tk-text-muted);
+    font-size: 1.1rem;
+}
+
+.lobby-spinner {
+    width: 48px;
+    height: 48px;
+    border: 3px solid rgba(200, 169, 81, 0.2);
+    border-top-color: var(--tk-gold-muted);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* --- ERROR --- */
+.lobby-error {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--tk-red-alert);
+    font-size: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.lobby-error-banner {
+    background: rgba(138, 35, 35, 0.15);
+    border: 1px solid var(--tk-red-blood);
+    color: var(--tk-red-alert);
+    padding: 0.8rem 1.2rem;
+    border-radius: 4px;
+    text-align: center;
+    font-size: 0.9rem;
+    animation: lobbyFadeIn 0.3s ease-out;
+}
+
+/* --- HEADER --- */
+.lobby-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.lobby-title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.lobby-title {
+    font-family: 'Pirata One', cursive;
+    font-size: 3rem;
+    color: #fff;
+    margin: 0;
+    text-shadow: 0 0 25px rgba(200, 169, 81, 0.3);
+    letter-spacing: 2px;
+}
+
+.lobby-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(40, 167, 69, 0.3);
+    color: #aaffaa;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    width: fit-content;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.dot.live {
+    background: #28a745;
+    box-shadow: 0 0 8px #28a745;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 8px #28a745; }
+    50% { opacity: 0.5; box-shadow: 0 0 16px #28a745; }
+}
+
+/* --- CODE SECTION (Private Games) --- */
+.lobby-code-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.4rem;
+}
+
+.code-label {
+    font-size: 0.75rem;
+    color: var(--tk-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.code-display {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(200, 169, 81, 0.08);
+    border: 1px solid var(--tk-gold-muted);
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+}
+
+.code-value {
+    font-family: 'Pirata One', cursive;
+    font-size: 1.4rem;
+    color: var(--tk-gold-bright);
+    letter-spacing: 3px;
+}
+
+.code-copy-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 4px;
+    transition: transform 0.2s;
+}
+
+.code-copy-btn:hover {
+    transform: scale(1.2);
+}
+
+/* --- HOST BAR --- */
+.lobby-host-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 1rem 1.5rem;
+    background: linear-gradient(to right, rgba(200, 169, 81, 0.08), transparent);
+    border-left: 3px solid var(--tk-gold-muted);
+    border-radius: 0 4px 4px 0;
+}
+
+.host-label {
+    font-size: 0.85rem;
+    color: var(--tk-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.host-name {
+    font-family: 'Pirata One', cursive;
+    font-size: 1.3rem;
+    color: var(--tk-gold-bright);
+}
+
+.lobby-capacity {
+    margin-left: auto;
+    font-size: 0.85rem;
+    color: var(--tk-text-muted);
+    padding: 4px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    background: rgba(0, 0, 0, 0.3);
+}
+
+/* --- PLAYER GRID --- */
+.lobby-players {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+.players-title {
+    font-family: 'Pirata One', cursive;
+    font-size: 1.6rem;
+    color: var(--tk-text-parchment);
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin: 0;
+}
+
+.players-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 1rem;
+}
+
+/* --- PLAYER CARD --- */
+.player-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 1.5rem 1rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.player-card:hover:not(.empty) {
+    transform: translateY(-3px);
+    background: rgba(200, 169, 81, 0.05);
+    border-color: var(--tk-gold-muted);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.player-card.host {
+    border-color: var(--tk-gold-muted);
+    background: rgba(200, 169, 81, 0.06);
+}
+
+.player-card.self {
+    border-color: rgba(40, 167, 69, 0.4);
+    box-shadow: inset 0 0 20px rgba(40, 167, 69, 0.05);
+}
+
+.player-card.empty {
+    border-style: dashed;
+    border-color: rgba(255, 255, 255, 0.06);
+    opacity: 0.5;
+}
+
+/* --- PLAYER AVATAR --- */
+.player-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--tk-gold-muted);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Pirata One', cursive;
+    font-size: 1.6rem;
+    color: #0a0a0c;
+    transition: all 0.3s ease;
+}
+
+.player-card.host .player-avatar {
+    border-color: var(--tk-gold-bright);
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.3);
+}
+
+.empty-avatar {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    color: var(--tk-text-muted) !important;
+    animation: emptyPulse 3s infinite ease-in-out;
+}
+
+@keyframes emptyPulse {
+    0%, 100% { opacity: 0.4; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.05); }
+}
+
+/* --- PLAYER NAME --- */
+.player-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: var(--tk-text-parchment);
+    text-align: center;
+    word-break: break-word;
+}
+
+.empty-name {
+    color: var(--tk-text-muted) !important;
+    font-weight: normal !important;
+    font-style: italic;
+}
+
+.player-role {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 1.1rem;
+}
+
+/* --- ACTIONS --- */
+.lobby-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.lobby-btn {
+    padding: 1rem 2.5rem;
+    font-family: 'Cinzel', serif;
+    font-weight: bold;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: 4px;
+}
+
+.lobby-btn.primary {
+    background: var(--tk-gold-muted);
+    border: 2px solid var(--tk-gold-bright);
+    color: #0a0a0c;
+    box-shadow: 0 0 15px rgba(200, 169, 81, 0.3);
+}
+
+.lobby-btn.primary:hover:not(:disabled) {
+    background: var(--tk-gold-bright);
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+    transform: translateY(-2px);
+}
+
+.lobby-btn.primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.lobby-btn.danger {
+    background: transparent;
+    border: 1px solid var(--tk-red-blood);
+    color: var(--tk-red-alert);
+}
+
+.lobby-btn.danger:hover:not(:disabled) {
+    background: rgba(138, 35, 35, 0.15);
+    box-shadow: 0 0 15px rgba(138, 35, 35, 0.3);
+    transform: translateY(-2px);
+}
+
+.lobby-btn.danger:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.lobby-btn.secondary {
+    background: transparent;
+    border: 1px solid var(--tk-text-muted);
+    color: var(--tk-text-muted);
+}
+
+.lobby-btn.secondary:hover {
+    border-color: var(--tk-gold-muted);
+    color: var(--tk-gold-muted);
+}
+
+/* --- ANIMATIONS --- */
+@keyframes lobbyFadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- RESPONSIVE --- */
+@media (max-width: 768px) {
+    .lobby-header {
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .lobby-code-section {
+        align-items: flex-start;
+    }
+
+    .lobby-host-bar {
+        flex-wrap: wrap;
+    }
+
+    .lobby-capacity {
+        margin-left: 0;
+        margin-top: 0.5rem;
+        width: 100%;
+        text-align: center;
+    }
+
+    .players-grid {
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    }
+
+    .lobby-actions {
+        flex-direction: column;
+    }
+
+    .lobby-btn {
+        width: 100%;
+        text-align: center;
+    }
+}

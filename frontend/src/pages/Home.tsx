@@ -13,17 +13,15 @@ export default function Home() {
   
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
-
   const [esPrivada, setEsPrivada] = useState(false);
-
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
   const [maxJugadores, setMaxJugadores] = useState(4);
   const [creating, setCreating] = useState(false);
 
   const handleLogout = () => {
-    logout();
-    nav(PATHS.LOGIN, { replace: true });
+    void Promise.resolve(logout()).then(() => {
+      nav(PATHS.LOGIN, { replace: true });
+    });
   };
 
   const handleCreateGame = async () => {
@@ -35,12 +33,20 @@ export default function Home() {
           });
           
           setShowCreateModal(false);
-          nav(getLobbyPath(response.id)); 
-      } catch (error) {
+          nav(getLobbyPath(response.id), { replace: true });
+      } catch (error: unknown) {
           console.error("Error creando partida:", error);
-          
           setShowCreateModal(false);
-          setErrorMessage("No se pudo crear la sala pública. ¿Es posible que ya estés jugando en otra partida?");
+          const err = error as { status?: number };
+
+          if (err.status === 409) {
+            setErrorMessage(
+              "Parece que ya estabas en una sala. Vuelve a entrar desde el listado de partidas o refresca."
+            );
+            return;
+          }
+
+          setErrorMessage("No se pudo crear la sala. Inténtalo de nuevo.");
           
       } finally {
           setCreating(false);
@@ -112,7 +118,7 @@ export default function Home() {
 
             <div className="game-type-selector">
                 <button 
-                    className={`type-btn ${!esPrivada ? 'selected' : ''}`}
+                    className={`type-btn ${esPrivada ? '' : 'selected'}`}
                     onClick={() => setEsPrivada(false)}
                     type="button"
                 >
