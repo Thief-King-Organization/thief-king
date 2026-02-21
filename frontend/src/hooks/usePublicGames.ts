@@ -7,8 +7,6 @@ import { getPublicGames } from "../services/games";
 
 type Status = "idle" | "loading" | "ready" | "error";
 
-/* ── helpers (keep nesting ≤ 4 levels) ── */
-
 function addGame(created: PublicGame, prev: PublicGame[]): PublicGame[] {
   return prev.some((g) => g.id === created.id) ? prev : [created, ...prev];
 }
@@ -33,13 +31,24 @@ function handleUpdated(
   setGames((prev) => replaceGame(updated, prev));
 }
 
+function removeGame(id: number, prev: PublicGame[]): PublicGame[] {
+  return prev.filter((g) => g.id !== id);
+}
+
+function handleRemoved(
+  msg: { body: string },
+  setGames: Dispatch<SetStateAction<PublicGame[]>>,
+) {
+  const payload = JSON.parse(msg.body) as { id: number };
+  setGames((prev) => removeGame(payload.id, prev));
+}
+
 function deactivateQuietly(client: Client) {
   client.deactivate().catch(() => {
     // ignore deactivation errors during cleanup
   });
 }
 
-/* ── hook ── */
 
 export function usePublicGames() {
   const [games, setGames] = useState<PublicGame[]>([]);
@@ -78,10 +87,9 @@ export function usePublicGames() {
       client.subscribe("/topic/public-games/updated", (msg) =>
         handleUpdated(msg, setGames),
       );
-      client.subscribe("/topic/public-games/removed", (msg) => {
-        const payload = JSON.parse(msg.body) as { id: number };
-        setGames((prev) => prev.filter((g) => g.id !== payload.id));
-      });
+      client.subscribe("/topic/public-games/removed", (msg) =>
+        handleRemoved(msg, setGames),
+      );
     };
 
     client.onDisconnect = () => {
