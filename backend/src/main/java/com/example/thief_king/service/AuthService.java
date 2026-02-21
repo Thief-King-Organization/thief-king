@@ -6,7 +6,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.example.thief_king.mapper.JugadorMapper;
-import com.example.thief_king.model.dto.AuthResponse;
+import com.example.thief_king.model.dto.AuthResponseDTO;
 import com.example.thief_king.model.dto.LoginRequestDTO;
 import com.example.thief_king.model.dto.ProfileResponse;
 import com.example.thief_king.model.dto.RegisterRequestDTO;
@@ -58,7 +58,7 @@ public class AuthService {
     return jugadorMapper.toProfileResponse(saved);
   }
 
-  public AuthResponse login(LoginRequestDTO req) {
+  public AuthResponseDTO login(LoginRequestDTO req) {
     String identificador = req.identificador().trim();
     String password = req.password();
 
@@ -76,6 +76,6 @@ public class AuthService {
 
     ProfileResponse profile = jugadorMapper.toProfileResponse(jugador);
 
-    return new AuthResponse(token, profile);
+    return new AuthResponseDTO(token, profile);
   }
 }

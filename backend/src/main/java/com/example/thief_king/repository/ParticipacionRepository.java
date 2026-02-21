@@ -11,7 +11,7 @@ public interface ParticipacionRepository extends JpaRepository<Participacion, Pa
 
   Participacion findFirstByPartidaId(Long partidaId);
 
-  List<Participacion> findByPartidaId(Long partidaId);
+  List<Participacion> findAllByPartidaId(Long partidaId);
 
   void deleteByPartidaId(Long partidaId);
 }

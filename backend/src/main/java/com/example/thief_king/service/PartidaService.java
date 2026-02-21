@@ -1,8 +1,8 @@
 package com.example.thief_king.service;
 
+import com.example.thief_king.mapper.PartidaMapper;
 import com.example.thief_king.model.dto.CrearPartidaDTO;
 import com.example.thief_king.model.dto.LobbyDTO;
-import com.example.thief_king.model.dto.PlayerInLobbyDTO;
 import com.example.thief_king.model.dto.PublicGameDTO;
 import com.example.thief_king.model.entity.*;
 import com.example.thief_king.model.enums.EstadoPartida;
@@ -22,16 +22,19 @@ public class PartidaService {
   private static final String PARTIDA_NO_ENCONTRADA = "Partida no encontrada";
 
   private final PartidaRepository partidaRepository;
-  private final JugadorRepository jugadorRepository;
-  private final ParticipacionRepository participacionRepository;
+  private final JugadorService jugadorService;
+  private final ParticipacionService participacionService;
   private final GameEventPublisher gameEventPublisher;
+  private final PartidaMapper partidaMapper;
 
-  public PartidaService(PartidaRepository partidaRepository, JugadorRepository jugadorRepository,
-      ParticipacionRepository participacionRepository, GameEventPublisher gameEventPublisher) {
+  public PartidaService(PartidaRepository partidaRepository, JugadorService jugadorService,
+      ParticipacionService participacionService, GameEventPublisher gameEventPublisher,
+      PartidaMapper partidaMapper) {
     this.partidaRepository = partidaRepository;
-    this.jugadorRepository = jugadorRepository;
-    this.participacionRepository = participacionRepository;
+    this.jugadorService = jugadorService;
+    this.participacionService = participacionService;
     this.gameEventPublisher = gameEventPublisher;
+    this.partidaMapper = partidaMapper;
   }
 
   @Transactional
@@ -40,7 +43,7 @@ public class PartidaService {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya estás en una partida activa");
     }
 
-    Jugador anfitrion = jugadorRepository.findByEmail(email)
+    Jugador anfitrion = jugadorService.getJugadorByEmail(email)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USUARIO_NO_ENCONTRADO));
 
     Partida partida = Partida.builder()
@@ -54,102 +57,41 @@ public class PartidaService {
 
     partida = partidaRepository.save(partida);
 
-    Participacion participacion = Participacion.builder()
-        .id(new ParticipacionId(anfitrion.getId(), partida.getId()))
-        .jugador(anfitrion)
-        .partida(partida)
-        .esAnfitrion(true)
-        .build();
-
-    participacionRepository.save(participacion);
+    crearParticipacion(anfitrion, partida, true);
 
     if (!Boolean.TRUE.equals(dto.esPrivada())) {
-      gameEventPublisher.created(new PublicGameDTO(
-          partida.getId(),
-          partida.getMaxJugadores(),
-          1));
+      gameEventPublisher.created(partidaMapper.toPublicGameDTO(partida, 1));
     }
     return partida.getId();
-  }
-
-  private String generarCodigo() {
-    return UUID.randomUUID().toString().substring(0, 10).toUpperCase();
   }
 
   @Transactional(readOnly = true)
   public List<PublicGameDTO> findAllPublicGames() {
     List<Partida> publicGames = partidaRepository.findAllPublicGames();
-    return publicGames.stream().map(
-        p -> new PublicGameDTO(
-            p.getId(),
-            p.getMaxJugadores(),
-            p.getParticipaciones().size()))
+    return publicGames.stream()
+        .map(partidaMapper::toPublicGameDTO)
         .toList();
   }
 
   @Transactional
-  public void unirseAPartida(String email, Long partidaId) {
-
+  public void unirseAPartidaPublica(String email, Long partidaId) {
     Partida partida = partidaRepository.findById(partidaId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PARTIDA_NO_ENCONTRADA));
     int jugadoresActuales = partida.getParticipaciones().size();
-    Jugador jugador = jugadorRepository.findByEmail(email)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USUARIO_NO_ENCONTRADO));
-    ParticipacionId participacionId = new ParticipacionId(jugador.getId(), partida.getId());
 
-    errorAlUnirseAPartida(email, partidaId);
+    unirseAPartida(partida, email);
 
-    Participacion participacion = Participacion.builder()
-        .id(participacionId)
-        .jugador(jugador)
-        .partida(partida)
-        .esAnfitrion(false)
-        .build();
-
-    participacionRepository.save(participacion);
-
-    if (!Boolean.TRUE.equals(partida.getEsPrivada())) {
-      gameEventPublisher.playerJoined(new PublicGameDTO(
-          partida.getId(),
-          partida.getMaxJugadores(),
-          jugadoresActuales + 1));
-    }
-
-    gameEventPublisher.lobbyUpdated(partida.getId(), buildLobbyDTO(partida));
+    gameEventPublisher.playerJoined(partidaMapper.toPublicGameDTO(partida, jugadoresActuales + 1));
   }
 
-  public void unirseAPartidaPrivada(String email, String codigo) {
-    if (partidaRepository.isJugadorInActiveGame(email)) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya estás en una partida activa");
-    }
-
+  @Transactional
+  public Partida unirseAPartidaPrivada(String email, String codigo) {
     Partida partida = partidaRepository.findByCodigo(codigo)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Código de partida no válido"));
 
-    unirseAPartida(email, partida.getId());
-  }
+    unirseAPartida(partida, email);
 
-  private void errorAlUnirseAPartida(String email, Long partidaId) {
-    
-    Partida partida = partidaRepository.findById(partidaId)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PARTIDA_NO_ENCONTRADA));
-    int jugadoresActuales = partida.getParticipaciones().size();
-    Jugador jugador = jugadorRepository.findByEmail(email)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USUARIO_NO_ENCONTRADO));
-    ParticipacionId participacionId = new ParticipacionId(jugador.getId(), partida.getId());
-    if (partidaRepository.isJugadorInActiveGame(email)) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya estás en una partida activa");
-    }
-    if (partida.getEstado() != EstadoPartida.LOBBY) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "La partida no está en fase de espera");
-    }
-    if (jugadoresActuales >= partida.getMaxJugadores()) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "La partida está llena");
-    }
-    if (participacionRepository.existsById(participacionId)) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya estás en esta partida");
-    }
-
+    return partida;
   }
 
   @Transactional(readOnly = true)
@@ -164,18 +106,18 @@ public class PartidaService {
     Partida partida = partidaRepository.findById(gameId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PARTIDA_NO_ENCONTRADA));
 
-    Jugador jugador = jugadorRepository.findByEmail(email)
+    Jugador jugador = jugadorService.getJugadorByEmail(email)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USUARIO_NO_ENCONTRADO));
 
     ParticipacionId participacionId = new ParticipacionId(jugador.getId(), partida.getId());
-    if (!participacionRepository.existsById(participacionId)) {
+    if (Boolean.FALSE.equals(participacionService.existsById(participacionId))) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "No estás en esta partida");
     }
 
-    participacionRepository.deleteById(participacionId);
-    participacionRepository.flush();
+    participacionService.deleteById(participacionId);
+    participacionService.flush();
 
-    long remaining = participacionRepository.countByPartidaId(partida.getId());
+    long remaining = participacionService.countByPartidaId(partida.getId());
 
     if (remaining == 0) {
       partidaRepository.delete(partida);
@@ -184,20 +126,17 @@ public class PartidaService {
       }
     } else {
       if (Boolean.TRUE.equals(jugador.getId().equals(partida.getAnfitrion().getId()))) {
-        Participacion newHost = participacionRepository.findFirstByPartidaId(partida.getId());
+        Participacion newHost = participacionService.findFirstByPartidaId(partida.getId());
         if (newHost != null) {
           newHost.setEsAnfitrion(true);
-          participacionRepository.save(newHost);
+          participacionService.save(newHost);
           partida.setAnfitrion(newHost.getJugador());
           partidaRepository.save(partida);
         }
       }
 
       if (!Boolean.TRUE.equals(partida.getEsPrivada())) {
-        gameEventPublisher.playerLeft(new PublicGameDTO(
-            partida.getId(),
-            partida.getMaxJugadores(),
-            (int) remaining));
+        gameEventPublisher.playerLeft(partidaMapper.toPublicGameDTO(partida, (int) remaining));
       }
       gameEventPublisher.lobbyUpdated(partida.getId(), buildLobbyDTO(partida));
     }
@@ -210,19 +149,50 @@ public class PartidaService {
   }
 
   private LobbyDTO buildLobbyDTO(Partida partida) {
-    List<PlayerInLobbyDTO> players = participacionRepository.findByPartidaId(partida.getId()).stream()
-        .map(p -> new PlayerInLobbyDTO(
-            p.getJugador().getAlias(),
-            Boolean.TRUE.equals(p.getEsAnfitrion())))
-        .toList();
-
-    return new LobbyDTO(
-        partida.getId(),
-        partida.getMaxJugadores(),
-        Boolean.TRUE.equals(partida.getEsPrivada()),
-        partida.getCodigo(),
-        partida.getEstado().name(),
-        partida.getAnfitrion().getAlias(),
-        players);
+    List<Participacion> participaciones = participacionService.findAllByPartidaId(partida.getId());
+    return partidaMapper.toLobbyDTO(partida, participaciones);
   }
+
+  private void crearParticipacion(Jugador jugador, Partida partida, Boolean esAnfitrion){
+    Participacion participacion = Participacion.builder()
+      .id(new ParticipacionId(jugador.getId(), partida.getId()))
+      .jugador(jugador)
+      .partida(partida)
+      .esAnfitrion(Boolean.TRUE.equals(esAnfitrion))
+      .build();
+    participacionService.save(participacion);
+  }
+
+  private String generarCodigo() {
+    return UUID.randomUUID().toString().substring(0, 10).toUpperCase();
+  }
+
+  private void unirseAPartida(Partida partida, String email) {
+    Jugador jugador = jugadorService.getJugadorByEmail(email)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USUARIO_NO_ENCONTRADO));
+
+    errorAlUnirseAPartida(jugador, partida);
+
+    crearParticipacion(jugador, partida, false);
+    gameEventPublisher.lobbyUpdated(partida.getId(), buildLobbyDTO(partida));
+  }
+
+  private void errorAlUnirseAPartida(Jugador jugador, Partida partida) {
+    int jugadoresActuales = partida.getParticipaciones().size();
+    ParticipacionId participacionId = new ParticipacionId(jugador.getId(), partida.getId());
+
+    if (partidaRepository.isJugadorInActiveGame(jugador.getEmail())) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya estás en una partida activa");
+    }
+    if (partida.getEstado() != EstadoPartida.LOBBY) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "La partida no está en fase de espera");
+    }
+    if (jugadoresActuales >= partida.getMaxJugadores()) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "La partida está llena");
+    }
+    if (Boolean.TRUE.equals(participacionService.existsById(participacionId))) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya estás en esta partida");
+    }
+  }
+
 }

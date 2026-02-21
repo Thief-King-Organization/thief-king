@@ -1,9 +1,5 @@
 package com.example.thief_king.model.dto;
 
-/**
- * DTO para la creación de una nueva partida via API.
- */
-
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
