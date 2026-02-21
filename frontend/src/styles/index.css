@@ -28,17 +28,15 @@ body {
   font-family: 'Cinzel', serif;
   
   /* --- CONFIGURACIÓN DEL FONDO --- */
-  background-color: var(--tk-bg-abyss); /* Color de respaldo si falla la imagen */
+  background-color: var(--tk-bg-abyss);
   
-  /* Capa 1: Un velo negro al 50% para que el texto resalte */
-  /* Capa 2: Tu imagen de fondo */
   background-image: 
     linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
     url('/fondo_inicio_sesion.png'); 
     
-  background-size: cover;       /* Cubre toda la pantalla */
-  background-position: center;  /* Centrada */
-  background-attachment: fixed; /* Efecto parallax: la imagen no se mueve al hacer scroll */
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
   background-repeat: no-repeat;
   
   color: var(--tk-text-parchment);

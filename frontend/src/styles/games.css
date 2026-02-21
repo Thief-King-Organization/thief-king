@@ -113,7 +113,6 @@
 
 .games-private-card {
     background: rgba(15, 15, 18, 0.6);
-    /* Borde punteado dorado para diferenciarlo de las tarjetas públicas */
     border: 1px dashed rgba(200, 169, 81, 0.4); 
     border-radius: 8px;
     padding: 1.5rem 2rem;
@@ -125,7 +124,6 @@
     transition: all 0.3s ease;
 }
 
-/* Efecto sutil cuando se hace hover o se escribe en el input */
 .games-private-card:hover,
 .games-private-card:focus-within {
     border-color: var(--tk-gold-muted);
@@ -155,27 +153,27 @@
 .games-private-action-area {
     display: flex;
     flex-direction: column;
-    align-items: flex-end; /* Alinea el error a la derecha con el input */
+    align-items: flex-end;
     gap: 0.5rem;
 }
 
 .games-private-form {
     display: flex;
     align-items: center;
-    gap: 0.5rem; /* Separación pequeña entre input y botón */
+    gap: 0.5rem;
 }
 
 .games-private-input {
-    width: 200px; /* Input mucho más compacto */
+    width: 200px;
     padding: 0.8rem 1rem;
     background: rgba(0, 0, 0, 0.4);
     border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 4px;
-    color: var(--tk-gold-bright); /* Que el código brille al escribirse */
-    font-family: monospace; /* Fuente técnica para códigos */
+    color: var(--tk-gold-bright);
+    font-family: monospace;
     font-size: 1.2rem;
     letter-spacing: 2px;
-    text-align: center; /* Centramos el texto para que quede simétrico */
+    text-align: center;
     outline: none;
     transition: all 0.2s ease;
 }

@@ -5,8 +5,8 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    background: rgba(0, 0, 0, 0.75); /* Velo oscuro sobre la imagen de fondo */
-    backdrop-filter: blur(4px); /* Un ligero desenfoque para calidad premium */
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
     position: relative;
     padding: 1rem;
     animation: fadeIn 0.5s ease-out;
@@ -42,10 +42,10 @@
     border: 2px solid var(--tk-gold-muted);
     width: 100%;
     max-width: 500px;
-    padding: 0; /* El padding lo manejan los hijos para bordes limpios */
-    border-radius: 4px; /* Bordes ligeramente redondeados, pero más rectos que la carta */
+    padding: 0;
+    border-radius: 4px;
     box-shadow: 
-        0 0 0 4px rgba(0, 0, 0, 0.5), /* Doble borde visual */
+        0 0 0 4px rgba(0, 0, 0, 0.5),
         0 20px 50px rgba(0, 0, 0, 0.9),
         inset 0 0 60px rgba(0, 0, 0, 0.8);
     position: relative;
@@ -113,7 +113,7 @@
     width: 100px;
     height: 100px;
     border: 2px solid var(--tk-gold-muted);
-    border-radius: 50%; /* Círculo perfecto */
+    border-radius: 50%;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -210,7 +210,7 @@
 .action-btn-danger {
     flex: 1;
     padding: 0.8rem;
-    background: rgba(80, 10, 10, 0.75); /* Fondo más oscuro para mayor contraste */
+    background: rgba(80, 10, 10, 0.75);
     border: 1px solid rgba(138, 35, 35, 0.6);
     color: #ffe5e5;
     font-family: 'Cinzel', serif;
@@ -236,7 +236,7 @@
 @media (max-width: 600px) {
     .profile-screen {
         padding: 0;
-        background: #0a0a0c; /* En móvil fondo sólido si prefieres */
+        background: #0a0a0c;
     }
     
     .guild-sheet-container {
@@ -331,9 +331,9 @@
 }
 
 .status-msg.success {
-    background: rgba(34, 78, 44, 0.9); /* fondo casi sólido */
+    background: rgba(34, 78, 44, 0.9);
     border: 1px solid #28a745;
-    color: #eafff1; /* texto casi blanco verdoso */
+    color: #eafff1;
 }
 
 .status-msg.error {

@@ -8,16 +8,12 @@
     width: 100vw;
     padding: 1rem;
     
-    /* Fondo transparente para dejar pasar la imagen del body */
     background-color: transparent;
     
-    /* Capa 1: Brillo dorado muy sutil en el centro (luz de lámpara).
-       Capa 2: Velo negro semi-transparente (0.85 a 0.95) para oscurecer la ciudad de fondo. */
     background-image: 
         radial-gradient(circle at 50% 30%, rgba(200, 169, 81, 0.08) 0%, transparent 60%),
         linear-gradient(to bottom, rgba(10, 10, 12, 0.85), rgba(10, 10, 12, 0.98));
     
-    /* Desenfoque para dar sensación de profundidad y foco en la mesa */
     backdrop-filter: blur(3px);
     
     display: flex;
@@ -42,13 +38,11 @@
     width: 100%;
     max-height: 95vh;
     
-    /* Fondo de la tarjeta: un poco más opaco para legibilidad */
     background: rgba(20, 20, 24, 0.95);
     border: 2px solid var(--tk-gold-muted);
     border-radius: 12px;
     padding: 2rem;
     
-    /* Sombra negra fuerte detrás de la tarjeta para separarla del fondo */
     box-shadow: 0 20px 80px rgba(0, 0, 0, 1);
     
     display: flex;
