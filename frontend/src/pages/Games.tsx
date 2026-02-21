@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PATHS } from "../routes/paths";
 import { usePublicGames } from "../hooks/usePublicGames";
-import { joinGame } from "../services/games";
+import { joinGame, joinGameByCode } from "../services/games";
 import "../styles/games.css";
 
 export default function Games() {
@@ -37,20 +37,18 @@ export default function Games() {
     e?.preventDefault();
     setPrivateError(null);
 
-    const code = privateCode.trim();
+    const code = privateCode.trim().toUpperCase();
     if (!code) return;
 
-    // Si el "código" es el ID numérico de la sala (ajusta según tu backend):
-    const maybeId = Number(code);
-    if (!Number.isFinite(maybeId) || maybeId <= 0) {
-      setPrivateError("El código no es válido.");
+    if (code.length !== 10) {
+      setPrivateError("El código debe tener 10 caracteres.");
       return;
     }
 
     setJoiningPrivate(true);
     try {
-      await joinGame(maybeId);
-      nav(`/lobby/${maybeId}`, { replace: true });
+      const { gameId } = await joinGameByCode(code);
+      nav(`/lobby/${gameId}`, { replace: true });
     } catch {
       setPrivateError("No se pudo unir. Revisa el código.");
       setJoiningPrivate(false);
@@ -78,17 +76,14 @@ export default function Games() {
 
         <main className="games-main">
             
-            {/* --- SECCIÓN PARTIDA PRIVADA (Rediseñada) --- */}
             <section className="games-private">
               <div className="games-private-card">
                 
-                {/* INFO A LA IZQUIERDA */}
                 <div className="games-private-info">
                   <div className="games-private-kicker">CÓDIGO DEL GOLPE</div>
                   <div className="games-private-hint">Introduce la contraseña para acceder a una sala privada.</div>
                 </div>
 
-                {/* FORMULARIO A LA DERECHA */}
                 <div className="games-private-action-area">
                   <form id="join-private-form" className="games-private-form" onSubmit={handleJoinPrivate}>
                     <input
@@ -102,13 +97,12 @@ export default function Games() {
                     <button
                       className="games-private-cta"
                       type="submit"
-                      disabled={!privateCode.trim() || joiningPrivate}
+                      disabled={privateCode.length !== 10 || joiningPrivate}
                     >
                       {joiningPrivate ? "UNIENDO..." : "UNIRSE"}
                     </button>
                   </form>
                   
-                  {/* MENSAJE DE ERROR DEBAJO DEL INPUT */}
                   {privateError && <div className="games-private-error">{privateError}</div>}
                 </div>
 
@@ -156,7 +150,7 @@ export default function Games() {
                       
                       <div className="game-meta">
                         <div className="game-header-row">
-                            <span className="game-id">Sala #{g.id}</span>
+                            <span className="game-id">Sala de {g.anfitrion}</span>
                         </div>
 
                         <div className="game-capacity">
