@@ -12,7 +12,7 @@
     
     background-image: 
         radial-gradient(circle at 50% 30%, rgba(200, 169, 81, 0.08) 0%, transparent 60%),
-        linear-gradient(to bottom, rgba(10, 10, 12, 0.85), rgba(10, 10, 12, 0.98));
+        linear-gradient(to bottom, rgba(10, 10, 12, 0.45), rgba(10, 10, 12, 0.98));
     
     backdrop-filter: blur(3px);
     
@@ -38,7 +38,7 @@
     width: 100%;
     max-height: 95vh;
     
-    background: rgba(20, 20, 24, 0.95);
+    background: rgba(20, 20, 24, 0.75);
     border: 2px solid var(--tk-gold-muted);
     border-radius: 12px;
     padding: 2rem;
@@ -354,7 +354,7 @@
 
 .lobby-btn.primary:disabled {
     background: #333;
-    color: #666;
+    color: #bbb;
     cursor: not-allowed;
     box-shadow: none;
     transform: none;

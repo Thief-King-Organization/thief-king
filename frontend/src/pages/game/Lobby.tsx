@@ -86,7 +86,7 @@ export default function Lobby() {
                     <header className="lobby-header">
                         <h1 className="lobby-title">Sala de Planificación</h1>
                         <div className="lobby-meta">
-                            <span>Misión #{lobby.id} {lobby.esPrivada ? "(Privada)" : "(Pública)"}</span>
+                            <span>Misión de  {lobby.anfitrion} {lobby.esPrivada ? "(Privada)" : "(Pública)"}</span>
                             
                             <div className="capacity-wrapper">
                                 <span className="capacity-text">
@@ -160,7 +160,7 @@ export default function Lobby() {
                                 disabled={lobby.jugadores.length < lobby.maxJugadores}
                                 title={lobby.jugadores.length < 2 ? "Falta equipo para el golpe" : ""}
                             >
-                                {lobby.jugadores.length !== lobby.maxJugadores ? "Reuniendo al equipo..." : "Iniciar Golpe"}
+                                {lobby.jugadores.length === lobby.maxJugadores ? "Iniciar Golpe" : "Reuniendo al equipo..."}
                             </button>
                         )}
                     </footer>

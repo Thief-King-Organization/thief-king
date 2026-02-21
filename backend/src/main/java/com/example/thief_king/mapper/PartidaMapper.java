@@ -18,7 +18,9 @@ public class PartidaMapper {
         return new PublicGameDTO(
             partida.getId(),
             partida.getMaxJugadores(),
-            partida.getParticipaciones().size());
+            partida.getParticipaciones().size(),
+            partida.getAnfitrion().getAlias()
+          );
     }
 
     public PublicGameDTO toPublicGameDTO(Partida partida, int jugadoresActuales) {
@@ -26,7 +28,8 @@ public class PartidaMapper {
         return new PublicGameDTO(
             partida.getId(),
             partida.getMaxJugadores(),
-            jugadoresActuales);
+            jugadoresActuales,
+            partida.getAnfitrion().getAlias());
     }
 
     public PlayerInLobbyDTO toPlayerInLobbyDTO(Participacion participacion) {
