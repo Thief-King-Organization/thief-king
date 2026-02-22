@@ -102,7 +102,8 @@
 .games-badge.danger { border-color: rgba(138, 35, 35, 0.5); color: #ffaaaa; }
 .games-badge.danger .dot { background: var(--tk-red-blood); box-shadow: 0 0 8px var(--tk-red-blood); }
 
-.games-main-public {
+.games-main-public,
+.games-main {
     animation: fadeIn 0.5s ease-out;
 }
 
