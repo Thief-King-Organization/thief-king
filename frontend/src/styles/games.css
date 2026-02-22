@@ -74,14 +74,6 @@
     letter-spacing: 2px;
 }
 
-.games-subtitle {
-    font-size: 0.9rem;
-    color: var(--tk-gold-muted);
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    opacity: 0.8;
-}
-
 /* Badge de Estado */
 .games-badge {
     display: flex;
@@ -110,12 +102,169 @@
 .games-badge.danger { border-color: rgba(138, 35, 35, 0.5); color: #ffaaaa; }
 .games-badge.danger .dot { background: var(--tk-red-blood); box-shadow: 0 0 8px var(--tk-red-blood); }
 
-/* --- TARJETA PRINCIPAL (TABLÓN) --- */
+.games-main-public,
 .games-main {
     animation: fadeIn 0.5s ease-out;
 }
 
-/* LISTA DE PARTIDAS (GRID) */
+/* --- PARTIDAS PRIVADAS (Rediseño Compacto) --- */
+.games-private {
+    animation: fadeIn 0.5s ease-out;
+}
+
+.games-private-card {
+    background: rgba(15, 15, 18, 0.6);
+    border: 1px dashed rgba(200, 169, 81, 0.4); 
+    border-radius: 8px;
+    padding: 1.5rem 2rem;
+    
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    transition: all 0.3s ease;
+}
+
+.games-private-card:hover,
+.games-private-card:focus-within {
+    border-color: var(--tk-gold-muted);
+    background: rgba(200, 169, 81, 0.03);
+    box-shadow: inset 0 0 20px rgba(200, 169, 81, 0.05);
+}
+
+.games-private-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.games-private-kicker {
+    font-size: 0.85rem;
+    color: var(--tk-gold-muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: bold;
+}
+
+.games-private-hint {
+    font-size: 0.9rem;
+    color: var(--tk-text-muted);
+}
+
+.games-private-action-area {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+
+.games-private-form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.games-private-input {
+    width: 200px;
+    padding: 0.8rem 1rem;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    color: var(--tk-gold-bright);
+    font-family: monospace;
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-align: center;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.games-private-input::placeholder {
+    color: rgba(255, 255, 255, 0.2);
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+}
+
+.games-private-input:focus {
+    border-color: var(--tk-gold-muted);
+    box-shadow: 0 0 15px rgba(200, 169, 81, 0.2);
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.games-private-cta {
+    padding: 0.8rem 1.5rem;
+    background: var(--tk-gold-muted); /* Botón sólido para que llame la atención */
+    border: 1px solid var(--tk-gold-muted);
+    color: #000;
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    height: 100%; /* Para que mida lo mismo que el input */
+}
+
+.games-private-cta:hover:not(:disabled) {
+    background: var(--tk-gold-bright);
+    box-shadow: 0 0 15px rgba(200, 169, 81, 0.4);
+    transform: translateY(-2px); /* Pequeño saltito solo al botón */
+}
+
+.games-private-cta:disabled {
+    background: transparent;
+    border-color: #444;
+    color: #666;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+
+.games-private-error {
+    color: var(--tk-red-alert);
+    font-size: 0.85rem;
+    animation: fadeIn 0.3s ease-out; 
+}
+
+/* --- SEPARADOR ENTRE PRIVADAS Y PÚBLICAS --- */
+.games-section-sep {
+    position: relative;
+    margin: 1.25rem 0 1.25rem;
+    padding: 0.25rem 0;
+    text-align: center;
+}
+
+.games-section-sep::before,
+.games-section-sep::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 42%;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.10);
+}
+
+.games-section-sep::before { left: 0; }
+.games-section-sep::after { right: 0; }
+
+.games-section-sep-label {
+    display: inline-block;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(0, 0, 0, 0.25);
+    color: var(--tk-gold-muted);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    border-radius: 999px;
+}
+
+/* --- LISTA DE PARTIDAS PÚBLICAS (GRID) --- */
 .games-list {
     list-style: none;
     padding: 0;
@@ -126,13 +275,13 @@
 /* --- ITEM INDIVIDUAL (LA MISIÓN) --- */
 .game-item {
     display: grid;
-    grid-template-columns: 1fr auto; /* Info a la izquierda, Botón a la derecha */
+    grid-template-columns: 1fr auto;
     align-items: center;
     padding: 1.5rem;
     
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-left: 3px solid var(--tk-text-muted); /* Borde lateral por defecto */
+    border-left: 3px solid var(--tk-text-muted);
     border-radius: 4px;
     
     transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -168,12 +317,6 @@
     color: #fff;
 }
 
-.game-host {
-    font-size: 0.9rem;
-    color: var(--tk-text-muted);
-}
-.game-host strong { color: var(--tk-gold-muted); }
-
 /* Barra de Progreso Custom */
 .game-capacity {
     display: flex;
@@ -203,10 +346,9 @@
     transition: width 0.5s ease;
 }
 
-/* Color de barra según ocupación */
-.capacity-bar-fill.low { background: #28a745; box-shadow: 0 0 5px #28a745; } /* Verde */
-.capacity-bar-fill.med { background: var(--tk-gold-bright); } /* Amarillo */
-.capacity-bar-fill.full { background: var(--tk-red-blood); box-shadow: 0 0 5px red; } /* Rojo */
+.capacity-bar-fill.low { background: #28a745; box-shadow: 0 0 5px #28a745; }
+.capacity-bar-fill.med { background: var(--tk-gold-bright); }
+.capacity-bar-fill.full { background: var(--tk-red-blood); box-shadow: 0 0 5px red; }
 
 
 /* BOTÓN UNIRSE */
@@ -292,6 +434,35 @@
     .game-header-row { justify-content: center; }
     .game-capacity { justify-content: center; }
     .join-btn { width: 100%; }
+
+    /* Privadas */
+    .games-private-card {
+        flex-direction: column;
+        text-align: center;
+        padding: 1.5rem;
+    }
+    
+    .games-private-action-area {
+        align-items: center;
+        width: 100%;
+    }
+
+    .games-private-form {
+        flex-direction: column;
+        width: 100%;
+        gap: 1rem;
+    }
+    
+    .games-private-input,
+    .games-private-cta {
+        width: 100%;
+    }
+
+    /* Separador */
+    .games-section-sep::before,
+    .games-section-sep::after {
+        width: 30%;
+    }
 }
 
 @keyframes fadeIn {

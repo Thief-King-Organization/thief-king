@@ -4,7 +4,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import com.example.thief_king.model.dto.AuthResponse;
+import com.example.thief_king.model.dto.AuthResponseDTO;
 import com.example.thief_king.model.dto.LoginRequestDTO;
 import com.example.thief_king.model.dto.ProfileResponse;
 import com.example.thief_king.model.dto.RegisterRequestDTO;
@@ -27,7 +27,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public AuthResponse login(@Valid @RequestBody LoginRequestDTO req) {
+    public AuthResponseDTO login(@Valid @RequestBody LoginRequestDTO req) {
         return authService.login(req);
     }
 }

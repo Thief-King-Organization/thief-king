@@ -14,6 +14,7 @@ export type PublicGame = {
     id: number;
     maxJugadores: number;
     jugadoresActuales: number;
+    anfitrion: string;
 };
 
 export function createGame(req: CreateGameRequest) {
@@ -30,5 +31,12 @@ export function getPublicGames() {
 export function joinGame(id: number) {
     return apiFetch<void>(API_ENDPOINTS.GAMES.JOIN(id), {
         method: "POST",
+    });
+}
+
+export function joinGameByCode(codigo: string) {
+    return apiFetch<{ gameId: number}>(API_ENDPOINTS.GAMES.JOIN_BY_CODE, {
+        method: "POST",
+        body: JSON.stringify({ codigo }),
     });
 }

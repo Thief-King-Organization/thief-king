@@ -1,8 +1,11 @@
 package com.example.thief_king.controller;
 
 import com.example.thief_king.model.dto.CrearPartidaDTO;
+import com.example.thief_king.model.dto.JoinByCodeRequestDTO;
+import com.example.thief_king.model.dto.JoinGameResponse;
 import com.example.thief_king.model.dto.LobbyDTO;
 import com.example.thief_king.model.dto.PublicGameDTO;
+import com.example.thief_king.model.entity.Partida;
 import com.example.thief_king.service.PartidaService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -44,8 +47,16 @@ public class PartidaController {
   public ResponseEntity<Void> unirseAPartida(
       Authentication authentication,
       @PathVariable Long id) {
-    partidaService.unirseAPartida(authentication.getName(), id);
+    partidaService.unirseAPartidaPublica(authentication.getName(), id);
     return ResponseEntity.noContent().build();
+  }
+
+  @PostMapping("/join-by-code")
+  public ResponseEntity<JoinGameResponse> unirseAPartidaPrivada(
+      Authentication authentication,
+      @RequestBody @Valid JoinByCodeRequestDTO request) {
+      Partida partida = partidaService.unirseAPartidaPrivada(authentication.getName(), request.codigo());
+      return ResponseEntity.ok(new JoinGameResponse(partida.getId()));
   }
 
   @GetMapping("/{id}/lobby")

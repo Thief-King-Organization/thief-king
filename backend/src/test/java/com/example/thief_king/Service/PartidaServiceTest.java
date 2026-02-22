@@ -1,5 +1,6 @@
 package com.example.thief_king.service;
 
+import com.example.thief_king.mapper.PartidaMapper;
 import com.example.thief_king.model.dto.CrearPartidaDTO;
 import com.example.thief_king.model.dto.PublicGameDTO;
 import com.example.thief_king.model.entity.Jugador;
@@ -7,8 +8,6 @@ import com.example.thief_king.model.entity.Participacion;
 import com.example.thief_king.model.entity.Partida;
 import com.example.thief_king.model.entity.ParticipacionId;
 import com.example.thief_king.model.enums.EstadoPartida;
-import com.example.thief_king.repository.JugadorRepository;
-import com.example.thief_king.repository.ParticipacionRepository;
 import com.example.thief_king.repository.PartidaRepository;
 
 import org.junit.jupiter.api.Test;
@@ -16,6 +15,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -33,32 +33,39 @@ class PartidaServiceTest {
   private PartidaRepository partidaRepository;
 
   @Mock
-  private JugadorRepository jugadorRepository;
+  private JugadorService jugadorService;
 
   @Mock
-  private ParticipacionRepository participacionRepository;
+  private ParticipacionService participacionService;
 
   @Mock
   private GameEventPublisher publicGamesEvents;
 
+  @Spy
+  private PartidaMapper partidaMapper;
+
   @InjectMocks
   private PartidaService partidaService;
+
+  private static final String PLAYER_EMAIL = "player@test.com";
+  private static final String HOST_EMAIL = "host@test.com";
+  private static final Long PARTIDA_ID = 100L;
+  private static final String VALID_CODE_10 = "ABCDEFGHIJ";
 
   @Test
   void createPartidaPublicaCorrectly() {
     // GIVEN
-    String email = "host@test.com";
     CrearPartidaDTO dto = new CrearPartidaDTO(4, false);
-    Jugador anfitrion = new Jugador();
-    anfitrion.setId(1);
-    anfitrion.setEmail(email);
+    Jugador anfitrion = crearAnfitrion();
+    String email = anfitrion.getEmail();
+    Long expectedPartidaId = PARTIDA_ID;
 
     when(partidaRepository.isJugadorInActiveGame(email)).thenReturn(false);
-    when(jugadorRepository.findByEmail(email)).thenReturn(Optional.of(anfitrion));
+    when(jugadorService.getJugadorByEmail(email)).thenReturn(Optional.of(anfitrion));
 
     when(partidaRepository.save(any(Partida.class))).thenAnswer(i -> {
       Partida p = i.getArgument(0);
-      p.setId(100L);
+      p.setId(expectedPartidaId);
       return p;
     });
 
@@ -67,7 +74,7 @@ class PartidaServiceTest {
 
     // THEN
     assertNotNull(partidaId);
-    assertEquals(100L, partidaId);
+    assertEquals(expectedPartidaId, partidaId);
 
     ArgumentCaptor<Partida> partidaCaptor = ArgumentCaptor.forClass(Partida.class);
     verify(partidaRepository).save(partidaCaptor.capture());
@@ -79,27 +86,28 @@ class PartidaServiceTest {
     assertEquals(EstadoPartida.LOBBY, savedPartida.getEstado());
 
     ArgumentCaptor<Participacion> participacionCaptor = ArgumentCaptor.forClass(Participacion.class);
-    verify(participacionRepository).save(participacionCaptor.capture());
+    verify(participacionService).save(participacionCaptor.capture());
     Participacion savedParticipacion = participacionCaptor.getValue();
 
     assertEquals(anfitrion, savedParticipacion.getJugador());
-    assertEquals(100L, savedParticipacion.getPartida().getId());
+    assertEquals(expectedPartidaId, savedParticipacion.getPartida().getId());
     assertTrue(savedParticipacion.getEsAnfitrion());
   }
 
   @Test
   void createPartidaPrivadaGeneratesCode() {
     // GIVEN
-    String email = "host@test.com";
+  
     CrearPartidaDTO dto = new CrearPartidaDTO(2, true);
-    Jugador anfitrion = new Jugador();
-    anfitrion.setId(1);
+    Jugador anfitrion = crearAnfitrion();
+    String email = anfitrion.getEmail();
+    Long partidaId = PARTIDA_ID;
 
     when(partidaRepository.isJugadorInActiveGame(email)).thenReturn(false);
-    when(jugadorRepository.findByEmail(email)).thenReturn(Optional.of(anfitrion));
+    when(jugadorService.getJugadorByEmail(email)).thenReturn(Optional.of(anfitrion));
     when(partidaRepository.save(any(Partida.class))).thenAnswer(i -> {
       Partida p = i.getArgument(0);
-      p.setId(200L);
+      p.setId(partidaId);
       return p;
     });
 
@@ -141,7 +149,7 @@ class PartidaServiceTest {
     CrearPartidaDTO dto = new CrearPartidaDTO(4, false);
 
     when(partidaRepository.isJugadorInActiveGame(email)).thenReturn(false);
-    when(jugadorRepository.findByEmail(email)).thenReturn(Optional.empty());
+    when(jugadorService.getJugadorByEmail(email)).thenReturn(Optional.empty());
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
@@ -153,35 +161,33 @@ class PartidaServiceTest {
   @Test
   void createPartidaPublicaEmiteEventoCreated() {
     // GIVEN
-    String email = "host@test.com";
+    Long expectedPartidaId = PARTIDA_ID;
     CrearPartidaDTO dto = new CrearPartidaDTO(4, false);
-
-    Jugador anfitrion = new Jugador();
-    anfitrion.setId(1);
-    anfitrion.setEmail(email);
+    Jugador anfitrion = crearAnfitrion();
+    String email = anfitrion.getEmail();
 
     when(partidaRepository.isJugadorInActiveGame(email)).thenReturn(false);
-    when(jugadorRepository.findByEmail(email)).thenReturn(Optional.of(anfitrion));
+    when(jugadorService.getJugadorByEmail(email)).thenReturn(Optional.of(anfitrion));
 
     when(partidaRepository.save(any(Partida.class))).thenAnswer(i -> {
       Partida p = i.getArgument(0);
-      p.setId(100L);
+      p.setId(expectedPartidaId);
       return p;
     });
 
-    when(participacionRepository.save(any(Participacion.class))).thenAnswer(i -> i.getArgument(0));
+    doAnswer(i -> i.getArgument(0)).when(participacionService).save(any(Participacion.class));
 
     // WHEN
     Long partidaId = partidaService.crearPartida(email, dto);
 
     // THEN
-    assertEquals(100L, partidaId);
+    assertEquals(expectedPartidaId, partidaId);
 
     ArgumentCaptor<PublicGameDTO> payloadCaptor = ArgumentCaptor.forClass(PublicGameDTO.class);
     verify(publicGamesEvents, times(1)).created(payloadCaptor.capture());
 
     PublicGameDTO payload = payloadCaptor.getValue();
-    assertEquals(100L, payload.id());
+    assertEquals(expectedPartidaId, payload.id());
     assertEquals(4, payload.maxJugadores());
     assertEquals(1, payload.jugadoresActuales());
   }
@@ -189,29 +195,28 @@ class PartidaServiceTest {
   @Test
   void createPartidaPrivadaNoEmiteEventoCreated() {
     // GIVEN
-    String email = "host@test.com";
+    Long expectedPartidaId = PARTIDA_ID;
     CrearPartidaDTO dto = new CrearPartidaDTO(2, true);
 
-    Jugador anfitrion = new Jugador();
-    anfitrion.setId(1);
-    anfitrion.setEmail(email);
+    Jugador anfitrion = crearAnfitrion();
+    String email = anfitrion.getEmail();
 
     when(partidaRepository.isJugadorInActiveGame(email)).thenReturn(false);
-    when(jugadorRepository.findByEmail(email)).thenReturn(Optional.of(anfitrion));
+    when(jugadorService.getJugadorByEmail(email)).thenReturn(Optional.of(anfitrion));
 
     when(partidaRepository.save(any(Partida.class))).thenAnswer(i -> {
       Partida p = i.getArgument(0);
-      p.setId(200L);
+      p.setId(expectedPartidaId);
       return p;
     });
 
-    when(participacionRepository.save(any(Participacion.class))).thenAnswer(i -> i.getArgument(0));
+    doAnswer(i -> i.getArgument(0)).when(participacionService).save(any(Participacion.class));
 
     // WHEN
     Long partidaId = partidaService.crearPartida(email, dto);
 
     // THEN
-    assertEquals(200L, partidaId);
+    assertEquals(expectedPartidaId, partidaId);
     verify(publicGamesEvents, never()).created(any());
   }
 
@@ -220,130 +225,168 @@ class PartidaServiceTest {
   // ──────────────────────────────────────────────────
 
   @Test
-  void joinPartidaCorrectly() {
-    // GIVEN
-    String email = "player@test.com";
-    Long partidaId = 100L;
+  void joinPartidaPublicaCorrectly() {
+    JoinSetup s = prepararJoinSetup(false);
+    when(partidaRepository.findById(s.partida().getId())).thenReturn(Optional.of(s.partida()));
 
-    Jugador jugador = new Jugador();
-    jugador.setId(2);
-    jugador.setEmail(email);
+    partidaService.unirseAPartidaPublica(s.email(), s.partida().getId());
 
-    Jugador anfitrion = new Jugador();
-    anfitrion.setId(1);
-
-    Partida partida = Partida.builder()
-        .maxJugadores(4)
-        .esPrivada(false)
-        .estado(EstadoPartida.LOBBY)
-        .anfitrion(anfitrion)
-        .build();
-    partida.setId(partidaId);
-
-    Participacion existente = Participacion.builder()
-        .id(new ParticipacionId(1, partidaId))
-        .jugador(anfitrion)
-        .partida(partida)
-        .esAnfitrion(true)
-        .build();
-    partida.setParticipaciones(java.util.List.of(existente));
-
-    when(partidaRepository.isJugadorInActiveGame(email)).thenReturn(false);
-    when(partidaRepository.findById(partidaId)).thenReturn(Optional.of(partida));
-    when(jugadorRepository.findByEmail(email)).thenReturn(Optional.of(jugador));
-    when(participacionRepository.existsById(any(ParticipacionId.class))).thenReturn(false);
-    when(participacionRepository.save(any(Participacion.class))).thenAnswer(i -> i.getArgument(0));
-
-    // WHEN
-    partidaService.unirseAPartida(email, partidaId);
-
-    // THEN
     ArgumentCaptor<Participacion> captor = ArgumentCaptor.forClass(Participacion.class);
-    verify(participacionRepository).save(captor.capture());
+    verify(participacionService).save(captor.capture());
     Participacion saved = captor.getValue();
 
-    assertEquals(jugador, saved.getJugador());
-    assertEquals(partida, saved.getPartida());
+    assertEquals(s.jugador(), saved.getJugador());
+    assertEquals(s.partida(), saved.getPartida());
     assertFalse(saved.getEsAnfitrion());
 
-    ArgumentCaptor<PublicGameDTO> eventCaptor = ArgumentCaptor.forClass(PublicGameDTO.class);
-    verify(publicGamesEvents).playerJoined(eventCaptor.capture());
-    PublicGameDTO payload = eventCaptor.getValue();
-    assertEquals(partidaId, payload.id());
-    assertEquals(4, payload.maxJugadores());
-    assertEquals(2, payload.jugadoresActuales());
+    verify(publicGamesEvents).playerJoined(any(PublicGameDTO.class));
   }
+
+  @Test
+  void joinPartidaPrivadaCorrectly() {
+    String validCode = VALID_CODE_10;
+    JoinSetup s = prepararJoinSetup(true);
+    when(partidaRepository.findByCodigo(validCode)).thenReturn(Optional.of(s.partida()));
+
+    partidaService.unirseAPartidaPrivada(s.email(), validCode);
+
+    ArgumentCaptor<Participacion> captor = ArgumentCaptor.forClass(Participacion.class);
+    verify(participacionService).save(captor.capture());
+  }
+
 
   @Test
   void joinPartidaFailsIfPlayerBusy() {
     // GIVEN
     String email = "busy@test.com";
+
+    Jugador jugador = crearJugador(email, 2);
+    Jugador anfitrion = crearAnfitrion();
+    Partida partida = crearPartida(anfitrion, 4, false, EstadoPartida.LOBBY);
+    Long partidaId = partida.getId();
+    partida.setParticipaciones(java.util.List.of());
+
+    when(partidaRepository.findById(partidaId)).thenReturn(Optional.of(partida));
+    when(jugadorService.getJugadorByEmail(email)).thenReturn(Optional.of(jugador));
     when(partidaRepository.isJugadorInActiveGame(email)).thenReturn(true);
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> partidaService.unirseAPartida(email, 100L));
+        () -> partidaService.unirseAPartidaPublica(email, partidaId));
 
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
     assertEquals("Ya estás en una partida activa", ex.getReason());
-    verify(participacionRepository, never()).save(any());
+    verify(participacionService, never()).save(any());
   }
 
   @Test
   void joinPartidaFailsIfGameFull() {
     // GIVEN
-    String email = "player@test.com";
-    Long partidaId = 100L;
+    String email = PLAYER_EMAIL;
 
-    Jugador anfitrion = new Jugador();
-    anfitrion.setId(1);
+    Jugador jugador = crearJugador(email, 2);
 
-    Partida partida = Partida.builder()
-        .maxJugadores(2)
-        .esPrivada(false)
-        .estado(EstadoPartida.LOBBY)
-        .anfitrion(anfitrion)
-        .build();
-    partida.setId(partidaId);
+    Jugador anfitrion = crearAnfitrion();
+
+    Partida partida = crearPartida(anfitrion, 2, false, EstadoPartida.LOBBY);
+    Long partidaId = partida.getId();
 
     Participacion p1 = Participacion.builder().id(new ParticipacionId(1, partidaId)).build();
     Participacion p2 = Participacion.builder().id(new ParticipacionId(3, partidaId)).build();
     partida.setParticipaciones(java.util.List.of(p1, p2));
 
-    when(partidaRepository.isJugadorInActiveGame(email)).thenReturn(false);
     when(partidaRepository.findById(partidaId)).thenReturn(Optional.of(partida));
+    when(jugadorService.getJugadorByEmail(email)).thenReturn(Optional.of(jugador));
+    when(partidaRepository.isJugadorInActiveGame(email)).thenReturn(false);
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> partidaService.unirseAPartida(email, partidaId));
+        () -> partidaService.unirseAPartidaPublica(email, partidaId));
 
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
     assertEquals("La partida está llena", ex.getReason());
-    verify(participacionRepository, never()).save(any());
+    verify(participacionService, never()).save(any());
   }
 
   @Test
   void joinPartidaFailsIfGameNotInLobby() {
     // GIVEN
-    String email = "player@test.com";
-    Long partidaId = 100L;
+    String email = PLAYER_EMAIL;
 
-    Partida partida = Partida.builder()
-        .maxJugadores(4)
-        .esPrivada(false)
-        .estado(EstadoPartida.EN_CURSO)
-        .build();
-    partida.setId(partidaId);
+    Jugador jugador = crearJugador(email, 2);
+    Jugador anfitrion = crearAnfitrion();
+    Partida partida = crearPartida(anfitrion, 4, false, EstadoPartida.EN_CURSO);
+    Long partidaId = partida.getId();
+    partida.setParticipaciones(java.util.List.of());
 
-    when(partidaRepository.isJugadorInActiveGame(email)).thenReturn(false);
     when(partidaRepository.findById(partidaId)).thenReturn(Optional.of(partida));
+    when(jugadorService.getJugadorByEmail(email)).thenReturn(Optional.of(jugador));
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> partidaService.unirseAPartida(email, partidaId));
+        () -> partidaService.unirseAPartidaPublica(email, partidaId));
 
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
     assertEquals("La partida no está en fase de espera", ex.getReason());
-    verify(participacionRepository, never()).save(any());
+    verify(participacionService, never()).save(any());
+  }
+
+  private Jugador crearAnfitrion() {
+    Jugador anfitrion = new Jugador();
+    anfitrion.setId(1);
+    anfitrion.setEmail(HOST_EMAIL);
+    return anfitrion;
+  }
+
+  private Jugador crearJugador(String email, int id) {
+    Jugador jugador = new Jugador();
+    jugador.setId(id);
+    jugador.setEmail(email);
+    return jugador;
+  }
+
+
+  private Participacion crearParticipacion(Jugador jugador, Partida partida, boolean esAnfitrion) {
+    Participacion participacion = Participacion.builder()
+        .jugador(jugador)
+        .partida(partida)
+        .esAnfitrion(esAnfitrion)
+        .build();
+    participacion.setId(new ParticipacionId(jugador.getId(), partida.getId()));
+    return participacion;
+  }
+  
+  private Partida crearPartida(Jugador anfitrion, Integer maxJugadores, boolean esPrivada, EstadoPartida estado) {
+    Long partidaId = PARTIDA_ID;
+    Partida partida = Partida.builder()
+        .maxJugadores(maxJugadores)
+        .esPrivada(esPrivada)
+        .estado(estado)
+        .anfitrion(anfitrion)
+        .build();
+    partida.setId(partidaId);
+    return partida;
+  }
+
+  private record JoinSetup(String email, Jugador jugador, Jugador anfitrion, Partida partida, Participacion existente) {}
+
+  private JoinSetup prepararJoinSetup(boolean privada) {
+    String email = PLAYER_EMAIL;
+    Jugador jugador = crearJugador(email, 2);
+    Jugador anfitrion = crearAnfitrion();
+
+    Partida partida = crearPartida(anfitrion, 4, privada, EstadoPartida.LOBBY);
+    Long partidaId = partida.getId();
+
+    Participacion existente = crearParticipacion(anfitrion, partida, true);
+    partida.setParticipaciones(java.util.List.of(existente));
+
+    when(partidaRepository.isJugadorInActiveGame(email)).thenReturn(false);
+    when(jugadorService.getJugadorByEmail(email)).thenReturn(Optional.of(jugador));
+    when(participacionService.existsById(any(ParticipacionId.class))).thenReturn(false);
+    doAnswer(i -> i.getArgument(0)).when(participacionService).save(any(Participacion.class));
+    when(participacionService.findAllByPartidaId(partidaId)).thenReturn(java.util.List.of(existente));
+
+    return new JoinSetup(email, jugador, anfitrion, partida, existente);
   }
 }

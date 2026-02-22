@@ -151,7 +151,7 @@ class AuthServiceTest {
     when(jwtService.generateTokenFromEmail(email)).thenReturn(token);
     when(jugadorMapper.toProfileResponse(jugador)).thenReturn(new ProfileResponse(1, "Anto", "Gonzalez", email, alias));
 
-    AuthResponse response = authService.login(new LoginRequestDTO(email, rawPassword));
+    AuthResponseDTO response = authService.login(new LoginRequestDTO(email, rawPassword));
 
     assertNotNull(response);
     assertEquals(token, response.token());
@@ -178,7 +178,7 @@ class AuthServiceTest {
     when(jwtService.generateTokenFromEmail(email)).thenReturn(token);
     when(jugadorMapper.toProfileResponse(jugador)).thenReturn(new ProfileResponse(2, "Lupin", "III", email, alias));
 
-    AuthResponse response = authService.login(new LoginRequestDTO(alias, rawPassword));
+    AuthResponseDTO response = authService.login(new LoginRequestDTO(alias, rawPassword));
 
     assertNotNull(response);
     assertEquals(token, response.token());

@@ -1,6 +1,6 @@
 package com.example.thief_king.model.dto;
 
-public record AuthResponse(
+public record AuthResponseDTO(
         String token,
         ProfileResponse user) {
 }

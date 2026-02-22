@@ -1,5 +1,6 @@
 package com.example.thief_king.repository;
 
+import com.example.thief_king.model.entity.Jugador;
 import com.example.thief_king.model.entity.Partida;
 import com.example.thief_king.model.enums.EstadoPartida;
 
@@ -24,6 +25,9 @@ public interface PartidaRepository extends JpaRepository<Partida, Long> {
 
   @Query("SELECT p FROM Partida p WHERE p.esPrivada = false")
   List<Partida> findAllPublicGames();
+
+  @Query("SELECT p FROM Partida p WHERE p.codigo = :codigo")
+  Optional<Partida> findByCodigo(@Param("codigo") String codigo);
 
   List<Partida> findByEstado(EstadoPartida estado);
 }
