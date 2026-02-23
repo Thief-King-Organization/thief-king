@@ -522,6 +522,158 @@ class PartidaServiceTest {
     verify(publicGamesEvents).lobbyUpdated(eq(gameId), any(LobbyDTO.class));
   }
 
+  // ──────────────────────────────────────────────────
+  // TESTS: findAllPublicGames
+  // ──────────────────────────────────────────────────
+
+  @Test
+  void findAllPublicGamesReturnsListCorrectly() {
+    // GIVEN
+    Jugador anfitrion1 = crearAnfitrion();
+    anfitrion1.setAlias("host1");
+    Jugador anfitrion2 = crearJugador("other@test.com", 3);
+    anfitrion2.setAlias("host2");
+
+    Partida partida1 = crearPartida(anfitrion1, 4, false, EstadoPartida.LOBBY);
+    partida1.setId(1L);
+    partida1.setParticipaciones(java.util.List.of(
+        crearParticipacion(anfitrion1, partida1, true)));
+
+    Partida partida2 = crearPartida(anfitrion2, 6, false, EstadoPartida.LOBBY);
+    partida2.setId(2L);
+    partida2.setParticipaciones(java.util.List.of(
+        crearParticipacion(anfitrion2, partida2, true)));
+
+    when(partidaRepository.findAllPublicGames()).thenReturn(java.util.List.of(partida1, partida2));
+
+    // WHEN
+    java.util.List<PublicGameDTO> result = partidaService.findAllPublicGames();
+
+    // THEN
+    assertEquals(2, result.size());
+    verify(partidaRepository).findAllPublicGames();
+  }
+
+  @Test
+  void findAllPublicGamesReturnsEmptyList() {
+    // GIVEN
+    when(partidaRepository.findAllPublicGames()).thenReturn(java.util.List.of());
+
+    // WHEN
+    java.util.List<PublicGameDTO> result = partidaService.findAllPublicGames();
+
+    // THEN
+    assertTrue(result.isEmpty());
+    verify(partidaRepository).findAllPublicGames();
+  }
+
+  @Test
+  void findAllPublicGamesMapsFieldsCorrectly() {
+    // GIVEN
+    Jugador anfitrion = crearAnfitrion();
+    anfitrion.setAlias("kingThief");
+
+    Partida partida = crearPartida(anfitrion, 4, false, EstadoPartida.LOBBY);
+    partida.setId(42L);
+
+    Participacion p1 = crearParticipacion(anfitrion, partida, true);
+    Jugador jugador2 = crearJugador(PLAYER_EMAIL, 2);
+    Participacion p2 = crearParticipacion(jugador2, partida, false);
+    partida.setParticipaciones(java.util.List.of(p1, p2));
+
+    when(partidaRepository.findAllPublicGames()).thenReturn(java.util.List.of(partida));
+
+    // WHEN
+    java.util.List<PublicGameDTO> result = partidaService.findAllPublicGames();
+
+    // THEN
+    assertEquals(1, result.size());
+    PublicGameDTO dto = result.get(0);
+    assertEquals(42L, dto.id());
+    assertEquals(4, dto.maxJugadores());
+    assertEquals(2, dto.jugadoresActuales());
+    assertEquals("kingThief", dto.anfitrion());
+  }
+
+  // ──────────────────────────────────────────────────
+  // TESTS: getLobbyData
+  // ──────────────────────────────────────────────────
+
+  @Test
+  void getLobbyDataReturnsCorrectly() {
+    // GIVEN
+    Jugador anfitrion = crearAnfitrion();
+    anfitrion.setAlias("lobbyHost");
+    Partida partida = crearPartida(anfitrion, 4, false, EstadoPartida.LOBBY);
+    Long gameId = partida.getId();
+
+    Participacion participacion = crearParticipacion(anfitrion, partida, true);
+
+    when(partidaRepository.findById(gameId)).thenReturn(Optional.of(partida));
+    when(participacionService.findAllByPartidaId(gameId)).thenReturn(java.util.List.of(participacion));
+
+    // WHEN
+    LobbyDTO result = partidaService.getLobbyData(gameId);
+
+    // THEN
+    assertNotNull(result);
+    assertEquals(gameId, result.id());
+    assertEquals(4, result.maxJugadores());
+    assertFalse(result.esPrivada());
+    assertEquals("lobbyHost", result.anfitrion());
+    assertEquals(1, result.jugadores().size());
+    assertTrue(result.jugadores().get(0).esAnfitrion());
+  }
+
+  @Test
+  void getLobbyDataFailsIfGameNotFound() {
+    // GIVEN
+    Long gameId = 999L;
+    when(partidaRepository.findById(gameId)).thenReturn(Optional.empty());
+
+    // WHEN & THEN
+    ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+        () -> partidaService.getLobbyData(gameId));
+
+    assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+    assertEquals("Partida no encontrada", ex.getReason());
+  }
+
+  // ──────────────────────────────────────────────────
+  // TESTS: getActiveGameId
+  // ──────────────────────────────────────────────────
+
+  @Test
+  void getActiveGameIdReturnsIdWhenActive() {
+    // GIVEN
+    String email = PLAYER_EMAIL;
+    Long expectedId = 42L;
+
+    when(partidaRepository.findActiveGameIdByEmail(email)).thenReturn(Optional.of(expectedId));
+
+    // WHEN
+    Long result = partidaService.getActiveGameId(email);
+
+    // THEN
+    assertEquals(expectedId, result);
+    verify(partidaRepository).findActiveGameIdByEmail(email);
+  }
+
+  @Test
+  void getActiveGameIdReturnsNullWhenNoActiveGame() {
+    // GIVEN
+    String email = PLAYER_EMAIL;
+
+    when(partidaRepository.findActiveGameIdByEmail(email)).thenReturn(Optional.empty());
+
+    // WHEN
+    Long result = partidaService.getActiveGameId(email);
+
+    // THEN
+    assertNull(result);
+    verify(partidaRepository).findActiveGameIdByEmail(email);
+  }
+
   private Jugador crearAnfitrion() {
     Jugador anfitrion = new Jugador();
     anfitrion.setId(1);
