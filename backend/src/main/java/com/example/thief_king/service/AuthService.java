@@ -8,9 +8,9 @@ import org.springframework.stereotype.Service;
 import com.example.thief_king.mapper.JugadorMapper;
 import com.example.thief_king.model.dto.AuthResponseDTO;
 import com.example.thief_king.model.dto.LoginRequestDTO;
-import com.example.thief_king.model.dto.ProfileResponse;
+import com.example.thief_king.model.dto.ProfileResponseDTO;
 import com.example.thief_king.model.dto.RegisterRequestDTO;
-import com.example.thief_king.model.entity.Jugador;
+import com.example.thief_king.model.entity.rol.Jugador;
 
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -32,7 +32,7 @@ public class AuthService {
   }
 
   @Transactional
-  public ProfileResponse register(RegisterRequestDTO req) {
+  public ProfileResponseDTO register(RegisterRequestDTO req) {
     String email = req.email().trim().toLowerCase();
     String alias = req.alias().trim();
 
@@ -74,7 +74,7 @@ public class AuthService {
 
     String token = jwtService.generateTokenFromEmail(jugador.getEmail());
 
-    ProfileResponse profile = jugadorMapper.toProfileResponse(jugador);
+    ProfileResponseDTO profile = jugadorMapper.toProfileResponse(jugador);
 
     return new AuthResponseDTO(token, profile);
   }

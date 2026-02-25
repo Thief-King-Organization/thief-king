@@ -2,8 +2,8 @@ package com.example.thief_king.service;
 
 import org.springframework.stereotype.Service;
 
-import com.example.thief_king.model.entity.Participacion;
-import com.example.thief_king.model.entity.ParticipacionId;
+import com.example.thief_king.model.entity.lobby.Participacion;
+import com.example.thief_king.model.entity.lobby.ParticipacionId;
 import com.example.thief_king.repository.ParticipacionRepository;
 
 import org.springframework.transaction.annotation.Transactional;

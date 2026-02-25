@@ -5,7 +5,7 @@ import com.example.thief_king.model.dto.JoinByCodeRequestDTO;
 import com.example.thief_king.model.dto.JoinGameResponse;
 import com.example.thief_king.model.dto.LobbyDTO;
 import com.example.thief_king.model.dto.PublicGameDTO;
-import com.example.thief_king.model.entity.Partida;
+import com.example.thief_king.model.entity.partida.Partida;
 import com.example.thief_king.service.PartidaService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;

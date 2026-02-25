@@ -20,7 +20,6 @@ public class Jugador extends Usuario {
     @Size(min = 3, max = 40)
     private String alias;
 
-    // En Jugador.java
     @OneToMany(mappedBy = "jugador")
     private List<Participacion> participaciones = new ArrayList<>();
 

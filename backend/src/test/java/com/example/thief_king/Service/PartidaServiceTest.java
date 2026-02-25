@@ -3,10 +3,10 @@ package com.example.thief_king.service;
 import com.example.thief_king.mapper.PartidaMapper;
 import com.example.thief_king.model.dto.CrearPartidaDTO;
 import com.example.thief_king.model.dto.PublicGameDTO;
-import com.example.thief_king.model.entity.Jugador;
-import com.example.thief_king.model.entity.Participacion;
-import com.example.thief_king.model.entity.Partida;
-import com.example.thief_king.model.entity.ParticipacionId;
+import com.example.thief_king.model.entity.rol.Jugador;
+import com.example.thief_king.model.entity.lobby.Participacion;
+import com.example.thief_king.model.entity.lobby.ParticipacionId;
+import com.example.thief_king.model.entity.partida.Partida;
 import com.example.thief_king.model.enums.EstadoPartida;
 import com.example.thief_king.repository.PartidaRepository;
 

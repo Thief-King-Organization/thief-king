@@ -1,4 +1,4 @@
-package com.example.thief_king.model.entity;
+package com.example.thief_king.model.entity.partida;
 
 import com.example.thief_king.model.enums.EstadoPartida;
 import jakarta.persistence.*;
@@ -44,4 +44,8 @@ public class Partida {
     @OneToMany(mappedBy = "partida", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<Participacion> participaciones = new ArrayList<>();
+
+    @OneToOne
+    @JoinColumn(name = "tablero_id")
+    private Tablero tablero;
 }

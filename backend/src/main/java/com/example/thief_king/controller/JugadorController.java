@@ -1,9 +1,9 @@
 package com.example.thief_king.controller;
 
-import com.example.thief_king.model.entity.Jugador;
+import com.example.thief_king.model.entity.rol.Jugador;
 import com.example.thief_king.mapper.JugadorMapper;
 import com.example.thief_king.model.dto.ChangePasswordRequestDTO;
-import com.example.thief_king.model.dto.ProfileResponse;
+import com.example.thief_king.model.dto.ProfileResponseDTO;
 import com.example.thief_king.model.dto.UpdateProfileRequestDTO;
 import com.example.thief_king.service.JugadorService; 
 import jakarta.validation.Valid;
@@ -27,7 +27,7 @@ public class JugadorController {
     }
 
     @GetMapping("/profile")
-    public ResponseEntity<ProfileResponse> getProfile(Authentication authentication) {
+    public ResponseEntity<ProfileResponseDTO> getProfile(Authentication authentication) {
         Jugador jugador = jugadorService.getJugadorByEmail(authentication.getName())
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
             
@@ -35,11 +35,11 @@ public class JugadorController {
     }
 
     @PutMapping("/profile")
-    public ResponseEntity<ProfileResponse> updateProfile(
+    public ResponseEntity<ProfileResponseDTO> updateProfile(
             Authentication authentication,
             @RequestBody @Valid UpdateProfileRequestDTO request) {
         
-        ProfileResponse response = jugadorService.updateProfile(authentication.getName(), request);
+        ProfileResponseDTO response = jugadorService.updateProfile(authentication.getName(), request);
         return ResponseEntity.ok(response);
     }
     

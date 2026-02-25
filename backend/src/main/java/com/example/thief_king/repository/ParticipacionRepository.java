@@ -1,7 +1,7 @@
 package com.example.thief_king.repository;
 
-import com.example.thief_king.model.entity.Participacion;
-import com.example.thief_king.model.entity.ParticipacionId;
+import com.example.thief_king.model.entity.lobby.Participacion;
+import com.example.thief_king.model.entity.lobby.ParticipacionId;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

@@ -1,7 +1,6 @@
 package com.example.thief_king.repository;
 
-import com.example.thief_king.model.entity.Jugador;
-import com.example.thief_king.model.entity.Partida;
+import com.example.thief_king.model.entity.partida.Partida;
 import com.example.thief_king.model.enums.EstadoPartida;
 
 import java.util.List;

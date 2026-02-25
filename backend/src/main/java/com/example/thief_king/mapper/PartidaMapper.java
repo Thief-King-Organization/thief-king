@@ -7,8 +7,8 @@ import org.springframework.stereotype.Component;
 import com.example.thief_king.model.dto.LobbyDTO;
 import com.example.thief_king.model.dto.PlayerInLobbyDTO;
 import com.example.thief_king.model.dto.PublicGameDTO;
-import com.example.thief_king.model.entity.Participacion;
-import com.example.thief_king.model.entity.Partida;
+import com.example.thief_king.model.entity.lobby.Participacion;
+import com.example.thief_king.model.entity.partida.Partida;
 
 @Component
 public class PartidaMapper {

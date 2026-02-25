@@ -1,6 +1,6 @@
 package com.example.thief_king.config;
 
-import com.example.thief_king.model.entity.Jugador;
+import com.example.thief_king.model.entity.rol.Jugador;
 import com.example.thief_king.repository.JugadorRepository;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;

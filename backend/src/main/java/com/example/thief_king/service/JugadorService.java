@@ -5,9 +5,9 @@ import org.springframework.stereotype.Service;
 
 import com.example.thief_king.mapper.JugadorMapper;
 import com.example.thief_king.model.dto.ChangePasswordRequestDTO;
-import com.example.thief_king.model.dto.ProfileResponse;
+import com.example.thief_king.model.dto.ProfileResponseDTO;
 import com.example.thief_king.model.dto.UpdateProfileRequestDTO;
-import com.example.thief_king.model.entity.Jugador;
+import com.example.thief_king.model.entity.rol.Jugador;
 import com.example.thief_king.repository.JugadorRepository;
 
 import org.springframework.transaction.annotation.Transactional;
@@ -84,7 +84,7 @@ public class JugadorService {
     }
 
     @Transactional(readOnly = true)
-    public ProfileResponse getProfileByEmail(String email) {
+    public ProfileResponseDTO getProfileByEmail(String email) {
         Jugador jugador = jugadorRepository.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Ladrón no encontrado"
@@ -112,7 +112,7 @@ public class JugadorService {
     }
 
     @Transactional
-    public ProfileResponse updateProfile(String emailActual, UpdateProfileRequestDTO request) {
+    public ProfileResponseDTO updateProfile(String emailActual, UpdateProfileRequestDTO request) {
         Jugador jugador = jugadorRepository.findByEmail(emailActual)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
 
