@@ -1,4 +1,4 @@
-package com.example.thief_king.model.entity;
+package com.example.thief_king.model.entity.rol;
 
 import jakarta.persistence.*;
 import lombok.*;

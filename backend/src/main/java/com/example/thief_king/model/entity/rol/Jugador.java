@@ -1,7 +1,9 @@
-package com.example.thief_king.model.entity;
+package com.example.thief_king.model.entity.rol;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import com.example.thief_king.model.entity.lobby.Participacion;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
