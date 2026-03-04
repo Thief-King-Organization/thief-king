@@ -19,31 +19,34 @@ import java.util.List;
 @Builder
 public class Partida {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    @Column(unique = true, length = 10, nullable = true)
-    private String codigo;
+  @Column(unique = true, length = 10, nullable = true)
+  private String codigo;
 
-    @Column(nullable = false)
-    private Boolean esPrivada;
+  @Column(nullable = false)
+  private Boolean esPrivada;
 
-    @Column(nullable = false)
-    private Integer maxJugadores;
+  @Column(nullable = false)
+  private Integer maxJugadores;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private EstadoPartida estado;
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false)
+  private EstadoPartida estado;
 
-    @Column(nullable = false)
-    private LocalDateTime fechaCreacion;
+  @Column(nullable = false)
+  private LocalDateTime fechaCreacion;
 
-    @OneToOne
-    @JoinColumn(name = "anfitrion_id")
-    private Jugador anfitrion;
+  private Integer rondaActual;
+  private Integer turnoActual;
 
-    @OneToMany(mappedBy = "partida", cascade = CascadeType.ALL, orphanRemoval = true)
-    @Builder.Default
-    private List<Participacion> participaciones = new ArrayList<>();
+  @OneToOne
+  @JoinColumn(name = "anfitrion_id")
+  private Jugador anfitrion;
+
+  @OneToMany(mappedBy = "partida", cascade = CascadeType.ALL, orphanRemoval = true)
+  @Builder.Default
+  private List<Participacion> participaciones = new ArrayList<>();
 }
