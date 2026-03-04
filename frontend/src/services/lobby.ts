@@ -29,3 +29,7 @@ export function leaveLobby(id: number) {
 export function getActiveLobby() {
     return apiFetch<{ id: number }>(API_ENDPOINTS.LOBBY.ACTIVE);
 }
+
+export function startGame(id: number) {
+    return apiFetch<void>(API_ENDPOINTS.LOBBY.START(id), { method: "POST" });
+}

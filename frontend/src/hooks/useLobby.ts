@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { getLobby, leaveLobby } from "../services/lobby";
+import { getLobby, leaveLobby, startGame } from "../services/lobby";
 import type { LobbyData } from "../services/lobby";
 import { createStompClient } from "../realtime/stompClient";
 
@@ -24,8 +24,10 @@ export function useLobby(gameId: number) {
   const [leaving, setLeaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [kicked, setKicked] = useState(false);
+  const [gameStarted, setGameStarted] = useState(false);
 
   const hasLeft = useRef(false);
+  const gameStartedRef = useRef(false);
   const mountedAt = useRef<number>(Date.now());
 
   const fetchLobby = useCallback(async () => {
@@ -41,7 +43,7 @@ export function useLobby(gameId: number) {
   }, [gameId]);
 
   useEffect(() => {
-    mountedAt.current = Date.now(); // marca el “montaje real”
+    mountedAt.current = Date.now();
     setLoading(true);
     fetchLobby();
   }, [fetchLobby]);
@@ -55,9 +57,14 @@ export function useLobby(gameId: number) {
         setLobby(updated);
       });
 
+      client.subscribe(`/topic/lobby/${gameId}/started`, () => {
+        gameStartedRef.current = true;
+        setGameStarted(true);
+      });
+
       client.subscribe(`/topic/public-games/removed`, (msg) => {
         const removedId = JSON.parse(msg.body);
-        if (removedId === gameId) {
+        if (removedId === gameId && !gameStartedRef.current) {
           setKicked(true);
           hasLeft.current = true;
         }
@@ -70,20 +77,18 @@ export function useLobby(gameId: number) {
     };
   }, [gameId]);
 
-  // ✅ Auto-leave al salir por back/forward… pero evitando el unmount “fake” de dev
+  // Auto-leave on back/forward, but avoid StrictMode fake unmount
   useEffect(() => {
     return () => {
       if (hasLeft.current) return;
 
       const aliveMs = Date.now() - mountedAt.current;
       if (aliveMs < 300) {
-        // Muy probablemente desmontaje de StrictMode/dev
         return;
       }
 
       hasLeft.current = true;
       void leaveLobby(gameId).catch(() => {
-        // swallow
       });
     };
   }, [gameId]);
@@ -96,7 +101,7 @@ export function useLobby(gameId: number) {
       return true;
     } catch (e: unknown) {
       const status = getStatus(e);
-      if (status === 404) return true; // ya estabas fuera => OK
+      if (status === 404) return true;
 
       hasLeft.current = false;
       setError("Error al abandonar la partida.");
@@ -105,5 +110,20 @@ export function useLobby(gameId: number) {
     }
   }, [gameId]);
 
-  return { lobby, loading, leaving, error, kicked, leave };
+  const start = useCallback(async (): Promise<boolean> => {
+    try {
+      hasLeft.current = true;
+      await startGame(gameId);
+      return true;
+    } catch (e: unknown) {
+      hasLeft.current = false;
+      const status = getStatus(e);
+      if (status === 409) setError("La partida no se puede iniciar.");
+      else if (status === 403) setError("Solo el anfitrión puede iniciar.");
+      else setError("Error al iniciar la partida.");
+      return false;
+    }
+  }, [gameId]);
+
+  return { lobby, loading, leaving, error, kicked, gameStarted, leave, start };
 }

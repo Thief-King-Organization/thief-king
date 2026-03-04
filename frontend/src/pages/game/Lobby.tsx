@@ -12,9 +12,10 @@ export default function Lobby() {
     const { user } = useAuth();
 
     const id = Number(gameId);
-    const { lobby, loading, leaving, error, kicked, leave } = useLobby(id);
+    const { lobby, loading, leaving, error, kicked, gameStarted, leave, start } = useLobby(id);
 
     const [showLeaveModal, setShowLeaveModal] = useState(false);
+    const [showStartModal, setShowStartModal] = useState(false);
     const [copied, setCopied] = useState(false);
 
     const isHost = user?.alias === lobby?.anfitrion;
@@ -23,9 +24,21 @@ export default function Lobby() {
         if (kicked) nav(PATHS.HOME, { replace: true });
     }, [kicked, nav]);
 
+    useEffect(() => {
+        if (gameStarted) nav(`/game/${gameId}`, { replace: true });
+    }, [gameStarted, gameId, nav]);
+
     const handleLeave = async () => {
         const ok = await leave();
         if (ok) nav(PATHS.GAMES, { replace: true });
+    };
+
+    const handleStart = () => {
+        if (lobby && lobby.jugadores.length < lobby.maxJugadores) {
+            setShowStartModal(true);
+        } else {
+            start();
+        }
     };
 
     const handleCopyCode = () => {
@@ -78,6 +91,18 @@ export default function Lobby() {
                 cancelText="Quedarme"
             >
                 <p>Si sales ahora, los demás ladrones tendrán que buscar un reemplazo.</p>
+            </Modal>
+
+            <Modal
+                isOpen={showStartModal}
+                title="¿Iniciar sin sala completa?"
+                variant="standard"
+                onConfirm={() => { setShowStartModal(false); start(); }}
+                onCancel={() => setShowStartModal(false)}
+                confirmText="Iniciar igualmente"
+                cancelText="Esperar"
+            >
+                <p>Aún quedan {lobby ? lobby.maxJugadores - lobby.jugadores.length : 0} hueco/s vacío/s. ¿Seguro que quieres iniciar el golpe?</p>
             </Modal>
 
             <div className="lobby-shell">
@@ -157,10 +182,11 @@ export default function Lobby() {
                         {isHost && (
                             <button
                                 className="lobby-btn primary"
-                                disabled={lobby.jugadores.length < lobby.maxJugadores}
-                                title={lobby.jugadores.length < 2 ? "Falta equipo para el golpe" : ""}
+                                disabled={lobby.jugadores.length < 3}
+                                title={lobby.jugadores.length < 3 ? "Falta equipo para el golpe" : "Iniciar la partida"}
+                                onClick={handleStart}
                             >
-                                {lobby.jugadores.length === lobby.maxJugadores ? "Iniciar Golpe" : "Reuniendo al equipo..."}
+                                Iniciar Golpe
                             </button>
                         )}
                     </footer>
