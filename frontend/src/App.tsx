@@ -6,6 +6,7 @@ import RequireAuth from './auth/RequireAuth.tsx';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { PATHS } from './routes/paths.ts';
 import Lobby from './pages/game/Lobby.tsx';
+import Game from './pages/game/Game.tsx';
 import Games from './pages/Games.tsx';
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
           <Route path={PATHS.PROFILE} element={<Profile />} />
           <Route path={PATHS.LOBBY} element={<Lobby />} />
           <Route path={PATHS.GAMES} element={<Games />} />
+          <Route path={PATHS.GAME} element={<Game />} />
         </Route>
       </Routes>
   );

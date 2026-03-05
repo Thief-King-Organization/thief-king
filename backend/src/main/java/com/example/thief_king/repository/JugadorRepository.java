@@ -3,7 +3,7 @@ package com.example.thief_king.repository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
-import com.example.thief_king.model.entity.Jugador;
+import com.example.thief_king.model.entity.rol.Jugador;
 
 import java.util.Optional;
 

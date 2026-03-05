@@ -1,4 +1,4 @@
-package com.example.thief_king.model.entity;
+package com.example.thief_king.model.entity.lobby;
 
 import jakarta.persistence.Embeddable;
 import lombok.AllArgsConstructor;

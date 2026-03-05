@@ -1,4 +1,7 @@
-package com.example.thief_king.model.entity;
+package com.example.thief_king.model.entity.lobby;
+
+import com.example.thief_king.model.entity.rol.Jugador;
+import com.example.thief_king.model.entity.partida.Partida;
 
 import jakarta.persistence.*;
 import lombok.*;

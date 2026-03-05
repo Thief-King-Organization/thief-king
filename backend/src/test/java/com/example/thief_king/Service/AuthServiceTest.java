@@ -10,7 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
 import com.example.thief_king.model.dto.*;
-import com.example.thief_king.model.entity.Jugador;
+import com.example.thief_king.model.entity.rol.Jugador;
 import com.example.thief_king.mapper.JugadorMapper;
 import org.junit.jupiter.api.Test;
 
@@ -53,11 +53,11 @@ class AuthServiceTest {
     Jugador saved = new Jugador(1, "Juan", "Pérez", "juan@correo.com", "HASH", "juanito");
     when(jugadorService.getJugadorByEmail("juan@correo.com")).thenReturn(Optional.of(saved));
 
-    ProfileResponse expectedResponse = new ProfileResponse(1, "Juan", "Pérez", "juan@correo.com", "juanito");
+    ProfileResponseDTO expectedResponse = new ProfileResponseDTO(1, "Juan", "Pérez", "juan@correo.com", "juanito");
     when(jugadorMapper.toProfileResponse(any(Jugador.class))).thenReturn(expectedResponse);
 
     // WHEN
-    ProfileResponse res = authService.register(request);
+    ProfileResponseDTO res = authService.register(request);
 
     // THEN
     assertNotNull(res);
@@ -82,7 +82,7 @@ class AuthServiceTest {
     when(encoder.encode(anyString())).thenReturn("HASH");
     when(jugadorService.getJugadorByEmail(anyString())).thenReturn(Optional.of(new Jugador()));
 
-    when(jugadorMapper.toProfileResponse(any())).thenReturn(new ProfileResponse(1, "J", "P", "e", "a"));
+    when(jugadorMapper.toProfileResponse(any())).thenReturn(new ProfileResponseDTO(1, "J", "P", "e", "a"));
 
     // WHEN
     authService.register(dirtyRequest);
@@ -149,7 +149,7 @@ class AuthServiceTest {
     when(jugadorService.getJugadorByEmail(email)).thenReturn(Optional.of(jugador));
     when(encoder.matches(rawPassword, hashedPassword)).thenReturn(true);
     when(jwtService.generateTokenFromEmail(email)).thenReturn(token);
-    when(jugadorMapper.toProfileResponse(jugador)).thenReturn(new ProfileResponse(1, "Anto", "Gonzalez", email, alias));
+    when(jugadorMapper.toProfileResponse(jugador)).thenReturn(new ProfileResponseDTO(1, "Anto", "Gonzalez", email, alias));
 
     AuthResponseDTO response = authService.login(new LoginRequestDTO(email, rawPassword));
 
@@ -176,7 +176,7 @@ class AuthServiceTest {
     when(jugadorService.getJugadorByAlias(alias)).thenReturn(Optional.of(jugador));
     when(encoder.matches(rawPassword, hashedPassword)).thenReturn(true);
     when(jwtService.generateTokenFromEmail(email)).thenReturn(token);
-    when(jugadorMapper.toProfileResponse(jugador)).thenReturn(new ProfileResponse(2, "Lupin", "III", email, alias));
+    when(jugadorMapper.toProfileResponse(jugador)).thenReturn(new ProfileResponseDTO(2, "Lupin", "III", email, alias));
 
     AuthResponseDTO response = authService.login(new LoginRequestDTO(alias, rawPassword));
 

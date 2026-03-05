@@ -4,10 +4,10 @@ import com.example.thief_king.mapper.PartidaMapper;
 import com.example.thief_king.model.dto.CrearPartidaDTO;
 import com.example.thief_king.model.dto.LobbyDTO;
 import com.example.thief_king.model.dto.PublicGameDTO;
-import com.example.thief_king.model.entity.Jugador;
-import com.example.thief_king.model.entity.Participacion;
-import com.example.thief_king.model.entity.Partida;
-import com.example.thief_king.model.entity.ParticipacionId;
+import com.example.thief_king.model.entity.rol.Jugador;
+import com.example.thief_king.model.entity.lobby.Participacion;
+import com.example.thief_king.model.entity.lobby.ParticipacionId;
+import com.example.thief_king.model.entity.partida.Partida;
 import com.example.thief_king.model.enums.EstadoPartida;
 import com.example.thief_king.repository.PartidaRepository;
 
@@ -544,27 +544,27 @@ class PartidaServiceTest {
     partida2.setParticipaciones(java.util.List.of(
         crearParticipacion(anfitrion2, partida2, true)));
 
-    when(partidaRepository.findAllPublicGames()).thenReturn(java.util.List.of(partida1, partida2));
+    when(partidaRepository.findAllPublicGamesInLobbyState()).thenReturn(java.util.List.of(partida1, partida2));
 
     // WHEN
-    java.util.List<PublicGameDTO> result = partidaService.findAllPublicGames();
+    java.util.List<PublicGameDTO> result = partidaService.findAllPublicGamesInLobbyState();
 
     // THEN
     assertEquals(2, result.size());
-    verify(partidaRepository).findAllPublicGames();
+    verify(partidaRepository).findAllPublicGamesInLobbyState();
   }
 
   @Test
   void findAllPublicGamesReturnsEmptyList() {
     // GIVEN
-    when(partidaRepository.findAllPublicGames()).thenReturn(java.util.List.of());
+    when(partidaRepository.findAllPublicGamesInLobbyState()).thenReturn(java.util.List.of());
 
     // WHEN
-    java.util.List<PublicGameDTO> result = partidaService.findAllPublicGames();
+    java.util.List<PublicGameDTO> result = partidaService.findAllPublicGamesInLobbyState();
 
     // THEN
     assertTrue(result.isEmpty());
-    verify(partidaRepository).findAllPublicGames();
+    verify(partidaRepository).findAllPublicGamesInLobbyState();
   }
 
   @Test
@@ -581,10 +581,10 @@ class PartidaServiceTest {
     Participacion p2 = crearParticipacion(jugador2, partida, false);
     partida.setParticipaciones(java.util.List.of(p1, p2));
 
-    when(partidaRepository.findAllPublicGames()).thenReturn(java.util.List.of(partida));
+    when(partidaRepository.findAllPublicGamesInLobbyState()).thenReturn(java.util.List.of(partida));
 
     // WHEN
-    java.util.List<PublicGameDTO> result = partidaService.findAllPublicGames();
+    java.util.List<PublicGameDTO> result = partidaService.findAllPublicGamesInLobbyState();
 
     // THEN
     assertEquals(1, result.size());

@@ -1,7 +1,9 @@
-package com.example.thief_king.model.entity;
+package com.example.thief_king.model.entity.rol;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import com.example.thief_king.model.entity.lobby.Participacion;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -20,7 +22,6 @@ public class Jugador extends Usuario {
     @Size(min = 3, max = 40)
     private String alias;
 
-    // En Jugador.java
     @OneToMany(mappedBy = "jugador")
     private List<Participacion> participaciones = new ArrayList<>();
 

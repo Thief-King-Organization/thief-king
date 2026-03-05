@@ -36,4 +36,9 @@ public class GameEventPublisher {
   public void lobbyUpdated(Long gameId, LobbyDTO lobby) {
     messaging.convertAndSend("/topic/lobby/" + gameId, lobby);
   }
+
+  public void gameStarted(Long gameId) {
+    Object payload = Map.of("gameId", gameId);
+    messaging.convertAndSend("/topic/lobby/" + gameId + "/started", payload);
+  }
 }

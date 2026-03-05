@@ -1,6 +1,6 @@
 package com.example.thief_king.model.dto;
 
-public record ProfileResponse(
+public record ProfileResponseDTO(
         Integer id,
         String nombre,
         String apellidos,

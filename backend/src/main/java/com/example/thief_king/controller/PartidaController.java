@@ -5,7 +5,7 @@ import com.example.thief_king.model.dto.JoinByCodeRequestDTO;
 import com.example.thief_king.model.dto.JoinGameResponse;
 import com.example.thief_king.model.dto.LobbyDTO;
 import com.example.thief_king.model.dto.PublicGameDTO;
-import com.example.thief_king.model.entity.Partida;
+import com.example.thief_king.model.entity.partida.Partida;
 import com.example.thief_king.service.PartidaService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -40,7 +40,7 @@ public class PartidaController {
 
   @GetMapping("/public")
   public ResponseEntity<List<PublicGameDTO>> findAllPublicGames() {
-    return ResponseEntity.ok(partidaService.findAllPublicGames());
+    return ResponseEntity.ok(partidaService.findAllPublicGamesInLobbyState());
   }
 
   @PostMapping("/{id}/join")
@@ -55,8 +55,8 @@ public class PartidaController {
   public ResponseEntity<JoinGameResponse> unirseAPartidaPrivada(
       Authentication authentication,
       @RequestBody @Valid JoinByCodeRequestDTO request) {
-      Partida partida = partidaService.unirseAPartidaPrivada(authentication.getName(), request.codigo());
-      return ResponseEntity.ok(new JoinGameResponse(partida.getId()));
+    Partida partida = partidaService.unirseAPartidaPrivada(authentication.getName(), request.codigo());
+    return ResponseEntity.ok(new JoinGameResponse(partida.getId()));
   }
 
   @GetMapping("/{id}/lobby")
@@ -79,5 +79,13 @@ public class PartidaController {
       return ResponseEntity.notFound().build();
     }
     return ResponseEntity.ok(Map.of("id", activeId));
+  }
+
+  @PostMapping("/{id}/start")
+  public ResponseEntity<Void> startGame(
+      Authentication authentication,
+      @PathVariable Long id) {
+    partidaService.iniciarPartida(authentication.getName(), id);
+    return ResponseEntity.noContent().build();
   }
 }

@@ -12,9 +12,10 @@ export default function Lobby() {
     const { user } = useAuth();
 
     const id = Number(gameId);
-    const { lobby, loading, leaving, error, kicked, leave } = useLobby(id);
+    const { lobby, loading, leaving, error, kicked, gameStarted, leave, start } = useLobby(id);
 
     const [showLeaveModal, setShowLeaveModal] = useState(false);
+    const [showStartModal, setShowStartModal] = useState(false);
     const [copied, setCopied] = useState(false);
 
     const isHost = user?.alias === lobby?.anfitrion;
@@ -23,9 +24,23 @@ export default function Lobby() {
         if (kicked) nav(PATHS.HOME, { replace: true });
     }, [kicked, nav]);
 
+    useEffect(() => {
+    if (gameStarted && gameId) {
+        nav(PATHS.GAME.replace(":gameId", gameId), { replace: true });
+      }
+    }, [gameStarted, gameId, nav]);
+
     const handleLeave = async () => {
         const ok = await leave();
         if (ok) nav(PATHS.GAMES, { replace: true });
+    };
+
+    const handleStart = () => {
+        if (lobby && lobby.jugadores.length < lobby.maxJugadores) {
+            setShowStartModal(true);
+        } else {
+            start();
+        }
     };
 
     const handleCopyCode = () => {
@@ -80,9 +95,20 @@ export default function Lobby() {
                 <p>Si sales ahora, los demás ladrones tendrán que buscar un reemplazo.</p>
             </Modal>
 
+            <Modal
+                isOpen={showStartModal}
+                title="¿Iniciar sin sala completa?"
+                variant="standard"
+                onConfirm={() => { setShowStartModal(false); start(); }}
+                onCancel={() => setShowStartModal(false)}
+                confirmText="Iniciar igualmente"
+                cancelText="Esperar"
+            >
+                <p>Aún quedan {lobby ? lobby.maxJugadores - lobby.jugadores.length : 0} hueco/s vacío/s. ¿Seguro que quieres iniciar el golpe?</p>
+            </Modal>
+
             <div className="lobby-shell">
                 <div className="lobby-card">
-                    {/* HEADER */}
                     <header className="lobby-header">
                         <h1 className="lobby-title">Sala de Planificación</h1>
                         <div className="lobby-meta">
@@ -101,7 +127,6 @@ export default function Lobby() {
                             </div>
                         </div>
 
-                        {/* CÓDIGO PRIVADO */}
                         {lobby.esPrivada && lobby.codigo && (
                             <div className="invite-code-section">
                                 <span className="invite-code-label">Contraseña de acceso:</span>
@@ -117,7 +142,6 @@ export default function Lobby() {
                         )}
                     </header>
 
-                    {/* PLAYERS */}
                     <section className="lobby-players-section">
                         <div className="lobby-players">
                             {lobby.jugadores.map((p) => (
@@ -144,7 +168,6 @@ export default function Lobby() {
                         </div>
                     </section>
 
-                    {/* ACTIONS */}
                     <footer className="lobby-actions">
                         <button
                             className="lobby-btn danger"
@@ -157,10 +180,11 @@ export default function Lobby() {
                         {isHost && (
                             <button
                                 className="lobby-btn primary"
-                                disabled={lobby.jugadores.length < lobby.maxJugadores}
-                                title={lobby.jugadores.length < 2 ? "Falta equipo para el golpe" : ""}
+                                disabled={lobby.jugadores.length < 3}
+                                title={lobby.jugadores.length < 3 ? "Falta equipo para el golpe" : "Iniciar la partida"}
+                                onClick={handleStart}
                             >
-                                {lobby.jugadores.length === lobby.maxJugadores ? "Iniciar Golpe" : "Reuniendo al equipo..."}
+                                Iniciar Golpe
                             </button>
                         )}
                     </footer>
@@ -169,3 +193,4 @@ export default function Lobby() {
         </div>
     );
 }
+

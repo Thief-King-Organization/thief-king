@@ -2,9 +2,9 @@ package com.example.thief_king.service;
 
 import com.example.thief_king.mapper.JugadorMapper;
 import com.example.thief_king.model.dto.ChangePasswordRequestDTO;
-import com.example.thief_king.model.dto.ProfileResponse;
+import com.example.thief_king.model.dto.ProfileResponseDTO;
 import com.example.thief_king.model.dto.UpdateProfileRequestDTO;
-import com.example.thief_king.model.entity.Jugador;
+import com.example.thief_king.model.entity.rol.Jugador;
 import com.example.thief_king.repository.JugadorRepository;
 
 import org.junit.jupiter.api.Test;
@@ -223,11 +223,11 @@ class JugadorServiceTest {
     String email = "juan@correo.com";
     Jugador jugador = new Jugador(1, "Juan", "Pérez", email, "HASH", "juanito");
     when(jugadorRepository.findByEmail(email)).thenReturn(Optional.of(jugador));
-    ProfileResponse expectedResponse = new ProfileResponse(1, "Juan", "Pérez", email, "juanito");
+    ProfileResponseDTO expectedResponse = new ProfileResponseDTO(1, "Juan", "Pérez", email, "juanito");
     when(jugadorMapper.toProfileResponse(jugador)).thenReturn(expectedResponse);
 
     // WHEN
-    ProfileResponse res = jugadorService.getProfileByEmail(email);
+    ProfileResponseDTO res = jugadorService.getProfileByEmail(email);
 
     // THEN
     assertEquals(1, res.id());
@@ -259,7 +259,7 @@ class JugadorServiceTest {
     // GIVEN
     String email = "juan@test.com";
     Jugador jugador = new Jugador(1, "Juan", "P", email, "pass", "juan_alias");
-    ProfileResponse expectedResponse = new ProfileResponse(1, "NuevoNombre", "P", email, "NuevoAlias");
+    ProfileResponseDTO expectedResponse = new ProfileResponseDTO(1, "NuevoNombre", "P", email, "NuevoAlias");
 
     when(jugadorRepository.findByEmail(email)).thenReturn(Optional.of(jugador));
     when(jugadorRepository.existsByAliasAndIdNot("NuevoAlias", 1)).thenReturn(false);
@@ -269,7 +269,7 @@ class JugadorServiceTest {
     UpdateProfileRequestDTO request = new UpdateProfileRequestDTO("NuevoNombre", null, null, "NuevoAlias");
 
     // WHEN
-    ProfileResponse actualResponse = jugadorService.updateProfile(email, request);
+    ProfileResponseDTO actualResponse = jugadorService.updateProfile(email, request);
 
     // THEN
     assertEquals("NuevoNombre", actualResponse.nombre());

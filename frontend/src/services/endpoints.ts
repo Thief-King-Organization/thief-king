@@ -18,6 +18,7 @@ export const API_ENDPOINTS = {
     LOBBY: {
         GET: (id: number) => `/api/games/${id}/lobby`,
         LEAVE: (id: number) => `/api/games/${id}/leave`,
+        START: (id: number) => `/api/games/${id}/start`,
         ACTIVE: "/api/games/active",
     },
 } as const;

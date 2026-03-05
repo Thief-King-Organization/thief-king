@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.*;
 
 import com.example.thief_king.model.dto.AuthResponseDTO;
 import com.example.thief_king.model.dto.LoginRequestDTO;
-import com.example.thief_king.model.dto.ProfileResponse;
+import com.example.thief_king.model.dto.ProfileResponseDTO;
 import com.example.thief_king.model.dto.RegisterRequestDTO;
 import com.example.thief_king.service.AuthService;
 
@@ -22,7 +22,7 @@ public class AuthController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public ProfileResponse register(@Valid @RequestBody RegisterRequestDTO req) {
+    public ProfileResponseDTO register(@Valid @RequestBody RegisterRequestDTO req) {
         return authService.register(req);
     }
 

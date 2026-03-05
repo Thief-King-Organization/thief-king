@@ -1,6 +1,6 @@
 package com.example.thief_king.repository;
 
-import com.example.thief_king.model.entity.Partida;
+import com.example.thief_king.model.entity.partida.Partida;
 import com.example.thief_king.model.enums.EstadoPartida;
 
 import java.util.List;
@@ -22,8 +22,8 @@ public interface PartidaRepository extends JpaRepository<Partida, Long> {
       "AND p.partida.estado IN ('LOBBY', 'EN_CURSO')")
   Optional<Long> findActiveGameIdByEmail(@Param("email") String email);
 
-  @Query("SELECT p FROM Partida p WHERE p.esPrivada = false")
-  List<Partida> findAllPublicGames();
+  @Query("SELECT p FROM Partida p WHERE p.esPrivada = false AND p.estado = 'LOBBY'")
+  List<Partida> findAllPublicGamesInLobbyState();
 
   @Query("SELECT p FROM Partida p WHERE p.codigo = :codigo")
   Optional<Partida> findByCodigo(@Param("codigo") String codigo);

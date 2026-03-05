@@ -4,7 +4,12 @@ import com.example.thief_king.mapper.PartidaMapper;
 import com.example.thief_king.model.dto.CrearPartidaDTO;
 import com.example.thief_king.model.dto.LobbyDTO;
 import com.example.thief_king.model.dto.PublicGameDTO;
-import com.example.thief_king.model.entity.*;
+import com.example.thief_king.model.entity.lobby.Participacion;
+import com.example.thief_king.model.entity.lobby.ParticipacionId;
+import com.example.thief_king.model.entity.partida.Partida;
+import com.example.thief_king.model.entity.partida.TipoCarta;
+import com.example.thief_king.model.entity.records.JugadorEnPartida;
+import com.example.thief_king.model.entity.rol.Jugador;
 import com.example.thief_king.model.enums.EstadoPartida;
 import com.example.thief_king.repository.*;
 import org.springframework.http.HttpStatus;
@@ -26,15 +31,20 @@ public class PartidaService {
   private final ParticipacionService participacionService;
   private final GameEventPublisher gameEventPublisher;
   private final PartidaMapper partidaMapper;
+  private final GameStateManager gameStateManager;
+  private final TipoCartaRepository tipoCartaRepository;
 
   public PartidaService(PartidaRepository partidaRepository, JugadorService jugadorService,
       ParticipacionService participacionService, GameEventPublisher gameEventPublisher,
-      PartidaMapper partidaMapper) {
+      PartidaMapper partidaMapper, GameStateManager gameStateManager,
+      TipoCartaRepository tipoCartaRepository) {
     this.partidaRepository = partidaRepository;
     this.jugadorService = jugadorService;
     this.participacionService = participacionService;
     this.gameEventPublisher = gameEventPublisher;
     this.partidaMapper = partidaMapper;
+    this.gameStateManager = gameStateManager;
+    this.tipoCartaRepository = tipoCartaRepository;
   }
 
   @Transactional
@@ -66,8 +76,8 @@ public class PartidaService {
   }
 
   @Transactional(readOnly = true)
-  public List<PublicGameDTO> findAllPublicGames() {
-    List<Partida> publicGames = partidaRepository.findAllPublicGames();
+  public List<PublicGameDTO> findAllPublicGamesInLobbyState() {
+    List<Partida> publicGames = partidaRepository.findAllPublicGamesInLobbyState();
     return publicGames.stream()
         .map(partidaMapper::toPublicGameDTO)
         .toList();
@@ -142,6 +152,45 @@ public class PartidaService {
     }
   }
 
+  @Transactional
+  public void iniciarPartida(String email, Long gameId) {
+    Partida partida = partidaRepository.findById(gameId)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PARTIDA_NO_ENCONTRADA));
+
+    if (partida.getEstado() != EstadoPartida.LOBBY) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "La partida no está en fase de espera");
+    }
+
+    Jugador jugador = jugadorService.getJugadorByEmail(email)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USUARIO_NO_ENCONTRADO));
+
+    if (!jugador.getId().equals(partida.getAnfitrion().getId())) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Solo el anfitrión puede iniciar la partida");
+    }
+
+    List<Participacion> participaciones = participacionService.findAllByPartidaId(gameId);
+    if (participaciones.size() < 3) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Se necesitan al menos 3 jugadores");
+    }
+
+    partida.setEstado(EstadoPartida.EN_CURSO);
+    partida.setRondaActual(1);
+    partida.setTurnoActual(0);
+    partidaRepository.save(partida);
+
+    List<JugadorEnPartida> jugadoresEnPartida = participaciones.stream()
+        .map(p -> new JugadorEnPartida(p.getJugador().getId(), p.getJugador().getAlias(), 0))
+        .toList();
+
+    List<TipoCarta> tipoCartas = tipoCartaRepository.findAll();
+    gameStateManager.crearJuego(gameId, jugadoresEnPartida, tipoCartas);
+
+    if (!Boolean.TRUE.equals(partida.getEsPrivada())) {
+      gameEventPublisher.gameRemoved(partida.getId());
+    }
+    gameEventPublisher.gameStarted(gameId);
+  }
+
   @Transactional(readOnly = true)
   public Long getActiveGameId(String email) {
     return partidaRepository.findActiveGameIdByEmail(email)
@@ -153,13 +202,13 @@ public class PartidaService {
     return partidaMapper.toLobbyDTO(partida, participaciones);
   }
 
-  private void crearParticipacion(Jugador jugador, Partida partida, Boolean esAnfitrion){
+  private void crearParticipacion(Jugador jugador, Partida partida, Boolean esAnfitrion) {
     Participacion participacion = Participacion.builder()
-      .id(new ParticipacionId(jugador.getId(), partida.getId()))
-      .jugador(jugador)
-      .partida(partida)
-      .esAnfitrion(Boolean.TRUE.equals(esAnfitrion))
-      .build();
+        .id(new ParticipacionId(jugador.getId(), partida.getId()))
+        .jugador(jugador)
+        .partida(partida)
+        .esAnfitrion(Boolean.TRUE.equals(esAnfitrion))
+        .build();
     participacionService.save(participacion);
   }
 
