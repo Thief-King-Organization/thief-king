@@ -169,26 +169,22 @@ public class PartidaService {
     }
 
     List<Participacion> participaciones = participacionService.findAllByPartidaId(gameId);
-    if (participaciones.size() < 2) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "Se necesitan al menos 2 jugadores");
+    if (participaciones.size() < 3) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Se necesitan al menos 3 jugadores");
     }
 
-    // Transition state
     partida.setEstado(EstadoPartida.EN_CURSO);
     partida.setRondaActual(1);
     partida.setTurnoActual(0);
     partidaRepository.save(partida);
 
-    // Build player list for in-memory game state
     List<JugadorEnPartida> jugadoresEnPartida = participaciones.stream()
         .map(p -> new JugadorEnPartida(p.getJugador().getId(), p.getJugador().getAlias(), 0))
         .toList();
 
-    // Load card types and create in-memory game state
     List<TipoCarta> tipoCartas = tipoCartaRepository.findAll();
     gameStateManager.crearJuego(gameId, jugadoresEnPartida, tipoCartas);
 
-    // Notify clients
     if (!Boolean.TRUE.equals(partida.getEsPrivada())) {
       gameEventPublisher.gameRemoved(partida.getId());
     }

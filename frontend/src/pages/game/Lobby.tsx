@@ -25,7 +25,9 @@ export default function Lobby() {
     }, [kicked, nav]);
 
     useEffect(() => {
-        if (gameStarted) nav(`/game/${gameId}`, { replace: true });
+    if (gameStarted && gameId) {
+        nav(PATHS.GAME.replace(":gameId", gameId), { replace: true });
+      }
     }, [gameStarted, gameId, nav]);
 
     const handleLeave = async () => {
@@ -107,7 +109,6 @@ export default function Lobby() {
 
             <div className="lobby-shell">
                 <div className="lobby-card">
-                    {/* HEADER */}
                     <header className="lobby-header">
                         <h1 className="lobby-title">Sala de Planificación</h1>
                         <div className="lobby-meta">
@@ -126,7 +127,6 @@ export default function Lobby() {
                             </div>
                         </div>
 
-                        {/* CÓDIGO PRIVADO */}
                         {lobby.esPrivada && lobby.codigo && (
                             <div className="invite-code-section">
                                 <span className="invite-code-label">Contraseña de acceso:</span>
@@ -142,7 +142,6 @@ export default function Lobby() {
                         )}
                     </header>
 
-                    {/* PLAYERS */}
                     <section className="lobby-players-section">
                         <div className="lobby-players">
                             {lobby.jugadores.map((p) => (
@@ -169,7 +168,6 @@ export default function Lobby() {
                         </div>
                     </section>
 
-                    {/* ACTIONS */}
                     <footer className="lobby-actions">
                         <button
                             className="lobby-btn danger"
@@ -195,3 +193,4 @@ export default function Lobby() {
         </div>
     );
 }
+

@@ -86,6 +86,6 @@ public class PartidaController {
       Authentication authentication,
       @PathVariable Long id) {
     partidaService.iniciarPartida(authentication.getName(), id);
-    return ResponseEntity.ok().build();
+    return ResponseEntity.noContent().build();
   }
 }
