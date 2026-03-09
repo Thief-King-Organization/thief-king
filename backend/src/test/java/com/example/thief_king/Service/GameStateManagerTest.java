@@ -127,12 +127,29 @@ class GameStateManagerTest {
       tipos.add(tipo);
     }
 
-    for (int i = 1; i <= 5; i++) {
-      TipoCarta tipo = new TipoCarta();
-      tipo.setId("LADRON_" + i);
-      tipo.setCategoria(CategoriaCarta.LADRON);
-      tipos.add(tipo);
-    }
+    TipoCarta amanteBandido = new TipoCarta();
+    TipoCarta baronRosso = new TipoCarta();
+    TipoCarta juliaJade = new TipoCarta();
+    TipoCarta kikoKikez = new TipoCarta();
+    TipoCarta rosaDelAnio = new TipoCarta();
+
+    amanteBandido.setId("AMANTE_BANDIDO");
+    baronRosso.setId("BARON_ROSSO");
+    juliaJade.setId("JULIA_JADE");
+    kikoKikez.setId("KIKO_KIKEZ");
+    rosaDelAnio.setId("ROSA_DEL_ANIO");
+
+    amanteBandido.setCategoria(CategoriaCarta.LADRON);
+    baronRosso.setCategoria(CategoriaCarta.LADRON);
+    juliaJade.setCategoria(CategoriaCarta.LADRON);
+    kikoKikez.setCategoria(CategoriaCarta.LADRON);
+    rosaDelAnio.setCategoria(CategoriaCarta.LADRON);
+
+    tipos.add(amanteBandido);
+    tipos.add(baronRosso);
+    tipos.add(juliaJade);
+    tipos.add(kikoKikez);
+    tipos.add(rosaDelAnio);
 
     for (int i = 1; i <= 2; i++) {
       TipoCarta tipo = new TipoCarta();
