@@ -18,10 +18,8 @@ public class Ronda {
   private Integer lider;
   private Integer turno;
   private Map<Integer, Integer> apuestas;
-
   private Baza bazaActual;
-
   private List<Mano> manos;
-
   private List<ResultadoRonda> resultados;
+  private Map<Integer, Integer> bazasGanadas;
 }

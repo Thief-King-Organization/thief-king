@@ -6,6 +6,7 @@ import com.example.thief_king.model.dto.JoinGameResponse;
 import com.example.thief_king.model.dto.LobbyDTO;
 import com.example.thief_king.model.dto.PublicGameDTO;
 import com.example.thief_king.model.dto.game.HandDTO;
+import com.example.thief_king.model.dto.game.TableStateDTO;
 import com.example.thief_king.model.entity.partida.Partida;
 import com.example.thief_king.service.PartidaService;
 import jakarta.validation.Valid;
@@ -95,6 +96,14 @@ public class PartidaController {
       Authentication authentication,
       @PathVariable Long id) {
     return ResponseEntity.ok(partidaService.getMyHand(authentication.getName(), id));
+  }
+
+  @GetMapping("/{id}/table-state")
+  public ResponseEntity<TableStateDTO> getTableState(
+      Authentication authentication,
+      @PathVariable Long id
+  ) {
+    return ResponseEntity.ok(partidaService.getTableState(authentication.getName(), id));
   }
 
   @PostMapping("/{id}/next-round")
