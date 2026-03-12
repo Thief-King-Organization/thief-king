@@ -1,87 +1,146 @@
 import { useParams } from "react-router-dom";
 import { useGame } from "../../hooks/useGame";
 import "../../styles/game.css";
+import type { PlayerTableStateDTO } from "../../services/game";
+
+type SeatPosition = {
+  x: number;
+  y: number;
+};
+
+type RivalProps = {
+  jugador: PlayerTableStateDTO;
+  position: SeatPosition;
+};
+
+function getPolygonSeatPositions(totalOpponents: number): SeatPosition[] {
+  switch (totalOpponents) {
+    case 2:
+      return [
+        { x: -220, y: -120 },
+        { x: 220, y: -120 },
+      ];
+
+    case 3:
+      return [
+        { x: -260, y: -40 },
+        { x: 0, y: -170 },
+        { x: 260, y: -40 },
+      ];
+
+    case 4:
+      return [
+        { x: -300, y: 40 },
+        { x: -150, y: -170 },
+        { x: 150, y: -170 },
+        { x: 300, y: 40 },
+      ];
+
+    case 5:
+      return [
+        { x: -300, y: 60 },
+        { x: -190, y: -120 },
+        { x: 0, y: -190 },
+        { x: 190, y: -120 },
+        { x: 300, y: 60 },
+      ];
+
+    case 6:
+      return [
+        { x: -320, y: 70 },
+        { x: -240, y: -70 },
+        { x: -80, y: -190 },
+        { x: 80, y: -190 },
+        { x: 240, y: -70 },
+        { x: 320, y: 70 },
+      ];
+
+    case 7:
+      return [
+        { x: -330, y: 90 },
+        { x: -270, y: -20 },
+        { x: -170, y: -150 },
+        { x: 0, y: -210 },
+        { x: 170, y: -150 },
+        { x: 270, y: -20 },
+        { x: 330, y: 90 },
+      ];
+
+    default:
+      return [];
+  }
+}
+
+function Rival({ jugador, position }: RivalProps) {
+  return (
+    <div
+      className="player"
+      style={{
+        transform: `translate(${position.x}px, ${position.y}px)`,
+      }}
+    >
+      <div className="player-name">{jugador.alias}</div>
+
+      <div className="cards-back">
+        {Array.from({ length: jugador.cartasRestantes }).map((_, i) => (
+          <div key={i} className="card-back" />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function Game() {
-    const { gameId } = useParams<{ gameId: string }>();
-    const { phase, statusText, hand, error } = useGame(Number(gameId ?? 0));
+  const { gameId } = useParams();
+  const numericGameId = Number(gameId);
 
-    if (!gameId) {
-        return (
-            <div className="game-container">
-                <p>Partida no encontrada.</p>
-            </div>
-        );
-    }
+  const { tableState, loading } = useGame(numericGameId);
 
-    return (
-        <div className="game-container">
-            {error && <div className="game-error">{error}</div>}
+  if (loading || !tableState) {
+    return <div className="game-loading">Cargando mesa...</div>;
+  }
 
-            {phase === "shuffling" ? (
-                <div className="shuffling-screen">
-                    <div className="deck-spinner">🂠</div>
-                    <h1>{statusText}</h1>
-                </div>
-            ) : (
-                <div className="table-screen">
-                    <div className="player player-top">
-                        <div className="player-name">Jugador superior</div>
-                        <div className="opponent-hand">
-                            {Array.from({ length: hand?.ronda ?? 0 }).map((_, index) => (
-                                <div key={index} className="card-back" />
-                            ))}
-                        </div>
-                    </div>
+  const jugadoresOrdenados = [...tableState.jugadores].sort(
+    (a, b) => a.jugadorIndex - b.jugadorIndex
+  );
 
-                    <div className="player player-left">
-                        <div className="player-name">Jugador izquierda</div>
-                        <div className="opponent-hand vertical">
-                            {Array.from({ length: hand?.ronda ?? 0 }).map((_, index) => (
-                                <div key={index} className="card-back" />
-                            ))}
-                        </div>
-                    </div>
+  const miIndex = jugadoresOrdenados.findIndex((j) => j.esYo);
 
-                    <div className="player player-right">
-                        <div className="player-name">Jugador derecha</div>
-                        <div className="opponent-hand vertical">
-                            {Array.from({ length: hand?.ronda ?? 0 }).map((_, index) => (
-                                <div key={index} className="card-back" />
-                            ))}
-                        </div>
-                    </div>
+  // rotar array para que yo sea el primero
+  const jugadoresRotados = [
+    ...jugadoresOrdenados.slice(miIndex),
+    ...jugadoresOrdenados.slice(0, miIndex),
+  ];
 
-                    <div className="center-area">
-                        <div className="deck-pile">
-                            <div className="card-back large" />
-                        </div>
+  // quitarme a mí para los rivales
+  const rivales = jugadoresRotados.slice(1);
+  const posiciones = getPolygonSeatPositions(rivales.length);
 
-                        <div className="played-cards">
-                            <div className="played-card empty-slot">?</div>
-                        </div>
-                    </div>
+  return (
+    <div className="game-container">
+      <div className="table">
+        {rivales.map((jugador, i) => (
+          <Rival
+            key={jugador.jugadorIndex}
+            jugador={jugador}
+            position={posiciones[i]}
+          />
+        ))}
 
-                    <div className="player-self">
-                        <div className="player-name">
-                            Tú {hand ? `— Ronda ${hand.ronda}` : ""}
-                        </div>
+        <div className="table-center">Ronda {tableState.ronda}</div>
 
-                        <div className="my-hand">
-                            {hand?.cartas.map((card) => (
-                                <div key={card.id} className="my-card">
-                                    <div className="card-top">
-                                        {card.numero ?? card.tipoId}
-                                    </div>
-                                    <div className="card-bottom">
-                                        {card.palo ?? card.categoria ?? ""}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            )}
+        <div className="my-hand">
+          {tableState.miMano.map((carta) => (
+            <img
+              key={carta.id}
+              className="card"
+              src={`/cards/${carta.tipoId}.png`}
+              alt={carta.tipoId}
+            />
+          ))}
         </div>
-    );
+      </div>
+    </div>
+  );
 }
+
