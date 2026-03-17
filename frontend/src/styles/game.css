@@ -1,62 +1,145 @@
+/* Contenedor principal: Ocupa toda la pantalla y simula la mesa de madera */
 .game-container {
-  width: 100%;
+  position: fixed;
+  inset: 0; 
+  width: 100vw;
   height: 100vh;
-  background: #1e7c3a;
+  background-image: url('/tapete.png'); 
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
   display: flex;
   justify-content: center;
   align-items: center;
+  font-family: 'Cinzel', serif;
+  overflow: hidden;
+  z-index: 50; 
+  perspective: 1200px;
 }
 
+/* El mantel de juego (elipse negra con toques dorados) */
 .table {
   position: relative;
-  width: 800px;
-  height: 500px;
-  border-radius: 300px;
-  background: #2a8c45;
+  width: 1000px;
+  height: 620px;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, #1e1e22 0%, #0a0a0c 100%);
+  border: 4px solid var(--tk-gold-muted); 
+  box-shadow: 0 0 40px rgba(200, 169, 81, 0.15), inset 0 0 60px rgba(0, 0, 0, 0.9);
 }
 
-.table-center {
+.play-area {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  font-size: 22px;
-  color: white;
+  width: 380px;
+  height: 220px;
+  border-radius: 50%;
+  border: 2px dashed rgba(200, 169, 81, 0.3);
+  background: rgba(0, 0, 0, 0.2);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 5;
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.round-info {
+  position: absolute;
+  top: 40px;
+  left: 40px;
+  z-index: 10;
+}
+
+.round-badge {
+  font-family: 'Pirata One', cursive;
+  color: var(--tk-gold-bright);
+  font-size: 28px;
+  letter-spacing: 2px;
+  background: rgba(10, 10, 12, 0.85);
+  padding: 8px 20px;
+  border-radius: 8px;
+  border: 1px solid var(--tk-gold-muted);
+  box-shadow: var(--tk-glow-gold);
 }
 
 .player {
   position: absolute;
   left: 50%;
   top: 50%;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 10;
 }
 
 .player-name {
-  color: white;
-  margin-bottom: 6px;
-}
-
-.cards-back {
-  display: flex;
+  color: var(--tk-text-parchment);
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  font-weight: bold;
+  background: var(--tk-bg-card);
+  padding: 4px 14px;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  border: 1px solid var(--tk-gold-muted);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.8);
 }
 
 .card-back {
-  width: 40px;
-  height: 60px;
-  background: #444;
+  width: 106px;
+  height: 168px;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--tk-red-blood),
+    var(--tk-red-blood) 5px,
+    #4a1010 5px,
+    #4a1010 10px
+  );
+  background-image: url('/cards/DORSO.png'); 
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border: 1px solid var(--tk-gold-muted);
   border-radius: 6px;
-  margin-left: -20px;
+  margin-left: -35px;
+  box-shadow: -4px 4px 10px rgba(0, 0, 0, 0.9);
 }
 
+.card-back:first-child {
+  margin-left: 0;
+}
+
+/* Mano del jugador principal */
 .my-hand {
   position: absolute;
-  bottom: -100px;
+  bottom: -40px; 
   left: 50%;
   transform: translateX(-50%);
   display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  z-index: 20;
 }
 
+/* Cartas jugables */
 .card {
-  width: 70px;
-  margin: 0 4px;
+  width: 120px; 
+  height: auto;
+  margin: 0 -25px; 
+  border-radius: 8px;
+  border: 1px solid transparent;
+  box-shadow: -5px 5px 15px rgba(0, 0, 0, 0.8);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), margin 0.3s ease, border 0.3s ease;
+  cursor: pointer;
+}
+
+.card:hover {
+  transform: translateY(-40px) scale(1.15); 
+  margin: 0 15px; 
+  z-index: 30; 
+  border: var(--tk-border-magical);
+  box-shadow: var(--tk-glow-gold), -10px 15px 30px rgba(0, 0, 0, 0.9);
 }
