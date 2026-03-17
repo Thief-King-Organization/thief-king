@@ -221,7 +221,6 @@ public class PartidaService {
         .orElse(null);
   }
 
-  // Estado de la mesa
   @Transactional(readOnly = true)
   public TableStateDTO getTableState(String email, Long gameId) {
     Partida partida = partidaRepository.findById(gameId)
@@ -317,7 +316,7 @@ public class PartidaService {
           jugador.alias(),
           jugadorIndex,
           mano.getCartas() != null ? mano.getCartas().size() : 0,
-          0, // bazas ganadas (se añadirá en bloque 3)
+          0,
           apuesta,
           jugadorIndex.equals(miJugadorIndex),
           jugadorIndex.equals(rondaActual.getTurno()),
@@ -340,8 +339,6 @@ public class PartidaService {
         .findFirst()
         .orElse(null);
   }
-
-  // Fin estado mesa
 
   private LobbyDTO buildLobbyDTO(Partida partida) {
     List<Participacion> participaciones = participacionService.findAllByPartidaId(partida.getId());
@@ -390,7 +387,6 @@ public class PartidaService {
     }
   }
 
-  // Para el reparto de cartas y avanzar ronda
   @Transactional(readOnly = true)
   public HandDTO getMyHand(String email, Long gameId) {
     Partida partida = partidaRepository.findById(gameId)

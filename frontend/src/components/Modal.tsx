@@ -7,7 +7,7 @@ interface ModalProps {
     onConfirm: () => void;
     onCancel: () => void;
     confirmText?: string;
-    cancelText?: string; // Si viene vacío, ocultaremos el botón
+    cancelText?: string;
     variant?: 'danger' | 'standard';
     children: React.ReactNode;
 }

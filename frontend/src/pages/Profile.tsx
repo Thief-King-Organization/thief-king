@@ -61,7 +61,6 @@ const Profile: React.FC = () => {
                 </p>
             </Modal>
 
-            {/* Botón Volver */}
             <button className="back-btn" onClick={() => navigate(PATHS.HOME)}>
                 ← VOLVER A LA GUARIDA
             </button>
