@@ -1,43 +1,32 @@
-/* --- Escena Principal --- */
 .card-scene {
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    padding: 2rem 1rem; /* Un poco menos de padding lateral en móviles */
+    padding: 2rem 1rem;
     perspective: 1000px;
-    overflow-y: auto; /* Permite scroll si la pantalla es muy bajita */
+    overflow-y: auto;
 }
 
-/* --- La Carta de Tarot (Contenedor Principal) --- */
 .card-container {
     background: var(--tk-bg-card);
     background: linear-gradient(135deg, var(--tk-bg-card) 0%, #0a0a0c 100%);
     border: var(--tk-border-magical);
     box-shadow: var(--tk-shadow-heavy), inset 0 0 60px rgba(0, 0, 0, 0.8);
-    
-    /* AJUSTES DE TAMAÑO CRÍTICOS */
     width: 100%;
-    max-width: 420px; /* Un poco más estrecha para parecer carta */
-    min-height: 600px; /* Altura mínima para parecer carta, pero... */
-    height: auto;      /* ...dejamos que crezca si hace falta */
-    
-    padding: 2.5rem 2rem; /* Reducimos un poco el padding vertical */
+    max-width: 420px;
+    min-height: 600px;
+    height: auto;
+    padding: 2.5rem 2rem;
     text-align: center;
     position: relative;
     border-radius: 12px;
-    
-    /* IMPORTANTE: Quitamos overflow hidden para que no corte sombras o tooltips,
-       pero usamos clip-path si queremos bordes muy locos. Por ahora visible está bien
-       para que no corte el botón. */
     overflow: visible; 
-    
     display: flex;
     flex-direction: column;
-    justify-content: space-between; /* Distribuye espacio entre logo, form y footer */
+    justify-content: space-between;
 }
 
-/* Animación de entrada */
 .tarot-card-enter {
     animation: fadeUpAndScale 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     opacity: 0;
@@ -51,28 +40,20 @@
     }
 }
 
-/* --- Logo Estilizado --- */
 .game-logo-container {
-    margin-bottom: 1.5rem; /* Reducido para dar espacio al form */
+    margin-bottom: 1.5rem;
 }
 
 .game-logo-text {
     font-size: 3.5rem;
     line-height: 1;
-    
-    /* --- CAMBIO: Color Blanco Puro --- */
     color: #bebebe; 
-    
     text-transform: uppercase;
     letter-spacing: 2px;
     margin-bottom: 0.5rem;
-    
-    /* Sombra negra fuerte para contraste + Resplandor dorado suave */
     text-shadow: 
         0 4px 0 #000, 
         0 0 20px rgba(255, 215, 0, 0.6); 
-
-    /* Quitamos el background-clip para que el color sea sólido */
     background: none;
     background-clip: border-box;
     -webkit-background-clip: border-box;
@@ -86,9 +67,8 @@
     background: linear-gradient(90deg, transparent, var(--tk-gold-muted), transparent);
 }
 
-/* --- Títulos y Contenido --- */
 .card-content {
-    flex-grow: 1; /* Ocupa el espacio disponible */
+    flex-grow: 1;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -104,23 +84,22 @@
     opacity: 0.9;
 }
 
-/* --- Formularios e Inputs --- */
 .auth-form {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem; /* Espacio ajustado */
+    gap: 1.25rem;
     width: 100%;
 }
 
 .input-group {
     position: relative;
-    text-align: left; /* Alineamos labels o inputs si hiciera falta */
+    text-align: left;
 }
 
 .input-group input {
     width: 100%;
     padding: 0.8rem 0.5rem;
-    background: rgba(0, 0, 0, 0.2); /* Un fondo muy sutil para ver el área */
+    background: rgba(0, 0, 0, 0.2);
     border: none;
     border-bottom: 1px solid rgba(200, 169, 81, 0.3);
     color: var(--tk-text-parchment);
@@ -133,7 +112,7 @@
     color: var(--tk-text-muted);
     opacity: 0.5;
     font-size: 0.9rem;
-    font-family: 'Cinzel', serif; /* El placeholder se queda bonito */
+    font-family: 'Cinzel', serif;
 }
 
 .input-group input:focus {
@@ -143,7 +122,6 @@
     box-shadow: 0 4px 10px -2px rgba(200, 169, 81, 0.1);
 }
 
-/* --- Botones --- */
 .auth-btn {
     margin-top: 1.5rem;
     padding: 0.9rem;
@@ -155,7 +133,7 @@
     transition: all 0.3s ease;
     text-transform: uppercase;
     letter-spacing: 1px;
-    width: 100%; /* Asegura ancho completo */
+    width: 100%;
 }
 
 .auth-btn:hover:not(:disabled) {
@@ -171,7 +149,6 @@
     border-color: #444;
 }
 
-/* --- Links y Footer --- */
 .auth-switch {
     margin-top: 2rem;
     color: var(--tk-text-muted);
@@ -208,14 +185,13 @@
     border-radius: 4px;
 }
 
-/* --- Esquinas Decorativas --- */
 .card-corner {
     position: absolute;
     width: 20px;
     height: 20px;
     border: var(--tk-border-magical);
     opacity: 0.4;
-    pointer-events: none; /* Para que no molesten al click */
+    pointer-events: none;
 }
 .top-left { top: 8px; left: 8px; border-right: none; border-bottom: none; }
 .top-right { top: 8px; right: 8px; border-left: none; border-bottom: none; }
