@@ -14,6 +14,7 @@ export const API_ENDPOINTS = {
         PUBLIC: "/api/games/public",
         JOIN: (id: number) => `/api/games/${id}/join`,
         JOIN_BY_CODE: "/api/games/join-by-code",
+        HAND: (id: number) => `/api/games/${id}/hand`,
     },
     LOBBY: {
         GET: (id: number) => `/api/games/${id}/lobby`,

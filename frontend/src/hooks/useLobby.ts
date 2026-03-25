@@ -77,7 +77,6 @@ export function useLobby(gameId: number) {
     };
   }, [gameId]);
 
-  // Auto-leave on back/forward, but avoid StrictMode fake unmount
   useEffect(() => {
     return () => {
       if (hasLeft.current) return;

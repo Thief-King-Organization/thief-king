@@ -2,9 +2,6 @@ import React from 'react';
 import type { UpdateProfileRequest, ChangePasswordRequest, ProfileResponse } from '../../services/auth';
 import type { ProfileMode } from './useProfile';
 
-// --- AVATAR Y RANGO ---
-
-// Solución al SonarQube S3358 (Ternario anidado)
 const RANK_LABELS: Record<ProfileMode, string> = {
     'VIEW': 'Ladrón Novato',
     'EDIT': 'Modificando Registro',
@@ -28,10 +25,8 @@ export const ProfileHeaderInfo: React.FC<HeaderProps> = ({ alias, mode }) => (
     </div>
 );
 
-// --- VISTA DE SOLO LECTURA ---
-
 interface ViewProps {
-    user: ProfileResponse | null; // Tipado correcto en lugar de 'any'
+    user: ProfileResponse | null;
 }
 
 export const ProfileViewMode: React.FC<ViewProps> = ({ user }) => (
@@ -46,8 +41,6 @@ export const ProfileViewMode: React.FC<ViewProps> = ({ user }) => (
         </div>
     </div>
 );
-
-// --- FORMULARIO DE EDICIÓN ---
 
 interface EditProps {
     form: UpdateProfileRequest;
@@ -83,10 +76,8 @@ export const ProfileEditMode: React.FC<EditProps> = ({ form, setForm, errors }) 
     </div>
 );
 
-// --- FORMULARIO DE PASSWORD ---
-
 interface PassProps {
-    form: ChangePasswordRequest; // Tipado estricto
+    form: ChangePasswordRequest;
     setForm: (f: ChangePasswordRequest) => void;
     errors: Record<string, string>;
 }

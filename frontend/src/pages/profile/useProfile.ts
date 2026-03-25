@@ -1,4 +1,3 @@
-// src/hooks/useProfile.ts
 import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "../../auth/useAuth";
 import { 

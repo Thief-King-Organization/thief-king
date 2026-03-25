@@ -63,4 +63,26 @@ public class GameStateManager {
         .resultados(new ArrayList<>())
         .build();
   }
+
+  public EstadoJuego avanzarRonda(Long partidaId) {
+    EstadoJuego estadoJuego = activeGames.get(partidaId);
+
+    if (estadoJuego == null) {
+      throw new IllegalArgumentException("No existe un juego activo para la partida " + partidaId);
+    }
+
+    int siguienteRonda = estadoJuego.getNumeroRonda() + 1;
+    int numeroJugadores = estadoJuego.getJugadores().size();
+
+    Ronda nuevaRonda = crearRonda(
+        siguienteRonda,
+        numeroJugadores,
+        estadoJuego.getMazo()
+    );
+
+    estadoJuego.setNumeroRonda(siguienteRonda);
+    estadoJuego.setRondaActual(nuevaRonda);
+
+    return estadoJuego;
+  }
 }

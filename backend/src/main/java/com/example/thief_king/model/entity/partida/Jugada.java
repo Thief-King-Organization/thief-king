@@ -10,5 +10,5 @@ import lombok.*;
 public class Jugada {
   private Integer orden;
   private Carta cartaJugada;
-  private Integer jugadorId;
+  private Integer jugadorIndex;
 }

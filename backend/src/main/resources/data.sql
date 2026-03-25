@@ -75,11 +75,11 @@ SELECT * FROM (VALUES
   ('HUIDA_5', 'HUIDA', NULL, NULL, 'Huida 5'),
 
   -- Pirate cards (Ladrón) - 5 cards
-  ('LADRON_1', 'LADRON', NULL, NULL, 'Ladrón 1'),
-  ('LADRON_2', 'LADRON', NULL, NULL, 'Ladrón 2'),
-  ('LADRON_3', 'LADRON', NULL, NULL, 'Ladrón 3'),
-  ('LADRON_4', 'LADRON', NULL, NULL, 'Ladrón 4'),
-  ('LADRON_5', 'LADRON', NULL, NULL, 'Ladrón 5'),
+  ('AMANTE_BANDIDO', 'LADRON', NULL, NULL, 'Ladrón 1'),
+  ('BARON_ROSSO', 'LADRON', NULL, NULL, 'Ladrón 2'),
+  ('JULIA_JADE', 'LADRON', NULL, NULL, 'Ladrón 3'),
+  ('KIKO_KIKEZ', 'LADRON', NULL, NULL, 'Ladrón 4'),
+  ('ROSA_DEL_ANIO', 'LADRON', NULL, NULL, 'Ladrón 5'),
 
   -- Mermaid cards (Viuda Negra) - 2 cards
   ('VIUDA_NEGRA_1', 'VIUDA_NEGRA', NULL, NULL, 'Viuda Negra 1'),
