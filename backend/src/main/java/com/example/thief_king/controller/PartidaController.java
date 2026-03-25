@@ -87,7 +87,7 @@ public class PartidaController {
   public ResponseEntity<Void> startGame(
       Authentication authentication,
       @PathVariable Long id) {
-    partidaService.iniciarPartida(authentication.getName(), id);
+    partidaService.startGame(authentication.getName(), id);
     return ResponseEntity.noContent().build();
   }
 

@@ -102,7 +102,7 @@ export default function Game() {
   const { gameId } = useParams();
   const numericGameId = Number(gameId);
 
-  const { tableState, loading } = useGame(numericGameId);
+  const { tableState, loading, bettingPhaseJustStarted } = useGame(numericGameId);
 
   if (loading || !tableState) {
     return (
@@ -128,11 +128,18 @@ export default function Game() {
 
   return (
     <div className="game-container">
-      {/* Cartel de ronda fuera de la mesa para no estorbar */}
       <div className="round-info">
         <span className="round-badge">Ronda {tableState.ronda}</span>
       </div>
-
+      {bettingPhaseJustStarted && (
+        <div className="phase-overlay">
+          <div className="phase-overlay-card">
+            <span className="phase-overlay-kicker">Nueva fase</span>
+            <h2>Comienzan las apuestas</h2>
+            <p>Revisa tu mano y prepárate para apostar.</p>
+          </div>
+        </div>
+      )}
       <div className="table">
         {/* Zona central de baza libre de obstáculos */}
         <div className="play-area">

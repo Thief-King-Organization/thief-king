@@ -16,7 +16,7 @@ export type HandDTO = {
 export type RoundEventDTO = {
     gameId: number;
     ronda: number;
-    fase: "SHUFFLING" | "DEALT";
+    fase: "SHUFFLING" | "DEALT" | "BIDS";
 };
 
 export type PlayerTableStateDTO = {
