@@ -712,7 +712,7 @@ class PartidaServiceTest {
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> partidaService.iniciarPartida(HOST_EMAIL, PARTIDA_ID));
+        () -> partidaService.startGame(HOST_EMAIL, PARTIDA_ID));
 
     assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
     assertEquals("Partida no encontrada", ex.getReason());
@@ -732,7 +732,7 @@ class PartidaServiceTest {
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> partidaService.iniciarPartida(HOST_EMAIL, game.getId()));
+        () -> partidaService.startGame(HOST_EMAIL, game.getId()));
 
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
     assertEquals("La partida no está en fase de espera", ex.getReason());
@@ -753,7 +753,7 @@ class PartidaServiceTest {
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> partidaService.iniciarPartida(HOST_EMAIL, game.getId()));
+        () -> partidaService.startGame(HOST_EMAIL, game.getId()));
 
     assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
     assertEquals("Usuario no encontrado", ex.getReason());
@@ -774,7 +774,7 @@ class PartidaServiceTest {
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> partidaService.iniciarPartida(PLAYER_EMAIL, game.getId()));
+        () -> partidaService.startGame(PLAYER_EMAIL, game.getId()));
 
     assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
     assertEquals("Solo el anfitrión puede iniciar la partida", ex.getReason());
@@ -800,7 +800,7 @@ class PartidaServiceTest {
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> partidaService.iniciarPartida(HOST_EMAIL, game.getId()));
+        () -> partidaService.startGame(HOST_EMAIL, game.getId()));
 
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
     assertEquals("Se necesitan al menos 3 jugadores", ex.getReason());
@@ -839,7 +839,7 @@ class PartidaServiceTest {
     when(partidaRepository.save(any(Partida.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
     // WHEN
-    partidaService.iniciarPartida(HOST_EMAIL, gameId);
+    partidaService.startGame(HOST_EMAIL, gameId);
 
     // THEN
     assertEquals(EstadoPartida.EN_CURSO, game.getEstado());
@@ -901,7 +901,7 @@ class PartidaServiceTest {
     when(partidaRepository.save(any(Partida.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
     // WHEN
-    partidaService.iniciarPartida(HOST_EMAIL, gameId);
+    partidaService.startGame(HOST_EMAIL, gameId);
 
     // THEN
     verify(gameStateManager).crearJuego(eq(gameId), anyList(), eq(cardTypes));

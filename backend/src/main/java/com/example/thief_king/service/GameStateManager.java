@@ -17,7 +17,7 @@ public class GameStateManager {
     Mazo mazo = Mazo.crearMazoCompleto(tipoCartas);
 
     int numeroRonda = 1;
-    Ronda ronda = crearRonda(numeroRonda, jugadores.size(), mazo);
+    Ronda ronda = createRound(numeroRonda, jugadores.size(), mazo);
 
     EstadoJuego estado = EstadoJuego.builder()
         .partidaId(partidaId)
@@ -39,28 +39,33 @@ public class GameStateManager {
     activeGames.remove(partidaId);
   }
 
-  private Ronda crearRonda(int numeroRonda, int numJugadores, Mazo mazo) {
-    List<Mano> manos = new ArrayList<>();
-    for (int i = 0; i < numJugadores; i++) {
-      List<Carta> cartasJugador = new ArrayList<>();
-      for (int j = 0; j < numeroRonda; j++) {
-        cartasJugador.add(mazo.robar());
+  private Ronda createRound(int roundNumber, int numPlayers, Mazo deck) {
+    List<Mano> hands = new ArrayList<>();
+
+    for (int i = 0; i < numPlayers; i++) {
+      List<Carta> playerCards = new ArrayList<>();
+      for (int j = 0; j < roundNumber; j++) {
+        playerCards.add(deck.robar());
       }
-      manos.add(Mano.builder()
+
+      hands.add(Mano.builder()
           .jugadorIndex(i)
-          .cartas(cartasJugador)
+          .cartas(playerCards)
           .build());
     }
 
+    int firstPlayerToBid = (roundNumber - 1) % numPlayers;
+    
     return Ronda.builder()
-        .numero(numeroRonda)
+        .numero(roundNumber)
         .fase(FaseRonda.APUESTAS)
-        .lider(0)
-        .turno(0)
+        .lider(firstPlayerToBid)
+        .turno(firstPlayerToBid)
         .apuestas(new HashMap<>())
         .bazaActual(null)
-        .manos(manos)
+        .manos(hands)
         .resultados(new ArrayList<>())
+        .bazasGanadas(new HashMap<>())
         .build();
   }
 
@@ -74,7 +79,7 @@ public class GameStateManager {
     int siguienteRonda = estadoJuego.getNumeroRonda() + 1;
     int numeroJugadores = estadoJuego.getJugadores().size();
 
-    Ronda nuevaRonda = crearRonda(
+    Ronda nuevaRonda = createRound(
         siguienteRonda,
         numeroJugadores,
         estadoJuego.getMazo()

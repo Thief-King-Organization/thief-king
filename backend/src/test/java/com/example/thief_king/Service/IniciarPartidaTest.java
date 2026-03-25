@@ -78,7 +78,7 @@ class IniciarPartidaTest {
         EstadoJuego.builder().partidaId(PARTIDA_ID).build());
 
     // WHEN
-    partidaService.iniciarPartida(HOST_EMAIL, PARTIDA_ID);
+    partidaService.startGame(HOST_EMAIL, PARTIDA_ID);
 
     // THEN
     ArgumentCaptor<Partida> captor = ArgumentCaptor.forClass(Partida.class);
@@ -112,7 +112,7 @@ class IniciarPartidaTest {
         EstadoJuego.builder().partidaId(PARTIDA_ID).build());
 
     // WHEN
-    partidaService.iniciarPartida(HOST_EMAIL, PARTIDA_ID);
+    partidaService.startGame(HOST_EMAIL, PARTIDA_ID);
 
     // THEN
     verify(gameEventPublisher, never()).gameRemoved(any());
@@ -124,7 +124,7 @@ class IniciarPartidaTest {
     when(partidaRepository.findById(PARTIDA_ID)).thenReturn(Optional.empty());
 
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> partidaService.iniciarPartida(HOST_EMAIL, PARTIDA_ID));
+        () -> partidaService.startGame(HOST_EMAIL, PARTIDA_ID));
 
     assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
     verify(gameStateManager, never()).crearJuego(any(), any(), any());
@@ -138,7 +138,7 @@ class IniciarPartidaTest {
     when(partidaRepository.findById(PARTIDA_ID)).thenReturn(Optional.of(partida));
 
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> partidaService.iniciarPartida(HOST_EMAIL, PARTIDA_ID));
+        () -> partidaService.startGame(HOST_EMAIL, PARTIDA_ID));
 
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
     assertEquals("La partida no está en fase de espera", ex.getReason());
@@ -155,7 +155,7 @@ class IniciarPartidaTest {
     when(jugadorService.getJugadorByEmail("intruder@test.com")).thenReturn(Optional.of(intruder));
 
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> partidaService.iniciarPartida("intruder@test.com", PARTIDA_ID));
+        () -> partidaService.startGame("intruder@test.com", PARTIDA_ID));
 
     assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
     assertEquals("Solo el anfitrión puede iniciar la partida", ex.getReason());
@@ -173,7 +173,7 @@ class IniciarPartidaTest {
     when(participacionService.findAllByPartidaId(PARTIDA_ID)).thenReturn(List.of(p1));
 
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> partidaService.iniciarPartida(HOST_EMAIL, PARTIDA_ID));
+        () -> partidaService.startGame(HOST_EMAIL, PARTIDA_ID));
 
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
     assertEquals("Se necesitan al menos 2 jugadores", ex.getReason());

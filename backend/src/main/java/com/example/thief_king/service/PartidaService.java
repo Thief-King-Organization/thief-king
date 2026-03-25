@@ -168,7 +168,7 @@ public class PartidaService {
   }
 
   @Transactional
-  public void iniciarPartida(String email, Long gameId) {
+  public void startGame(String email, Long gameId) {
     Partida partida = partidaRepository.findById(gameId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PARTIDA_NO_ENCONTRADA));
 
@@ -206,11 +206,19 @@ public class PartidaService {
     gameEventPublisher.gameStarted(gameId);
 
     final int rondaInicial = 1;
+
     gameEventPublisher.roundPhase(gameId, rondaInicial, "SHUFFLING");
+
     roundEventsScheduler.schedule(
         () -> gameEventPublisher.roundPhase(gameId, rondaInicial, "DEALT"),
         1,
         TimeUnit.SECONDS
+    );
+
+    roundEventsScheduler.schedule(
+        () -> gameEventPublisher.roundPhase(gameId, rondaInicial, "BIDS"),
+        1500,
+        TimeUnit.MILLISECONDS
     );
     
   }
@@ -465,6 +473,12 @@ public class PartidaService {
         () -> gameEventPublisher.roundPhase(gameId, rondaActual, "DEALT"),
         1,
         TimeUnit.SECONDS
+    );
+
+    roundEventsScheduler.schedule(
+        () -> gameEventPublisher.roundPhase(gameId, rondaActual, "APUESTAS"),
+        1500,
+        TimeUnit.MILLISECONDS
     );
   }
 

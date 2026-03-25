@@ -18,7 +18,6 @@
   perspective: 1200px;
 }
 
-/* El mantel de juego (elipse negra con toques dorados) */
 .table {
   position: relative;
   width: 1000px;
@@ -142,4 +141,105 @@
   z-index: 30; 
   border: var(--tk-border-magical);
   box-shadow: var(--tk-glow-gold), -10px 15px 30px rgba(0, 0, 0, 0.9);
+}
+
+.phase-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(7, 7, 10, 0.6);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+  animation: overlayFade 0.5s ease-out;
+}
+
+.phase-overlay-card {
+  min-width: 320px;
+  max-width: 520px;
+  padding: 28px 36px;
+  border-radius: 18px;
+  text-align: center;
+  background: rgba(18, 18, 24, 0.96);
+  border: 2px solid var(--tk-gold-muted);
+
+  box-shadow:
+    0 0 40px rgba(200, 169, 81, 0.35),
+    0 0 100px rgba(0, 0, 0, 0.65);
+
+  animation:
+    phaseEnter 0.5s ease-out,
+    phasePulse 2.5s ease-in-out 0.5s,
+    phaseExit 0.6s ease-in forwards;
+
+  animation-delay: 0s, 0.5s, 3.8s;
+}
+
+.phase-overlay-kicker {
+  display: inline-block;
+  margin-bottom: 12px;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--tk-gold-bright);
+}
+
+.phase-overlay-card h2 {
+  margin: 0 0 12px;
+  color: var(--tk-text-parchment);
+  font-size: 34px;
+}
+
+.phase-overlay-card p {
+  margin: 0;
+  color: rgba(245, 235, 210, 0.85);
+  font-size: 16px;
+}
+
+/* Entrada */
+@keyframes phaseEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.85) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Pulso (respira mientras el usuario lee) */
+@keyframes phasePulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 40px rgba(200, 169, 81, 0.35),
+      0 0 100px rgba(0, 0, 0, 0.65);
+  }
+  50% {
+    transform: scale(1.03);
+    box-shadow:
+      0 0 60px rgba(255, 215, 120, 0.5),
+      0 0 120px rgba(0, 0, 0, 0.7);
+  }
+}
+
+/* Salida */
+@keyframes phaseExit {
+  to {
+    opacity: 0;
+    transform: scale(0.92) translateY(-10px);
+  }
+}
+
+/* Fondo */
+@keyframes overlayFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
