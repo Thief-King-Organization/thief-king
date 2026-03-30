@@ -7,8 +7,8 @@ import com.example.thief_king.model.dto.LobbyDTO;
 import com.example.thief_king.model.dto.PublicGameDTO;
 import com.example.thief_king.model.dto.game.HandDTO;
 import com.example.thief_king.model.dto.game.TableStateDTO;
-import com.example.thief_king.model.entity.partida.Partida;
-import com.example.thief_king.service.PartidaService;
+import com.example.thief_king.model.entity.partida.Game;
+import com.example.thief_king.service.GameService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -22,9 +22,9 @@ import java.util.Map;
 @RequestMapping("/api/games")
 public class PartidaController {
 
-  private final PartidaService partidaService;
+  private final GameService partidaService;
 
-  public PartidaController(PartidaService partidaService) {
+  public PartidaController(GameService partidaService) {
     this.partidaService = partidaService;
   }
 
@@ -57,7 +57,7 @@ public class PartidaController {
   public ResponseEntity<JoinGameResponse> unirseAPartidaPrivada(
       Authentication authentication,
       @RequestBody @Valid JoinByCodeRequestDTO request) {
-    Partida partida = partidaService.unirseAPartidaPrivada(authentication.getName(), request.codigo());
+    Game partida = partidaService.unirseAPartidaPrivada(authentication.getName(), request.codigo());
     return ResponseEntity.ok(new JoinGameResponse(partida.getId()));
   }
 

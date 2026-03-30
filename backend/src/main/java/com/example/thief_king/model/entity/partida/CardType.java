@@ -1,7 +1,7 @@
 package com.example.thief_king.model.entity.partida;
 
-import com.example.thief_king.model.enums.CategoriaCarta;
-import com.example.thief_king.model.enums.Palo;
+import com.example.thief_king.model.enums.CardCategory;
+import com.example.thief_king.model.enums.Suit;
 
 import jakarta.persistence.*;
 import lombok.*;
@@ -13,16 +13,16 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class TipoCarta {
+public class CardType {
   @Id
   private String id;
 
   @Enumerated(EnumType.STRING)
-  private CategoriaCarta categoria;
+  private CardCategory category;
 
   @Enumerated(EnumType.STRING)
-  private Palo palo;
+  private Suit suit;
 
-  private Integer numero;
-  private String descripcion;
+  private Integer number;
+  private String description;
 }

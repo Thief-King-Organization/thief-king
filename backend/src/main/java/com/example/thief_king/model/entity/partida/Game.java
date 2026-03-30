@@ -1,8 +1,8 @@
 package com.example.thief_king.model.entity.partida;
 
-import com.example.thief_king.model.entity.lobby.Participacion;
-import com.example.thief_king.model.entity.rol.Jugador;
-import com.example.thief_king.model.enums.EstadoPartida;
+import com.example.thief_king.model.entity.lobby.Participation;
+import com.example.thief_king.model.entity.rol.Player;
+import com.example.thief_king.model.enums.GameStateEnum;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -11,13 +11,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "partidas")
+@Table(name = "games")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Partida {
+public class Game {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -34,7 +34,7 @@ public class Partida {
 
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
-  private EstadoPartida estado;
+  private GameStateEnum estado;
 
   @Column(nullable = false)
   private LocalDateTime fechaCreacion;
@@ -44,9 +44,9 @@ public class Partida {
 
   @OneToOne
   @JoinColumn(name = "anfitrion_id")
-  private Jugador anfitrion;
+  private Player anfitrion;
 
   @OneToMany(mappedBy = "partida", cascade = CascadeType.ALL, orphanRemoval = true)
   @Builder.Default
-  private List<Participacion> participaciones = new ArrayList<>();
+  private List<Participation> participaciones = new ArrayList<>();
 }

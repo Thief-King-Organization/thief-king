@@ -3,7 +3,7 @@ package com.example.thief_king.model.entity.rol;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.example.thief_king.model.entity.lobby.Participacion;
+import com.example.thief_king.model.entity.lobby.Participation;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -15,7 +15,7 @@ import lombok.*;
 @Setter
 @NoArgsConstructor
 @DiscriminatorValue("JUGADOR")
-public class Jugador extends Usuario {
+public class Player extends User {
     
     @Column(nullable=false, unique=true)
     @NotBlank
@@ -23,9 +23,9 @@ public class Jugador extends Usuario {
     private String alias;
 
     @OneToMany(mappedBy = "jugador")
-    private List<Participacion> participaciones = new ArrayList<>();
+    private List<Participation> participaciones = new ArrayList<>();
 
-    public Jugador(Integer id, String nombre, String apellidos, String email, String password, String alias) {
+    public Player(Integer id, String nombre, String apellidos, String email, String password, String alias) {
         super(id, nombre, apellidos, email, password);
         this.alias = alias;
     }

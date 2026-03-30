@@ -1,7 +1,7 @@
 package com.example.thief_king.model.entity.lobby;
 
-import com.example.thief_king.model.entity.rol.Jugador;
-import com.example.thief_king.model.entity.partida.Partida;
+import com.example.thief_king.model.entity.rol.Player;
+import com.example.thief_king.model.entity.partida.Game;
 
 import jakarta.persistence.*;
 import lombok.*;
@@ -12,20 +12,20 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Participacion {
+public class Participation {
 
     @EmbeddedId
-    private ParticipacionId id;
+    private ParticipationId id;
 
     @ManyToOne
     @MapsId("jugadorId")
     @JoinColumn(name = "jugador_id")
-    private Jugador jugador;
+    private Player player;
 
     @ManyToOne
     @MapsId("partidaId")
     @JoinColumn(name = "partida_id")
-    private Partida partida;
+    private Game game;
 
-    private Boolean esAnfitrion;
+    private Boolean isHost;
 }

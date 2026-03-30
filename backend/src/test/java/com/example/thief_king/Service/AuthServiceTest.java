@@ -10,7 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
 import com.example.thief_king.model.dto.*;
-import com.example.thief_king.model.entity.rol.Jugador;
+import com.example.thief_king.model.entity.rol.Player;
 import com.example.thief_king.mapper.JugadorMapper;
 import org.junit.jupiter.api.Test;
 
@@ -25,7 +25,7 @@ import java.util.Optional;
 class AuthServiceTest {
 
   @Mock
-  private JugadorService jugadorService;
+  private PlayerService jugadorService;
 
   @Mock
   private PasswordEncoder encoder;
@@ -50,11 +50,11 @@ class AuthServiceTest {
     when(jugadorService.existsByAlias(anyString())).thenReturn(false);
     when(encoder.encode(rawPassword)).thenReturn("HASH");
 
-    Jugador saved = new Jugador(1, "Juan", "Pérez", "juan@correo.com", "HASH", "juanito");
+    Player saved = new Player(1, "Juan", "Pérez", "juan@correo.com", "HASH", "juanito");
     when(jugadorService.getJugadorByEmail("juan@correo.com")).thenReturn(Optional.of(saved));
 
     ProfileResponseDTO expectedResponse = new ProfileResponseDTO(1, "Juan", "Pérez", "juan@correo.com", "juanito");
-    when(jugadorMapper.toProfileResponse(any(Jugador.class))).thenReturn(expectedResponse);
+    when(jugadorMapper.toProfileResponse(any(Player.class))).thenReturn(expectedResponse);
 
     // WHEN
     ProfileResponseDTO res = authService.register(request);
@@ -63,10 +63,10 @@ class AuthServiceTest {
     assertNotNull(res);
     assertEquals(1, res.id());
 
-    ArgumentCaptor<Jugador> captor = ArgumentCaptor.forClass(Jugador.class);
+    ArgumentCaptor<Player> captor = ArgumentCaptor.forClass(Player.class);
     verify(jugadorService).save(captor.capture());
 
-    Jugador triedSaved = captor.getValue();
+    Player triedSaved = captor.getValue();
     assertEquals("HASH", triedSaved.getPassword());
     assertEquals("juan@correo.com", triedSaved.getEmail());
   }
@@ -80,7 +80,7 @@ class AuthServiceTest {
     when(jugadorService.existsByEmail("juan@correo.com")).thenReturn(false);
     when(jugadorService.existsByAlias("juanito")).thenReturn(false);
     when(encoder.encode(anyString())).thenReturn("HASH");
-    when(jugadorService.getJugadorByEmail(anyString())).thenReturn(Optional.of(new Jugador()));
+    when(jugadorService.getJugadorByEmail(anyString())).thenReturn(Optional.of(new Player()));
 
     when(jugadorMapper.toProfileResponse(any())).thenReturn(new ProfileResponseDTO(1, "J", "P", "e", "a"));
 
@@ -88,7 +88,7 @@ class AuthServiceTest {
     authService.register(dirtyRequest);
 
     // THEN
-    ArgumentCaptor<Jugador> captor = ArgumentCaptor.forClass(Jugador.class);
+    ArgumentCaptor<Player> captor = ArgumentCaptor.forClass(Player.class);
     verify(jugadorService).save(captor.capture());
 
     assertEquals("juan@correo.com", captor.getValue().getEmail());
@@ -144,7 +144,7 @@ class AuthServiceTest {
     String alias = "anto";
     String token = "TOKEN_SECRETO";
 
-    Jugador jugador = new Jugador(1, "Anto", "Gonzalez", email, hashedPassword, alias);
+    Player jugador = new Player(1, "Anto", "Gonzalez", email, hashedPassword, alias);
 
     when(jugadorService.getJugadorByEmail(email)).thenReturn(Optional.of(jugador));
     when(encoder.matches(rawPassword, hashedPassword)).thenReturn(true);
@@ -171,7 +171,7 @@ class AuthServiceTest {
     String alias = "el_ladron";
     String token = "TOKEN_SUPER_SECRETO";
 
-    Jugador jugador = new Jugador(2, "Lupin", "III", email, hashedPassword, alias);
+    Player jugador = new Player(2, "Lupin", "III", email, hashedPassword, alias);
 
     when(jugadorService.getJugadorByAlias(alias)).thenReturn(Optional.of(jugador));
     when(encoder.matches(rawPassword, hashedPassword)).thenReturn(true);
@@ -198,7 +198,7 @@ class AuthServiceTest {
     String hashedPassword = "REAL_HASHED_PASSWORD";
     String alias = "juanito";
 
-    Jugador jugador = new Jugador(1, "Juan", "Pérez", email, hashedPassword, alias);
+    Player jugador = new Player(1, "Juan", "Pérez", email, hashedPassword, alias);
 
     when(jugadorService.getJugadorByEmail(email)).thenReturn(Optional.of(jugador));
     when(encoder.matches(rawPassword, hashedPassword)).thenReturn(false);

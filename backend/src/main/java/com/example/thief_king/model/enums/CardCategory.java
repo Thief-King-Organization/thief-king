@@ -1,6 +1,6 @@
 package com.example.thief_king.model.enums;
 
-public enum CategoriaCarta {
+public enum CardCategory {
   NUMERO,
   LADRON,
   GATA_LADRONA,

@@ -9,10 +9,10 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Baza {
-  private Integer turno;
-  private Integer lider;
-  private Boolean cerrada;
+public class Trick {
+  private Integer turn;
+  private Integer leader;
+  private Boolean isClosed;
 
-  private List<Jugada> jugadas;
+  private List<Play> plays;
 }

@@ -7,13 +7,13 @@ import org.springframework.stereotype.Component;
 import com.example.thief_king.model.dto.LobbyDTO;
 import com.example.thief_king.model.dto.PlayerInLobbyDTO;
 import com.example.thief_king.model.dto.PublicGameDTO;
-import com.example.thief_king.model.entity.lobby.Participacion;
-import com.example.thief_king.model.entity.partida.Partida;
+import com.example.thief_king.model.entity.lobby.Participation;
+import com.example.thief_king.model.entity.partida.Game;
 
 @Component
 public class PartidaMapper {
 
-    public PublicGameDTO toPublicGameDTO(Partida partida) {
+    public PublicGameDTO toPublicGameDTO(Game partida) {
         if (partida == null) return null;
         return new PublicGameDTO(
             partida.getId(),
@@ -23,7 +23,7 @@ public class PartidaMapper {
           );
     }
 
-    public PublicGameDTO toPublicGameDTO(Partida partida, int jugadoresActuales) {
+    public PublicGameDTO toPublicGameDTO(Game partida, int jugadoresActuales) {
         if (partida == null) return null;
         return new PublicGameDTO(
             partida.getId(),
@@ -32,14 +32,14 @@ public class PartidaMapper {
             partida.getAnfitrion().getAlias());
     }
 
-    public PlayerInLobbyDTO toPlayerInLobbyDTO(Participacion participacion) {
+    public PlayerInLobbyDTO toPlayerInLobbyDTO(Participation participacion) {
         if (participacion == null) return null;
         return new PlayerInLobbyDTO(
-            participacion.getJugador().getAlias(),
-            Boolean.TRUE.equals(participacion.getEsAnfitrion()));
+            participacion.getPlayer().getAlias(),
+            Boolean.TRUE.equals(participacion.getIsHost()));
     }
 
-    public LobbyDTO toLobbyDTO(Partida partida, List<Participacion> participaciones) {
+    public LobbyDTO toLobbyDTO(Game partida, List<Participation> participaciones) {
         if (partida == null) return null;
         List<PlayerInLobbyDTO> players = participaciones.stream()
             .map(this::toPlayerInLobbyDTO)

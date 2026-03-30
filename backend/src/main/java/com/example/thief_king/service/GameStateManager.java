@@ -1,9 +1,12 @@
 package com.example.thief_king.service;
 
 import com.example.thief_king.model.entity.partida.*;
-import com.example.thief_king.model.entity.records.JugadorEnPartida;
-import com.example.thief_king.model.enums.FaseRonda;
+import com.example.thief_king.model.entity.records.PlayerOnGame;
+import com.example.thief_king.model.enums.roundPhase;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -11,19 +14,19 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service
 public class GameStateManager {
 
-  private final ConcurrentHashMap<Long, EstadoJuego> activeGames = new ConcurrentHashMap<>();
+  private final ConcurrentHashMap<Long, GameState> activeGames = new ConcurrentHashMap<>();
 
-  public EstadoJuego crearJuego(Long partidaId, List<JugadorEnPartida> jugadores, List<TipoCarta> tipoCartas) {
+  public GameState crearJuego(Long partidaId, List<PlayerOnGame> jugadores, List<CardType> tipoCartas) {
     Mazo mazo = Mazo.crearMazoCompleto(tipoCartas);
 
     int numeroRonda = 1;
-    Ronda ronda = createRound(numeroRonda, jugadores.size(), mazo);
+    Round ronda = createRound(numeroRonda, jugadores.size(), mazo);
 
-    EstadoJuego estado = EstadoJuego.builder()
+    GameState estado = GameState.builder()
         .partidaId(partidaId)
-        .jugadores(jugadores)
+        .players(jugadores)
         .mazo(mazo)
-        .rondaActual(ronda)
+        .currentRound(ronda)
         .numeroRonda(numeroRonda)
         .build();
 
@@ -31,63 +34,92 @@ public class GameStateManager {
     return estado;
   }
 
-  public EstadoJuego obtenerJuego(Long partidaId) {
-    return activeGames.get(partidaId);
+  public GameState getGame(Long partidaId) {
+    GameState game = activeGames.get(partidaId);
+    if (game == null){
+      throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error al obtener el estado del juego");
+    }
+    return game;
   }
 
   public void eliminarJuego(Long partidaId) {
     activeGames.remove(partidaId);
   }
 
-  private Ronda createRound(int roundNumber, int numPlayers, Mazo deck) {
-    List<Mano> hands = new ArrayList<>();
+  private Round createRound(int roundNumber, int numPlayers, Mazo deck) {
+  List<Hand> hands = new ArrayList<>();
 
-    for (int i = 0; i < numPlayers; i++) {
-      List<Carta> playerCards = new ArrayList<>();
-      for (int j = 0; j < roundNumber; j++) {
-        playerCards.add(deck.robar());
-      }
-
-      hands.add(Mano.builder()
-          .jugadorIndex(i)
-          .cartas(playerCards)
-          .build());
+  for (int i = 0; i < numPlayers; i++) {
+    List<Card> playerCards = new ArrayList<>();
+    for (int j = 0; j < roundNumber; j++) {
+      playerCards.add(deck.robar());
     }
 
-    int firstPlayerToBid = (roundNumber - 1) % numPlayers;
-    
-    return Ronda.builder()
-        .numero(roundNumber)
-        .fase(FaseRonda.APUESTAS)
-        .lider(firstPlayerToBid)
-        .turno(firstPlayerToBid)
-        .apuestas(new HashMap<>())
-        .bazaActual(null)
-        .manos(hands)
-        .resultados(new ArrayList<>())
-        .bazasGanadas(new HashMap<>())
-        .build();
+    hands.add(Hand.builder()
+        .playerIndex(i)
+        .cards(playerCards)
+        .build());
   }
 
-  public EstadoJuego avanzarRonda(Long partidaId) {
-    EstadoJuego estadoJuego = activeGames.get(partidaId);
+  int firstPlayerToBet = (roundNumber - 1) % numPlayers;
+
+  return Round.builder()
+      .numero(roundNumber)
+      .roundPhase(roundPhase.APUESTAS)
+      .leader(firstPlayerToBet)
+      .turn(firstPlayerToBet)
+      .bets(new HashMap<>())
+      .currentTrick(null)
+      .hands(hands)
+      .results(new ArrayList<>())
+      .wonTricks(new HashMap<>())
+      .build();
+}
+
+  public GameState avanzarRonda(Long partidaId) {
+    GameState estadoJuego = activeGames.get(partidaId);
 
     if (estadoJuego == null) {
       throw new IllegalArgumentException("No existe un juego activo para la partida " + partidaId);
     }
 
     int siguienteRonda = estadoJuego.getNumeroRonda() + 1;
-    int numeroJugadores = estadoJuego.getJugadores().size();
+    int numeroJugadores = estadoJuego.getPlayers().size();
 
-    Ronda nuevaRonda = createRound(
+    Round nuevaRonda = createRound(
         siguienteRonda,
         numeroJugadores,
         estadoJuego.getMazo()
     );
 
     estadoJuego.setNumeroRonda(siguienteRonda);
-    estadoJuego.setRondaActual(nuevaRonda);
+    estadoJuego.setCurrentRound(nuevaRonda);
 
     return estadoJuego;
+  }
+
+  public boolean areAllBetsDone(Round round, int numPlayers) {
+    return round.getBets() != null && round.getBets().size() == numPlayers;
+  }
+
+  public Integer nextPlayerWithoutBet(Round round, int numPlayers, int fromIndex) {
+    for (int i = 1; i <= numPlayers; i++) {
+      int next = (fromIndex + i) % numPlayers;
+      if (!round.getBets().containsKey(next)) {
+        return next;
+      }
+    }
+    return null;
+  }
+
+  public boolean isLastPlayerToBet(Round round, int numPlayers) {
+    return round.getBets() != null && round.getBets().size() == numPlayers - 1;
+  }
+
+  public int getPreviousBetsTotal(Round round) {
+    if (round.getBets() == null || round.getBets().isEmpty()) {
+      return 0;
+    }
+    return round.getBets().values().stream().mapToInt(Integer::intValue).sum();
   }
 }

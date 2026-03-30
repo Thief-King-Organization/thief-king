@@ -13,15 +13,15 @@ import java.util.concurrent.atomic.AtomicInteger;
 @AllArgsConstructor
 @Builder
 public class Mazo {
-  private List<Carta> cartas;
+  private List<Card> cartas;
 
-  public static Mazo crearMazoCompleto(List<TipoCarta> tipoCartas) {
+  public static Mazo crearMazoCompleto(List<CardType> tipoCartas) {
     AtomicInteger idCounter = new AtomicInteger(1);
-    List<Carta> cartas = new ArrayList<>();
-    for (TipoCarta tipo : tipoCartas) {
-      cartas.add(Carta.builder()
+    List<Card> cartas = new ArrayList<>();
+    for (CardType tipo : tipoCartas) {
+      cartas.add(Card.builder()
           .id(idCounter.getAndIncrement())
-          .tipoCarta(tipo)
+          .cardType(tipo)
           .build());
     }
     Mazo mazo = new Mazo();
@@ -34,7 +34,7 @@ public class Mazo {
     Collections.shuffle(cartas);
   }
 
-  public Carta robar() {
+  public Card robar() {
     if (cartas.isEmpty()) {
       throw new IllegalStateException("El mazo está vacío");
     }

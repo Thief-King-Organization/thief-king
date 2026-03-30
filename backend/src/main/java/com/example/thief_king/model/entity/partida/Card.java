@@ -7,8 +7,8 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Carta {
+public class Card {
   private Integer id;
 
-  private TipoCarta tipoCarta;
+  private CardType cardType;
 }

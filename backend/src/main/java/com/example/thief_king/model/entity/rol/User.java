@@ -11,7 +11,7 @@ import lombok.*;
 @AllArgsConstructor
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name = "tipo_usuario", discriminatorType = DiscriminatorType.STRING)
-public abstract class Usuario {
+public abstract class User {
     
     @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
