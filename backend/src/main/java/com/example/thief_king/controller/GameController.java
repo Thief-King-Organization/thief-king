@@ -5,9 +5,11 @@ import com.example.thief_king.model.dto.JoinByCodeRequestDTO;
 import com.example.thief_king.model.dto.JoinGameResponse;
 import com.example.thief_king.model.dto.LobbyDTO;
 import com.example.thief_king.model.dto.PublicGameDTO;
+import com.example.thief_king.model.dto.game.BetDTO;
 import com.example.thief_king.model.dto.game.HandDTO;
 import com.example.thief_king.model.dto.game.TableStateDTO;
 import com.example.thief_king.model.entity.partida.Game;
+import com.example.thief_king.service.BetService;
 import com.example.thief_king.service.GameService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -20,12 +22,14 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/games")
-public class PartidaController {
+public class GameController {
 
-  private final GameService partidaService;
+  private final GameService gameService;
+  private final BetService betService;
 
-  public PartidaController(GameService partidaService) {
-    this.partidaService = partidaService;
+  public GameController(GameService gameService, BetService betService) {
+    this.gameService = gameService;
+    this.betService = betService;
   }
 
   @PostMapping
@@ -33,7 +37,7 @@ public class PartidaController {
       Authentication authentication,
       @RequestBody @Valid CrearPartidaDTO dto) {
 
-    Long partidaId = partidaService.crearPartida(authentication.getName(), dto);
+    Long partidaId = gameService.crearPartida(authentication.getName(), dto);
 
     return ResponseEntity
         .created(URI.create("/api/games/" + partidaId))
@@ -42,14 +46,14 @@ public class PartidaController {
 
   @GetMapping("/public")
   public ResponseEntity<List<PublicGameDTO>> findAllPublicGames() {
-    return ResponseEntity.ok(partidaService.findAllPublicGamesInLobbyState());
+    return ResponseEntity.ok(gameService.findAllPublicGamesInLobbyState());
   }
 
   @PostMapping("/{id}/join")
   public ResponseEntity<Void> unirseAPartida(
       Authentication authentication,
       @PathVariable Long id) {
-    partidaService.unirseAPartidaPublica(authentication.getName(), id);
+    gameService.unirseAPartidaPublica(authentication.getName(), id);
     return ResponseEntity.noContent().build();
   }
 
@@ -57,26 +61,26 @@ public class PartidaController {
   public ResponseEntity<JoinGameResponse> unirseAPartidaPrivada(
       Authentication authentication,
       @RequestBody @Valid JoinByCodeRequestDTO request) {
-    Game partida = partidaService.unirseAPartidaPrivada(authentication.getName(), request.codigo());
+    Game partida = gameService.unirseAPartidaPrivada(authentication.getName(), request.codigo());
     return ResponseEntity.ok(new JoinGameResponse(partida.getId()));
   }
 
   @GetMapping("/{id}/lobby")
   public ResponseEntity<LobbyDTO> getLobby(@PathVariable Long id) {
-    return ResponseEntity.ok(partidaService.getLobbyData(id));
+    return ResponseEntity.ok(gameService.getLobbyData(id));
   }
 
   @PostMapping("/{id}/leave")
   public ResponseEntity<Void> leaveGame(
       Authentication authentication,
       @PathVariable Long id) {
-    partidaService.abandonarPartida(authentication.getName(), id);
+    gameService.abandonarPartida(authentication.getName(), id);
     return ResponseEntity.noContent().build();
   }
 
   @GetMapping("/active")
   public ResponseEntity<Map<String, Long>> getActiveGame(Authentication authentication) {
-    Long activeId = partidaService.getActiveGameId(authentication.getName());
+    Long activeId = gameService.getActiveGameId(authentication.getName());
     if (activeId == null) {
       return ResponseEntity.notFound().build();
     }
@@ -87,7 +91,7 @@ public class PartidaController {
   public ResponseEntity<Void> startGame(
       Authentication authentication,
       @PathVariable Long id) {
-    partidaService.startGame(authentication.getName(), id);
+    gameService.startGame(authentication.getName(), id);
     return ResponseEntity.noContent().build();
   }
 
@@ -95,7 +99,7 @@ public class PartidaController {
   public ResponseEntity<HandDTO> getMyHand(
       Authentication authentication,
       @PathVariable Long id) {
-    return ResponseEntity.ok(partidaService.getMyHand(authentication.getName(), id));
+    return ResponseEntity.ok(gameService.getMyHand(authentication.getName(), id));
   }
 
   @GetMapping("/{id}/table-state")
@@ -103,14 +107,28 @@ public class PartidaController {
       Authentication authentication,
       @PathVariable Long id
   ) {
-    return ResponseEntity.ok(partidaService.getTableState(authentication.getName(), id));
+    return ResponseEntity.ok(gameService.getTableState(authentication.getName(), id));
   }
 
   @PostMapping("/{id}/next-round")
   public ResponseEntity<Void> nextRound(
       Authentication authentication,
       @PathVariable Long id) {
-    partidaService.nextRound(authentication.getName(), id);
+    gameService.nextRound(authentication.getName(), id);
+    return ResponseEntity.ok().build();
+  }
+
+  @PostMapping("/{id}/bet")
+  public ResponseEntity<Void> makeBet(
+      Authentication authentication,
+      @PathVariable Long id,
+      @RequestBody Map<String, Integer> body
+  ) {
+    if (!body.containsKey("bet")) {
+      return ResponseEntity.badRequest().build();
+    }
+    int betAmount = body.get("bet");
+    betService.makeBet(authentication.getName(), id, new BetDTO(betAmount));
     return ResponseEntity.ok().build();
   }
 }
