@@ -12,10 +12,10 @@ import java.util.concurrent.atomic.AtomicInteger;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Mazo {
-  private List<Card> cartas;
+public class Deck {
+  private List<Card> cards;
 
-  public static Mazo crearMazoCompleto(List<CardType> tipoCartas) {
+  public static Deck crearMazoCompleto(List<CardType> tipoCartas) {
     AtomicInteger idCounter = new AtomicInteger(1);
     List<Card> cartas = new ArrayList<>();
     for (CardType tipo : tipoCartas) {
@@ -24,24 +24,24 @@ public class Mazo {
           .cardType(tipo)
           .build());
     }
-    Mazo mazo = new Mazo();
-    mazo.setCartas(cartas);
+    Deck mazo = new Deck();
+    mazo.setCards(cartas);
     mazo.barajar();
     return mazo;
   }
 
   public void barajar() {
-    Collections.shuffle(cartas);
+    Collections.shuffle(cards);
   }
 
   public Card robar() {
-    if (cartas.isEmpty()) {
+    if (cards.isEmpty()) {
       throw new IllegalStateException("El mazo está vacío");
     }
-    return cartas.remove(cartas.size() - 1);
+    return cards.remove(cards.size() - 1);
   }
 
   public int cartasRestantes() {
-    return cartas.size();
+    return cards.size();
   }
 }

@@ -275,7 +275,7 @@ public class GameService {
 
     return new TableStateDTO(
         gameId,
-        estadoJuego.getNumeroRonda(),
+        estadoJuego.getRoundNumber(),
         rondaActual.getRoundPhase() != null ? rondaActual.getRoundPhase().name() : null,
         rondaActual.getCurrentTrick() != null ? rondaActual.getCurrentTrick().getTurn() : null,
         rondaActual.getTurn(),
@@ -430,7 +430,7 @@ public class GameService {
 
     return new HandDTO(
         gameId,
-        estadoJuego.getNumeroRonda(),
+        estadoJuego.getRoundNumber(),
         cartas
     );
   }
@@ -470,7 +470,7 @@ public class GameService {
     }
 
     GameState estadoJuego = gameStateManager.avanzarRonda(gameId);
-    Integer rondaActual = estadoJuego.getNumeroRonda();
+    Integer rondaActual = estadoJuego.getRoundNumber();
 
     gameEventPublisher.roundPhase(gameId, rondaActual, "SHUFFLING");
 

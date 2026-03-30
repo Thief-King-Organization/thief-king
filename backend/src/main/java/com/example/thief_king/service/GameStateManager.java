@@ -17,17 +17,17 @@ public class GameStateManager {
   private final ConcurrentHashMap<Long, GameState> activeGames = new ConcurrentHashMap<>();
 
   public GameState crearJuego(Long partidaId, List<PlayerOnGame> jugadores, List<CardType> tipoCartas) {
-    Mazo mazo = Mazo.crearMazoCompleto(tipoCartas);
+    Deck mazo = Deck.crearMazoCompleto(tipoCartas);
 
     int numeroRonda = 1;
     Round ronda = createRound(numeroRonda, jugadores.size(), mazo);
 
     GameState estado = GameState.builder()
-        .partidaId(partidaId)
+        .gameId(partidaId)
         .players(jugadores)
-        .mazo(mazo)
+        .deck(mazo)
         .currentRound(ronda)
-        .numeroRonda(numeroRonda)
+        .roundNumber(numeroRonda)
         .build();
 
     activeGames.put(partidaId, estado);
@@ -46,7 +46,7 @@ public class GameStateManager {
     activeGames.remove(partidaId);
   }
 
-  private Round createRound(int roundNumber, int numPlayers, Mazo deck) {
+  private Round createRound(int roundNumber, int numPlayers, Deck deck) {
   List<Hand> hands = new ArrayList<>();
 
   for (int i = 0; i < numPlayers; i++) {
@@ -64,7 +64,7 @@ public class GameStateManager {
   int firstPlayerToBet = (roundNumber - 1) % numPlayers;
 
   return Round.builder()
-      .numero(roundNumber)
+      .roundNumber(roundNumber)
       .roundPhase(roundPhase.APUESTAS)
       .leader(firstPlayerToBet)
       .turn(firstPlayerToBet)
@@ -83,16 +83,16 @@ public class GameStateManager {
       throw new IllegalArgumentException("No existe un juego activo para la partida " + partidaId);
     }
 
-    int siguienteRonda = estadoJuego.getNumeroRonda() + 1;
+    int siguienteRonda = estadoJuego.getRoundNumber() + 1;
     int numeroJugadores = estadoJuego.getPlayers().size();
 
     Round nuevaRonda = createRound(
         siguienteRonda,
         numeroJugadores,
-        estadoJuego.getMazo()
+        estadoJuego.getDeck()
     );
 
-    estadoJuego.setNumeroRonda(siguienteRonda);
+    estadoJuego.setRoundNumber(siguienteRonda);
     estadoJuego.setCurrentRound(nuevaRonda);
 
     return estadoJuego;

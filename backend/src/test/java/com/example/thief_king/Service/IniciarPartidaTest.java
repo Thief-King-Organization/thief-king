@@ -76,7 +76,7 @@ class IniciarPartidaTest {
     when(participacionService.findAllByPartidaId(PARTIDA_ID)).thenReturn(List.of(p1, p2));
     when(tipoCartaRepository.findAll()).thenReturn(List.of(new CardType()));
     when(gameStateManager.crearJuego(anyLong(), any(), any())).thenReturn(
-        GameState.builder().partidaId(PARTIDA_ID).build());
+        GameState.builder().gameId(PARTIDA_ID).build());
 
     // WHEN
     partidaService.startGame(HOST_EMAIL, PARTIDA_ID);
@@ -110,7 +110,7 @@ class IniciarPartidaTest {
     when(participacionService.findAllByPartidaId(PARTIDA_ID)).thenReturn(List.of(p1, p2));
     when(tipoCartaRepository.findAll()).thenReturn(List.of(new CardType()));
     when(gameStateManager.crearJuego(anyLong(), any(), any())).thenReturn(
-        GameState.builder().partidaId(PARTIDA_ID).build());
+        GameState.builder().gameId(PARTIDA_ID).build());
 
     // WHEN
     partidaService.startGame(HOST_EMAIL, PARTIDA_ID);

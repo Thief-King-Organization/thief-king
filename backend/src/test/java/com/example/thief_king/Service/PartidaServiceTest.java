@@ -1044,11 +1044,11 @@ class PartidaServiceTest {
     Long gameId = game.getId();
 
     GameState gameState = GameState.builder()
-        .partidaId(gameId)
-        .numeroRonda(1)
+        .gameId(gameId)
+        .roundNumber(1)
         .players(List.of(new PlayerOnGame(realPlayer.getId(), realPlayer.getAlias(), 0)))
         .currentRound(Round.builder()
-            .numero(1)
+            .roundNumber(1)
             .roundPhase(roundPhase.REPARTO)
             .hands(List.of())
             .build())
@@ -1076,11 +1076,11 @@ class PartidaServiceTest {
     Long gameId = game.getId();
 
     GameState gameState = GameState.builder()
-        .partidaId(gameId)
-        .numeroRonda(3)
+        .gameId(gameId)
+        .roundNumber(3)
         .players(List.of(new PlayerOnGame(host.getId(), host.getAlias(), 0)))
         .currentRound(Round.builder()
-            .numero(3)
+            .roundNumber(3)
             .roundPhase(roundPhase.JUEGO)
             .hands(List.of(
                 Hand.builder()
@@ -1148,7 +1148,7 @@ class PartidaServiceTest {
         .build();
 
     Round currentRound = Round.builder()
-        .numero(2)
+        .roundNumber(2)
         .roundPhase(roundPhase.JUEGO)
         .leader(0)
         .turn(1)
@@ -1158,8 +1158,8 @@ class PartidaServiceTest {
         .build();
 
     GameState gameState = GameState.builder()
-        .partidaId(gameId)
-        .numeroRonda(2)
+        .gameId(gameId)
+        .roundNumber(2)
         .players(List.of(
             new PlayerOnGame(host.getId(), host.getAlias(), 0),
             new PlayerOnGame(player2.getId(), player2.getAlias(), 0)))
@@ -1221,11 +1221,11 @@ class PartidaServiceTest {
     Long gameId = game.getId();
 
     GameState gameState = GameState.builder()
-        .partidaId(gameId)
-        .numeroRonda(1)
+        .gameId(gameId)
+        .roundNumber(1)
         .players(List.of(new PlayerOnGame(host.getId(), host.getAlias(), 0)))
         .currentRound(Round.builder()
-            .numero(1)
+            .roundNumber(1)
             .roundPhase(roundPhase.REPARTO)
             .hands(List.of(
                 Hand.builder()
@@ -1289,7 +1289,7 @@ class PartidaServiceTest {
         .build();
 
     Round round = Round.builder()
-        .numero(2)
+        .roundNumber(2)
         .roundPhase(roundPhase.REPARTO)
         .leader(0)
         .turn(0)
@@ -1297,8 +1297,8 @@ class PartidaServiceTest {
         .build();
 
     return GameState.builder()
-        .partidaId(gameId)
-        .numeroRonda(2)
+        .gameId(gameId)
+        .roundNumber(2)
         .players(List.of(new PlayerOnGame(player.getId(), player.getAlias(), 0)))
         .currentRound(round)
         .build();

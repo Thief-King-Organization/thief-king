@@ -1,7 +1,7 @@
 package com.example.thief_king.model;
 
 import com.example.thief_king.model.entity.partida.Card;
-import com.example.thief_king.model.entity.partida.Mazo;
+import com.example.thief_king.model.entity.partida.Deck;
 import com.example.thief_king.model.entity.partida.CardType;
 import com.example.thief_king.model.enums.CardCategory;
 import com.example.thief_king.model.enums.Suit;
@@ -27,13 +27,13 @@ class MazoTest {
 
   @Test
   void mazoCompletoTiene70Cartas() {
-    Mazo mazo = Mazo.crearMazoCompleto(tipoCartas);
+    Deck mazo = Deck.crearMazoCompleto(tipoCartas);
     assertEquals(70, mazo.cartasRestantes());
   }
 
   @Test
   void robarReduceCartasEnUno() {
-    Mazo mazo = Mazo.crearMazoCompleto(tipoCartas);
+    Deck mazo = Deck.crearMazoCompleto(tipoCartas);
     int antes = mazo.cartasRestantes();
 
     Card carta = mazo.robar();
@@ -45,20 +45,20 @@ class MazoTest {
 
   @Test
   void robarDeMazoVacioLanzaExcepcion() {
-    Mazo mazo = Mazo.builder().cartas(new ArrayList<>()).build();
+    Deck mazo = Deck.builder().cards(new ArrayList<>()).build();
 
     assertThrows(IllegalStateException.class, mazo::robar);
   }
 
   @Test
   void barajarCambiaOrden() {
-    Mazo mazo1 = Mazo.crearMazoCompleto(tipoCartas);
-    List<Integer> idsAntes = mazo1.getCartas().stream().map(Card::getId).toList();
+    Deck mazo1 = Deck.crearMazoCompleto(tipoCartas);
+    List<Integer> idsAntes = mazo1.getCards().stream().map(Card::getId).toList();
 
     boolean orderChanged = false;
     for (int i = 0; i < 10; i++) {
       mazo1.barajar();
-      List<Integer> idsDespues = mazo1.getCartas().stream().map(Card::getId).toList();
+      List<Integer> idsDespues = mazo1.getCards().stream().map(Card::getId).toList();
       if (!idsAntes.equals(idsDespues)) {
         orderChanged = true;
         break;
@@ -69,9 +69,9 @@ class MazoTest {
 
   @Test
   void todasLasCartasTienenIdUnico() {
-    Mazo mazo = Mazo.crearMazoCompleto(tipoCartas);
+    Deck mazo = Deck.crearMazoCompleto(tipoCartas);
     Set<Integer> ids = new HashSet<>();
-    for (Card c : mazo.getCartas()) {
+    for (Card c : mazo.getCards()) {
       assertTrue(ids.add(c.getId()), "Duplicate card ID found: " + c.getId());
     }
     assertEquals(70, ids.size());

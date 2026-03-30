@@ -40,9 +40,9 @@ class GameStateManagerTest {
     GameState estado = gameStateManager.crearJuego(PARTIDA_ID, jugadores, tipoCartas);
 
     assertNotNull(estado);
-    assertEquals(PARTIDA_ID, estado.getPartidaId());
+    assertEquals(PARTIDA_ID, estado.getGameId());
     assertEquals(3, estado.getPlayers().size());
-    assertEquals(1, estado.getNumeroRonda());
+    assertEquals(1, estado.getRoundNumber());
   }
 
   @Test
@@ -73,7 +73,7 @@ class GameStateManagerTest {
   void crearJuegoMazoTieneCartasRestantesCorrectas() {
     GameState estado = gameStateManager.crearJuego(PARTIDA_ID, jugadores, tipoCartas);
 
-    assertEquals(67, estado.getMazo().cartasRestantes());
+    assertEquals(67, estado.getDeck().cartasRestantes());
   }
 
   @Test
@@ -89,7 +89,7 @@ class GameStateManagerTest {
 
     GameState retrieved = gameStateManager.getGame(PARTIDA_ID);
     assertNotNull(retrieved);
-    assertEquals(PARTIDA_ID, retrieved.getPartidaId());
+    assertEquals(PARTIDA_ID, retrieved.getGameId());
   }
 
   @Test

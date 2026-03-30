@@ -13,7 +13,7 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class Round {
-  private Integer numero;
+  private Integer roundNumber;
   private roundPhase roundPhase;
   private Integer leader;
   private Integer turn;

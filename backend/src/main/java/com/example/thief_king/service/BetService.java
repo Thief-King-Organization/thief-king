@@ -1,12 +1,14 @@
 package com.example.thief_king.service;
 
 import java.util.HashMap;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.thief_king.model.dto.game.BetDTO;
+import com.example.thief_king.model.dto.game.BetUpdateEventDTO;
 import com.example.thief_king.model.entity.partida.Game;
 import com.example.thief_king.model.entity.partida.GameState;
 import com.example.thief_king.model.entity.partida.Round;
@@ -22,16 +24,19 @@ public class BetService {
   private final GameService gameService;
   private final PlayerService playerService;
   private final GameStateManager gameStateManager;
+  private final GameEventPublisher gameEventPublisher;
 
   public BetService(
-      GameService gameService,
-      PlayerService playerService,
-      GameStateManager gameStateManager
-  ) {
-    this.gameService = gameService;
-    this.playerService = playerService;
-    this.gameStateManager = gameStateManager;
-  }
+    GameService gameService,
+    PlayerService playerService,
+    GameStateManager gameStateManager,
+    GameEventPublisher gameEventPublisher
+) {
+  this.gameService = gameService;
+  this.playerService = playerService;
+  this.gameStateManager = gameStateManager;
+  this.gameEventPublisher = gameEventPublisher;
+}
 
   @Transactional
   public void makeBet(String email, Long gameId, BetDTO dto) {
@@ -51,7 +56,7 @@ public class BetService {
     validatePlayerHasNotBetYet(currentRound, playerIndex);
 
     int betAmount = dto.bet();
-    int roundNumber = currentRound.getNumero();
+    int roundNumber = currentRound.getRoundNumber();
     int numPlayers = gameState.getPlayers().size();
 
     validateBetRange(betAmount, roundNumber);
@@ -59,6 +64,9 @@ public class BetService {
 
     saveBet(currentRound, playerIndex, betAmount);
     advanceRoundAfterBet(currentRound, numPlayers, playerIndex);
+
+    publishBetUpdate(gameId, currentRound);
+    publishRoundPhaseIfNeeded(gameId, currentRound);
   }
 
   private void validateGameInProgress(Game game) {
@@ -139,5 +147,27 @@ public class BetService {
 
     Integer nextPlayer = gameStateManager.nextPlayerWithoutBet(currentRound, numPlayers, playerIndex);
     currentRound.setTurn(nextPlayer);
+  }
+
+  private void publishBetUpdate(Long gameId, Round currentRound) {
+    gameEventPublisher.betUpdate(
+        new BetUpdateEventDTO(
+            gameId,
+            currentRound.getRoundNumber(),
+            currentRound.getRoundPhase().name(),
+            currentRound.getTurn(),
+            Map.copyOf(currentRound.getBets())
+        )
+    );
+  }
+
+  private void publishRoundPhaseIfNeeded(Long gameId, Round currentRound) {
+    if (currentRound.getRoundPhase() == roundPhase.JUEGO) {
+      gameEventPublisher.roundPhase(
+          gameId,
+          currentRound.getRoundNumber(),
+          currentRound.getRoundPhase().name()
+      );
+    }
   }
 }

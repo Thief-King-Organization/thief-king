@@ -12,9 +12,9 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class GameState {
-  private Long partidaId;
+  private Long gameId;
   private List<PlayerOnGame> players;
-  private Mazo mazo;
+  private Deck deck;
   private Round currentRound;
-  private Integer numeroRonda;
+  private Integer roundNumber;
 }
