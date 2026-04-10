@@ -1,4 +1,5 @@
 import { useParams } from "react-router-dom";
+import { useMemo, useState } from "react";
 import { useGame } from "../../hooks/useGame";
 import "../../styles/game.css";
 import type { PlayerTableStateDTO } from "../../services/game";
@@ -11,6 +12,19 @@ type SeatPosition = {
 type RivalProps = {
   readonly jugador: PlayerTableStateDTO;
   readonly position: SeatPosition;
+};
+
+type BettingModalProps = {
+  readonly roundNumber: number;
+  readonly currentPlayer: PlayerTableStateDTO | null;
+  readonly me: PlayerTableStateDTO | null;
+  readonly isMyTurn: boolean;
+  readonly selectedBet: number | null;
+  readonly onSelectBet: (bet: number) => void;
+  readonly onConfirmBet: () => void;
+  readonly isBetDisabled: (bet: number) => boolean;
+  readonly submittingBet: boolean;
+  readonly myHand: { id: number; tipoId: string }[];
 };
 
 function getPolygonSeatPositions(totalOpponents: number): SeatPosition[] {
@@ -87,7 +101,12 @@ function Rival({ jugador, position }: RivalProps) {
         transform: `translate(-50%, -50%) translate(${position.x}px, ${position.y}px)`,
       }}
     >
-      <div className="player-name">{jugador.alias}</div>
+      <div className="player-name">
+        <span>{jugador.alias}</span>
+        {jugador.apuesta !== null && (
+          <span className="player-bet-badge">{jugador.apuesta}</span>
+        )}
+      </div>
 
       <div className="cards-back">
         {Array.from({ length: jugador.cartasRestantes }).map((_, i) => (
@@ -98,73 +117,279 @@ function Rival({ jugador, position }: RivalProps) {
   );
 }
 
+function BettingModal({
+  roundNumber,
+  currentPlayer,
+  me,
+  isMyTurn,
+  selectedBet,
+  onSelectBet,
+  onConfirmBet,
+  isBetDisabled,
+  submittingBet,
+  myHand,
+}: BettingModalProps) {
+  return (
+    <div className="betting-modal-overlay">
+      <div className="betting-modal">
+        <span className="betting-modal-kicker">Betting phase</span>
+
+        <h2>Haz tu apuesta</h2>
+
+        <p className="betting-modal-current-player">
+          Jugador actual:{" "}
+          <strong>{currentPlayer?.alias ?? "Jugador desconocido"}</strong>
+        </p>
+
+        {isMyTurn ? (
+          <p className="betting-modal-message betting-modal-message--active">
+            Es tu turno para apostar. Selecciona la cantidad de bazas que crees que ganarás esta ronda.
+          </p>
+        ) : (
+          <p className="betting-modal-message">
+            Esperando que el jugador <strong>{currentPlayer?.alias ?? "the active player"}</strong> haga su apuesta.
+          </p>
+        )}
+
+        <div className="betting-hand-preview">
+          <span className="betting-hand-preview-title">Tu mano</span>
+
+          <div className="betting-hand-cards">
+            {myHand.map((card) => (
+              <img
+                key={card.id}
+                className="betting-hand-card"
+                src={`/cards/${card.tipoId}.png`}
+                alt={`Card ${card.tipoId}`}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="betting-options">
+          {Array.from({ length: roundNumber + 1 }).map((_, bet) => {
+            const disabled = !isMyTurn || isBetDisabled(bet);
+
+            return (
+              <button
+                key={bet}
+                type="button"
+                className={`bet-option ${selectedBet === bet ? "bet-option--selected" : ""}`}
+                onClick={() => onSelectBet(bet)}
+                disabled={disabled || submittingBet}
+              >
+                {bet}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="betting-modal-footer">
+          <div className="betting-selected-info">
+            {me && me?.apuesta !== null ? (
+              <span>Ya hiciste tu apuesta: {me.apuesta}</span>
+            ) : selectedBet !== null ? (
+              <span>Apuesta: {selectedBet}</span>
+            ) : (
+              <span>Elige la cantidad de bazas que crees que aganarás</span>
+            )}
+          </div>
+
+          {isMyTurn && me?.apuesta === null && (
+            <button
+              type="button"
+              className="bet-confirm-button"
+              onClick={onConfirmBet}
+              disabled={selectedBet === null || submittingBet}
+            >
+              {submittingBet ? "Submitting..." : "Confirm bet"}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Game() {
   const { gameId } = useParams();
   const numericGameId = Number(gameId);
 
-  const { tableState, loading, bettingPhaseJustStarted } = useGame(numericGameId);
+  const {
+    tableState,
+    loading,
+    uiPhase,
+    submittingBet,
+    makeBetAction,
+  } = useGame(numericGameId);
+
+  const [selectedBet, setSelectedBet] = useState<number | null>(null);
+  const [betError, setBetError] = useState<string | null>(null);
+
+  const orderedPlayers = useMemo(() => {
+    if (!tableState) {
+      return [];
+    }
+
+    return [...tableState.jugadores].sort((a, b) => a.jugadorIndex - b.jugadorIndex);
+  }, [tableState]);
+
+  const me = orderedPlayers.find((player) => player.esYo) ?? null;
+  const currentPlayer =
+    orderedPlayers.find((player) => player.esTurno) ?? null;
+
+  const myIndex = orderedPlayers.findIndex((player) => player.esYo);
+
+  const rotatedPlayers =
+    myIndex >= 0
+      ? [
+          ...orderedPlayers.slice(myIndex),
+          ...orderedPlayers.slice(0, myIndex),
+        ]
+      : orderedPlayers;
+
+  const rivals = rotatedPlayers.slice(1);
+  const positions = getPolygonSeatPositions(rivals.length);
+
+  const isBettingPhase = tableState?.faseRonda === "APUESTAS";
+  const isMyTurn = Boolean(isBettingPhase && me?.esTurno && me.apuesta === null);
+  
+  const showShuffleOverlay = uiPhase === "SHUFFLING";
+  const showHandPreviewOverlay = uiPhase === "HAND_PREVIEW";
+  const showBettingModal = isBettingPhase && uiPhase === "BETTING";
+
+  const forbiddenBet = useMemo(() => {
+    if (!tableState || !isBettingPhase || !me || !isMyTurn) {
+      return null;
+    }
+
+    const playersWithoutBet = orderedPlayers.filter((player) => player.apuesta === null);
+
+    if (playersWithoutBet.length !== 1 || playersWithoutBet[0].jugadorIndex !== me.jugadorIndex) {
+      return null;
+    }
+
+    const totalPreviousBets = orderedPlayers.reduce((sum, player) => {
+      return sum + (player.apuesta ?? 0);
+    }, 0);
+
+    return tableState.ronda - totalPreviousBets;
+  }, [tableState, isBettingPhase, me, isMyTurn, orderedPlayers]);
+
+  function isBetDisabled(bet: number) {
+    if (!tableState) {
+      return true;
+    }
+
+    if (bet < 0 || bet > tableState.ronda) {
+      return true;
+    }
+
+    if (forbiddenBet !== null && bet === forbiddenBet) {
+      return true;
+    }
+
+    return false;
+  }
+
+  async function handleConfirmBet() {
+    if (selectedBet === null) {
+      return;
+    }
+
+    try {
+      setBetError(null);
+      await makeBetAction(selectedBet);
+      setSelectedBet(null);
+    } catch (error) {
+      setBetError(error instanceof Error ? error.message : "No se pudo realizar la apuesta");
+    }
+  }
 
   if (loading || !tableState) {
     return (
       <div className="game-loading-container">
-        <div className="game-loading">Preparando la mesa de madera...</div>
+        <div className="game-loading">Preparando la mesa de operaciones...</div>
       </div>
     );
   }
 
-  const jugadoresOrdenados = [...tableState.jugadores].sort(
-    (a, b) => a.jugadorIndex - b.jugadorIndex
-  );
-
-  const miIndex = jugadoresOrdenados.findIndex((j) => j.esYo);
-
-  const jugadoresRotados = [
-    ...jugadoresOrdenados.slice(miIndex),
-    ...jugadoresOrdenados.slice(0, miIndex),
-  ];
-
-  const rivales = jugadoresRotados.slice(1);
-  const posiciones = getPolygonSeatPositions(rivales.length);
-
   return (
     <div className="game-container">
-      <div className="round-info">
-        <span className="round-badge">Ronda {tableState.ronda}</span>
-      </div>
-      {bettingPhaseJustStarted && (
+      {showShuffleOverlay && (
         <div className="phase-overlay">
           <div className="phase-overlay-card">
-            <span className="phase-overlay-kicker">Nueva fase</span>
-            <h2>Comienzan las apuestas</h2>
-            <p>Revisa tu mano y prepárate para apostar.</p>
+            <span className="phase-overlay-kicker">Nueva ronda</span>
+            <h2>Barajando las cartas...</h2>
+            <p>La tripulación reparte el destino de esta mano.</p>
           </div>
         </div>
       )}
-      <div className="table">
-        {/* Zona central de baza libre de obstáculos */}
-        <div className="play-area">
-          {/* Aquí irán las cartas jugadas en la baza actual */}
-        </div>
 
-        {rivales.map((jugador, i) => (
+      {showHandPreviewOverlay && (
+        <div className="phase-overlay">
+          <div className="phase-overlay-card">
+            <span className="phase-overlay-kicker">Tu mano</span>
+            <h2>Revisa tus cartas</h2>
+            <p>Observa bien tu mano antes de decidir la apuesta.</p>
+          </div>
+        </div>
+      )}
+
+      <div className="round-info">
+        <span className="round-badge">Round {tableState.ronda}</span>
+      </div>
+
+      <div className="table">
+        <div className="play-area" />
+
+        {rivals.map((player, index) => (
           <Rival
-            key={jugador.jugadorIndex}
-            jugador={jugador}
-            position={posiciones[i]}
+            key={player.jugadorIndex}
+            jugador={player}
+            position={positions[index]}
           />
         ))}
 
+        {me && (
+          <div className={`my-seat ${me.esTurno ? "my-seat--active" : ""}`}>
+            <div className="player-name">
+              <span>{me.alias}</span>
+              {me.apuesta !== null && (
+                <span className="player-bet-badge">{me.apuesta}</span>
+              )}
+            </div>
+          </div>
+        )}
+
         <div className="my-hand">
-          {tableState.miMano.map((carta) => (
+          {tableState.miMano.map((card) => (
             <img
-              key={carta.id}
+              key={card.id}
               className="card"
-              src={`/cards/${carta.tipoId}.png`}
-              alt={`Carta ${carta.tipoId}`}
+              src={`/cards/${card.tipoId}.png`}
+              alt={`Card ${card.tipoId}`}
             />
           ))}
         </div>
       </div>
+
+      {showBettingModal && (
+        <BettingModal
+          roundNumber={tableState.ronda}
+          currentPlayer={currentPlayer}
+          me={me}
+          isMyTurn={isMyTurn}
+          selectedBet={selectedBet}
+          onSelectBet={setSelectedBet}
+          onConfirmBet={handleConfirmBet}
+          isBetDisabled={isBetDisabled}
+          submittingBet={submittingBet}
+          myHand={tableState.miMano}
+        />
+      )}
+
+      {betError && <div className="bet-error-banner">{betError}</div>}
     </div>
   );
 }

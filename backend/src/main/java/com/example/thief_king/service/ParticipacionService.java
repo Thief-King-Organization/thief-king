@@ -25,17 +25,17 @@ public class ParticipacionService {
 
     @Transactional
     public long countByPartidaId(Long partidaId){
-      return participacionRepository.countByPartidaId(partidaId);
+      return participacionRepository.countByGameId(partidaId);
     }
 
     @Transactional(readOnly = true)
     public Participation findFirstByPartidaId(Long partidaId){
-      return participacionRepository.findFirstByPartidaId(partidaId);
+      return participacionRepository.findFirstByGameId(partidaId);
     }
 
     @Transactional(readOnly = true)
     public List<Participation> findAllByPartidaId(Long partidaId){
-      return participacionRepository.findAllByPartidaId(partidaId);
+      return participacionRepository.findAllByGameId(partidaId);
     }
 
     @Transactional

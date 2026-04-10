@@ -3,7 +3,11 @@ export const API_BASE_URL =
 
 import { LS_TOKEN } from "../auth/authStorage";
 
-export async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
+type ApiFetchOptions = RequestInit & {
+  skipAuthLogout?: boolean;
+};
+
+export async function apiFetch<T>(path: string, options?: ApiFetchOptions): Promise<T> {
   const token = localStorage.getItem(LS_TOKEN);
   
   const headers: Record<string, string> = {
@@ -21,7 +25,7 @@ export async function apiFetch<T>(path: string, options?: RequestInit): Promise<
   });
 
   if (!res.ok) {
-    if (res.status === 401 || res.status === 403) {
+    if (!options?.skipAuthLogout && (res.status === 401 || res.status === 403)) {
         globalThis.dispatchEvent(new Event("auth:logout"));
     }
     const contentType = res.headers.get("content-type") ?? "";

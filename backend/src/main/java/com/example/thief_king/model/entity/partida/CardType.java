@@ -7,7 +7,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Table(name = "tipos_cartas")
+@Table(name = "card_types")
 @Getter
 @Setter
 @NoArgsConstructor

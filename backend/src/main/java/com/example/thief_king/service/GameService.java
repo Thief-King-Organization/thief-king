@@ -107,7 +107,7 @@ public class GameService {
   public void unirseAPartidaPublica(String email, Long partidaId) {
     Game partida = partidaRepository.findById(partidaId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PARTIDA_NO_ENCONTRADA));
-    int jugadoresActuales = partida.getParticipaciones().size();
+    int jugadoresActuales = partida.getParticipations().size();
 
     unirseAPartida(partida, email);
 
@@ -221,7 +221,7 @@ public class GameService {
     );
 
     roundEventsScheduler.schedule(
-        () -> gameEventPublisher.roundPhase(gameId, rondaInicial, "BIDS"),
+        () -> gameEventPublisher.roundPhase(gameId, rondaInicial, "BETS"),
         1500,
         TimeUnit.MILLISECONDS
     );
@@ -383,7 +383,7 @@ public class GameService {
   }
 
   private void errorAlUnirseAPartida(Player jugador, Game partida) {
-    int jugadoresActuales = partida.getParticipaciones().size();
+    int jugadoresActuales = partida.getParticipations().size();
     ParticipationId participacionId = new ParticipationId(jugador.getId(), partida.getId());
 
     if (partidaRepository.isJugadorInActiveGame(jugador.getEmail())) {
@@ -452,7 +452,7 @@ public class GameService {
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PARTIDA_NO_ENCONTRADA));
     Player jugador = jugadorService.getJugadorByEmail(email)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USUARIO_NO_ENCONTRADO));
-    List<Player> jugadores = partida.getParticipaciones().stream()
+    List<Player> jugadores = partida.getParticipations().stream()
         .map(Participation::getPlayer)
         .toList();
     boolean perteneceALaPartida = jugadores.stream()

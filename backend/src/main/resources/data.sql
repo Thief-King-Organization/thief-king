@@ -1,7 +1,7 @@
 -- Skull King / Thief King - Card Type Seed Data (70 cards)
 -- Only inserts if the table is empty (idempotent)
 
-INSERT INTO tipos_cartas (id, categoria, palo, numero, descripcion)
+INSERT INTO card_types (id, category, suit, number, description)
 SELECT * FROM (VALUES
   -- Green suit - 14 cards
   ('VERDE_1',  'NUMERO', 'VERDE', 1,  'Verde 1'),
@@ -90,5 +90,5 @@ SELECT * FROM (VALUES
 
   -- Skull King (Rey Ladrón) - 1 card
   ('REY_LADRON', 'REY_LADRON', NULL, NULL, 'Rey Ladrón')
-) AS v(id, categoria, palo, numero, descripcion)
-WHERE NOT EXISTS (SELECT 1 FROM tipos_cartas);
+) AS v(id, category, suit, number, description)
+WHERE NOT EXISTS (SELECT 1 FROM card_types);

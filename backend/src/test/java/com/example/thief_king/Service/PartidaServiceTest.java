@@ -291,7 +291,7 @@ class PartidaServiceTest {
     Player anfitrion = createHost();
     Game partida = createGame(anfitrion, 4, false, GameStateEnum.LOBBY);
     Long partidaId = partida.getId();
-    partida.setParticipaciones(java.util.List.of());
+    partida.setParticipations(java.util.List.of());
 
     when(partidaRepository.findById(partidaId)).thenReturn(Optional.of(partida));
     when(jugadorService.getJugadorByEmail(email)).thenReturn(Optional.of(jugador));
@@ -320,7 +320,7 @@ class PartidaServiceTest {
 
     Participation p1 = Participation.builder().id(new ParticipationId(1, partidaId)).build();
     Participation p2 = Participation.builder().id(new ParticipationId(3, partidaId)).build();
-    partida.setParticipaciones(java.util.List.of(p1, p2));
+    partida.setParticipations(java.util.List.of(p1, p2));
 
     when(partidaRepository.findById(partidaId)).thenReturn(Optional.of(partida));
     when(jugadorService.getJugadorByEmail(email)).thenReturn(Optional.of(jugador));
@@ -344,7 +344,7 @@ class PartidaServiceTest {
     Player anfitrion = createHost();
     Game partida = createGame(anfitrion, 4, false, GameStateEnum.EN_CURSO);
     Long partidaId = partida.getId();
-    partida.setParticipaciones(java.util.List.of());
+    partida.setParticipations(java.util.List.of());
 
     when(partidaRepository.findById(partidaId)).thenReturn(Optional.of(partida));
     when(jugadorService.getJugadorByEmail(email)).thenReturn(Optional.of(jugador));
@@ -563,12 +563,12 @@ class PartidaServiceTest {
 
     Game partida1 = createGame(anfitrion1, 4, false, GameStateEnum.LOBBY);
     partida1.setId(1L);
-    partida1.setParticipaciones(java.util.List.of(
+    partida1.setParticipations(java.util.List.of(
         createParticipation(anfitrion1, partida1, true)));
 
     Game partida2 = createGame(anfitrion2, 6, false, GameStateEnum.LOBBY);
     partida2.setId(2L);
-    partida2.setParticipaciones(java.util.List.of(
+    partida2.setParticipations(java.util.List.of(
         createParticipation(anfitrion2, partida2, true)));
 
     when(partidaRepository.findAllPublicGamesInLobbyState()).thenReturn(java.util.List.of(partida1, partida2));
@@ -606,7 +606,7 @@ class PartidaServiceTest {
     Participation p1 = createParticipation(anfitrion, partida, true);
     Player jugador2 = createPlayer(PLAYER_EMAIL, 2);
     Participation p2 = createParticipation(jugador2, partida, false);
-    partida.setParticipaciones(java.util.List.of(p1, p2));
+    partida.setParticipations(java.util.List.of(p1, p2));
 
     when(partidaRepository.findAllPublicGamesInLobbyState()).thenReturn(java.util.List.of(partida));
 
@@ -1352,7 +1352,7 @@ class PartidaServiceTest {
     Long partidaId = partida.getId();
 
     Participation existente = createParticipation(anfitrion, partida, true);
-    partida.setParticipaciones(java.util.List.of(existente));
+    partida.setParticipations(java.util.List.of(existente));
 
     when(partidaRepository.isJugadorInActiveGame(email)).thenReturn(false);
     when(jugadorService.getJugadorByEmail(email)).thenReturn(Optional.of(jugador));

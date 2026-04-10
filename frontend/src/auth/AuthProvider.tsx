@@ -17,18 +17,22 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
   }
 
   const logout = useCallback(async () => {
-    try {
+  const currentToken = localStorage.getItem(LS_TOKEN);
+
+  try {
+    if (currentToken) {
       const active = await getActiveLobby();
       await leaveLobby(active.id);
-    } catch {
-      // No active game or already left — continue with logout
     }
-
+  } catch {
+    // No active game or already left
+  } finally {
     localStorage.removeItem(LS_TOKEN);
     localStorage.removeItem(LS_USER);
     setToken(null);
     setUser(null);
-  }, []);
+  }
+}, []);
 
   const updateUser = (updatedUser: ProfileResponse) => {
     localStorage.setItem(LS_USER, JSON.stringify(updatedUser));

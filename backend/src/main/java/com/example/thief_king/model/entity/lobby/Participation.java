@@ -7,7 +7,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Table(name = "participaciones")
+@Table(name = "participations")
 @Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
@@ -18,13 +18,13 @@ public class Participation {
     private ParticipationId id;
 
     @ManyToOne
-    @MapsId("jugadorId")
-    @JoinColumn(name = "jugador_id")
+    @MapsId("playerId")
+    @JoinColumn(name = "player_id")
     private Player player;
 
     @ManyToOne
-    @MapsId("partidaId")
-    @JoinColumn(name = "partida_id")
+    @MapsId("gameId")
+    @JoinColumn(name = "game_id")
     private Game game;
 
     private Boolean isHost;

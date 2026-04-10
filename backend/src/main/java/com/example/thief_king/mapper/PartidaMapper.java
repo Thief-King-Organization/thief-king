@@ -18,7 +18,7 @@ public class PartidaMapper {
         return new PublicGameDTO(
             partida.getId(),
             partida.getMaxJugadores(),
-            partida.getParticipaciones().size(),
+            partida.getParticipations().size(),
             partida.getAnfitrion().getAlias()
           );
     }

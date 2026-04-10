@@ -43,10 +43,10 @@ public class Game {
   private Integer turnoActual;
 
   @OneToOne
-  @JoinColumn(name = "anfitrion_id")
+  @JoinColumn(name = "host_id")
   private Player anfitrion;
 
-  @OneToMany(mappedBy = "partida", cascade = CascadeType.ALL, orphanRemoval = true)
+  @OneToMany(mappedBy = "game", cascade = CascadeType.ALL, orphanRemoval = true)
   @Builder.Default
-  private List<Participation> participaciones = new ArrayList<>();
+  private List<Participation> participations = new ArrayList<>();
 }

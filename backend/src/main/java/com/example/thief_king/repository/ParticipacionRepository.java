@@ -7,11 +7,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface ParticipacionRepository extends JpaRepository<Participation, ParticipationId> {
-  long countByPartidaId(Long partidaId);
+  long countByGameId(Long gameId);
 
-  Participation findFirstByPartidaId(Long partidaId);
+  Participation findFirstByGameId(Long gameId);
 
-  List<Participation> findAllByPartidaId(Long partidaId);
+  List<Participation> findAllByGameId(Long gameId);
 
-  void deleteByPartidaId(Long partidaId);
+  void deleteByGameId(Long gameId);
 }
