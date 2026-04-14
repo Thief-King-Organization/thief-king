@@ -19,12 +19,15 @@ type BettingModalProps = {
   readonly currentPlayer: PlayerTableStateDTO | null;
   readonly me: PlayerTableStateDTO | null;
   readonly isMyTurn: boolean;
+  readonly isLastPlayer: boolean;
   readonly selectedBet: number | null;
   readonly onSelectBet: (bet: number) => void;
   readonly onConfirmBet: () => void;
   readonly isBetDisabled: (bet: number) => boolean;
   readonly submittingBet: boolean;
   readonly myHand: { id: number; tipoId: string }[];
+  readonly previousBet: { alias: string; amount: number } | null;
+  readonly minimumValidBet: number | null;
 };
 
 function getPolygonSeatPositions(totalOpponents: number): SeatPosition[] {
@@ -122,12 +125,15 @@ function BettingModal({
   currentPlayer,
   me,
   isMyTurn,
+  isLastPlayer,
   selectedBet,
   onSelectBet,
   onConfirmBet,
   isBetDisabled,
   submittingBet,
   myHand,
+  previousBet,
+  minimumValidBet,
 }: BettingModalProps) {
   return (
     <div className="betting-modal-overlay">
@@ -146,8 +152,23 @@ function BettingModal({
             Es tu turno para apostar. Selecciona la cantidad de bazas que crees que ganarás esta ronda.
           </p>
         ) : (
-          <p className="betting-modal-message">
+          <p className="betting-modal-message betting-modal-message--waiting">
             Esperando que el jugador <strong>{currentPlayer?.alias ?? "the active player"}</strong> haga su apuesta.
+          </p>
+        )}
+
+        {previousBet && (
+          <div className="previous-bet-banner">
+            <span className="previous-bet-icon" aria-hidden="true">🗡️</span>
+            <span className="previous-bet-text">
+              {previousBet.alias} apostó {previousBet.amount} bazas
+            </span>
+          </div>
+        )}
+
+        {isLastPlayer && minimumValidBet !== null && (
+          <p className="betting-modal-restriction-notice">
+            Eres el último jugador. Tu apuesta debe elevar el total de bazas a más de {roundNumber} para evitar un cero colectivo.
           </p>
         )}
 
@@ -169,16 +190,23 @@ function BettingModal({
         <div className="betting-options">
           {Array.from({ length: roundNumber + 1 }).map((_, bet) => {
             const disabled = !isMyTurn || isBetDisabled(bet);
+            const isForbidden = minimumValidBet !== null && bet < minimumValidBet;
 
             return (
               <button
                 key={bet}
                 type="button"
-                className={`bet-option ${selectedBet === bet ? "bet-option--selected" : ""}`}
+                className={`bet-option ${selectedBet === bet ? "bet-option--selected" : ""} ${isForbidden ? "bet-option--forbidden" : ""}`}
                 onClick={() => onSelectBet(bet)}
                 disabled={disabled || submittingBet}
+                aria-label={isForbidden && minimumValidBet !== null ? `No disponible: mínimo ${minimumValidBet} para que total > ${roundNumber}` : undefined}
               >
                 {bet}
+                {isForbidden && minimumValidBet !== null && (
+                  <span className="forbidden-bet-hint">
+                    Mín: {minimumValidBet}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -191,7 +219,7 @@ function BettingModal({
             ) : selectedBet !== null ? (
               <span>Apuesta: {selectedBet}</span>
             ) : (
-              <span>Elige la cantidad de bazas que crees que aganarás</span>
+              <span>Elige la cantidad de bazas que crees que ganarás</span>
             )}
           </div>
 
@@ -221,6 +249,7 @@ export default function Game() {
     uiPhase,
     submittingBet,
     makeBetAction,
+    betEvent,
   } = useGame(numericGameId);
 
   const [selectedBet, setSelectedBet] = useState<number | null>(null);
@@ -253,12 +282,15 @@ export default function Game() {
 
   const isBettingPhase = tableState?.faseRonda === "APUESTAS";
   const isMyTurn = Boolean(isBettingPhase && me?.esTurno && me.apuesta === null);
-  
+
   const showShuffleOverlay = uiPhase === "SHUFFLING";
   const showHandPreviewOverlay = uiPhase === "HAND_PREVIEW";
   const showBettingModal = isBettingPhase && uiPhase === "BETTING";
 
-  const forbiddenBet = useMemo(() => {
+  // Minimum valid bet for last player: must make total > number of cards
+  // If totalPreviousBets = 3 and ronda = 4, minimum valid bet = 4 - 3 + 1 = 2
+  // Because: 3 + 2 = 5 > 4 (cards), but 3 + 1 = 4 = cards (invalid)
+  const minimumValidBet = useMemo(() => {
     if (!tableState || !isBettingPhase || !me || !isMyTurn) {
       return null;
     }
@@ -273,8 +305,22 @@ export default function Game() {
       return sum + (player.apuesta ?? 0);
     }, 0);
 
-    return tableState.ronda - totalPreviousBets;
+    // Minimum bet to make total > ronda (number of cards)
+    return tableState.ronda - totalPreviousBets + 1;
   }, [tableState, isBettingPhase, me, isMyTurn, orderedPlayers]);
+
+  const isLastPlayer = minimumValidBet !== null;
+
+
+  const previousBet = useMemo(() => {
+    if (!betEvent || betEvent.lastBetAmount === undefined || betEvent.lastPlayerIndex === undefined) {
+      return null;
+    }
+    const player = orderedPlayers.find(
+      (p) => p.jugadorIndex === betEvent.lastPlayerIndex
+    );
+    return player ? { alias: player.alias, amount: betEvent.lastBetAmount } : null;
+  }, [betEvent, orderedPlayers]);
 
   function isBetDisabled(bet: number) {
     if (!tableState) {
@@ -285,7 +331,9 @@ export default function Game() {
       return true;
     }
 
-    if (forbiddenBet !== null && bet === forbiddenBet) {
+    // Last player rule: disable any bet where (previousTotal + bet) <= ronda
+    // This ensures total bets > number of cards (project variant rule)
+    if (minimumValidBet !== null && bet < minimumValidBet) {
       return true;
     }
 
@@ -380,12 +428,15 @@ export default function Game() {
           currentPlayer={currentPlayer}
           me={me}
           isMyTurn={isMyTurn}
+          isLastPlayer={isLastPlayer}
           selectedBet={selectedBet}
           onSelectBet={setSelectedBet}
           onConfirmBet={handleConfirmBet}
           isBetDisabled={isBetDisabled}
           submittingBet={submittingBet}
           myHand={tableState.miMano}
+          previousBet={previousBet}
+          minimumValidBet={minimumValidBet}
         />
       )}
 

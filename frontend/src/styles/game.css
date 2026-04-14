@@ -332,6 +332,58 @@
   color: var(--tk-gold-bright);
 }
 
+.betting-modal-message--waiting {
+  font-style: italic;
+  opacity: 0.85;
+}
+
+.betting-modal-restriction-notice {
+  margin: 0 0 20px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(138, 35, 35, 0.12);
+  border: 1px solid rgba(138, 35, 35, 0.25);
+  font-size: 12px;
+  color: var(--tk-text-muted);
+  font-family: 'Cinzel', serif;
+  line-height: 1.5;
+  animation: fadeIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.previous-bet-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: rgba(200, 169, 81, 0.08);
+  border: 1px solid var(--tk-gold-muted);
+  animation: fadeIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.previous-bet-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.previous-bet-text {
+  font-size: 14px;
+  color: var(--tk-text-parchment);
+  font-family: 'Cinzel', serif;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .betting-options {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
@@ -357,6 +409,11 @@
   box-shadow: 0 0 18px rgba(200, 169, 81, 0.25);
 }
 
+.bet-option:focus-visible {
+  outline: 2px solid var(--tk-gold-bright);
+  outline-offset: 2px;
+}
+
 .bet-option--selected {
   border-color: var(--tk-gold-bright);
   box-shadow: 0 0 22px rgba(200, 169, 81, 0.35);
@@ -365,6 +422,38 @@
 .bet-option:disabled {
   opacity: 0.35;
   cursor: not-allowed;
+}
+
+.bet-option--forbidden {
+  position: relative;
+  opacity: 0.5;
+  cursor: not-allowed;
+  text-decoration: line-through;
+  border-color: var(--tk-red-blood);
+}
+
+.bet-option--forbidden::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    135deg,
+    transparent,
+    transparent 4px,
+    rgba(138, 35, 35, 0.15) 4px,
+    rgba(138, 35, 35, 0.15) 8px
+  );
+  pointer-events: none;
+  border-radius: 11px;
+}
+
+.forbidden-bet-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--tk-red-alert);
+  font-weight: 400;
+  letter-spacing: 0.02em;
 }
 
 .betting-modal-footer {
@@ -397,6 +486,11 @@
 .bet-confirm-button:hover:not(:disabled) {
   transform: translateY(-1px);
   filter: brightness(1.05);
+}
+
+.bet-confirm-button:focus-visible {
+  outline: 2px solid var(--tk-gold-bright);
+  outline-offset: 2px;
 }
 
 .bet-confirm-button:disabled {
