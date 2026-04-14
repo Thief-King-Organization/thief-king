@@ -128,7 +128,7 @@ public class BetService {
 
     if (betAmount == forbiddenBet) {
       throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST,
+          HttpStatus.CONFLICT,
           "No puedes realizar esa apuesta porque la suma total de apuestas coincidiría con las bazas que se juegan en la ronda"
       );
     }

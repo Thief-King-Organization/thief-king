@@ -292,7 +292,7 @@ public class GameService {
       }
     }
 
-    throw new ResponseStatusException(HttpStatus.FORBIDDEN, "El jugador no pertenece a esta partida");
+    throw new ResponseStatusException(HttpStatus.NOT_FOUND, "El jugador no pertenece a esta partida");
   }
 
   private List<PlayerTableStateDTO> buildPlayerTableStates(GameState estadoJuego,
