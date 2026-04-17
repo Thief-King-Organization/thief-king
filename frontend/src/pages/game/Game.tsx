@@ -28,6 +28,7 @@ type BettingModalProps = {
   readonly myHand: { id: number; tipoId: string }[];
   readonly previousBet: { alias: string; amount: number } | null;
   readonly minimumValidBet: number | null;
+  readonly allPlayers: PlayerTableStateDTO[];
 };
 
 function getPolygonSeatPositions(totalOpponents: number): SeatPosition[] {
@@ -134,18 +135,31 @@ function BettingModal({
   myHand,
   previousBet,
   minimumValidBet,
+  allPlayers,
 }: BettingModalProps) {
   return (
     <div className="betting-modal-overlay">
       <div className="betting-modal">
-        <span className="betting-modal-kicker">Betting phase</span>
+        {/* Player Roster - todos los jugadores */}
+        <div className="player-roster">
+          {allPlayers.map((player) => (
+            <div
+              key={player.jugadorIndex}
+              className={`player-chip ${player.esTurno ? "player-chip--active" : ""} ${player.esYo ? "player-chip--me" : ""} ${player.apuesta !== null ? "player-chip--done" : ""}`}
+            >
+              <span className="player-chip-alias">
+                {player.esYo ? "Tú" : player.alias}
+              </span>
+              <span className="player-chip-bet">
+                {player.apuesta !== null ? player.apuesta : "—"}
+              </span>
+            </div>
+          ))}
+        </div>
 
-        <h2>Haz tu apuesta</h2>
+        <span className="betting-modal-kicker betting-modal-kicker--title">Fase de apuestas</span>
 
-        <p className="betting-modal-current-player">
-          Jugador actual:{" "}
-          <strong>{currentPlayer?.alias ?? "Jugador desconocido"}</strong>
-        </p>
+        {/* Título "Haz tu apuesta" eliminado por feedback - ver C1.11 */}
 
         {isMyTurn ? (
           <p className="betting-modal-message betting-modal-message--active">
@@ -153,7 +167,7 @@ function BettingModal({
           </p>
         ) : (
           <p className="betting-modal-message betting-modal-message--waiting">
-            Esperando que el jugador <strong>{currentPlayer?.alias ?? "the active player"}</strong> haga su apuesta.
+            Esperando que el jugador <strong>{currentPlayer?.alias ?? "el jugador activo"}</strong> haga su apuesta.
           </p>
         )}
 
@@ -189,17 +203,24 @@ function BettingModal({
 
         <div className="betting-options">
           {Array.from({ length: roundNumber + 1 }).map((_, bet) => {
-            const disabled = !isMyTurn || isBetDisabled(bet);
+            const disabled = submittingBet || isBetDisabled(bet);
             const isForbidden = minimumValidBet !== null && bet < minimumValidBet;
+            const isPreselected = selectedBet === bet && !isMyTurn && me?.apuesta === null;
+            // C1.11: Si el usuario ya apostó, mostrar su apuesta con highlight pero sin interacción
+            const hasAlreadyBet = me?.apuesta !== null;
+            const isMyBet = hasAlreadyBet && me?.apuesta === bet;
+            // Si ya apostó, usar su apuesta como "seleccionada" visualmente
+            const effectiveSelectedBet = hasAlreadyBet ? me?.apuesta : selectedBet;
 
             return (
               <button
                 key={bet}
                 type="button"
-                className={`bet-option ${selectedBet === bet ? "bet-option--selected" : ""} ${isForbidden ? "bet-option--forbidden" : ""}`}
-                onClick={() => onSelectBet(bet)}
-                disabled={disabled || submittingBet}
+                className={`bet-option ${effectiveSelectedBet === bet && isMyTurn ? "bet-option--selected" : ""} ${isPreselected ? "bet-option--preselected" : ""} ${isForbidden ? "bet-option--forbidden" : ""} ${isMyBet ? "bet-option--locked" : ""} ${hasAlreadyBet ? "bet-option--no-interact" : ""}`}
+                onClick={() => !hasAlreadyBet && onSelectBet(bet)}
+                disabled={disabled || isForbidden || hasAlreadyBet}
                 aria-label={isForbidden && minimumValidBet !== null ? `No disponible: mínimo ${minimumValidBet} para que total > ${roundNumber}` : undefined}
+                style={hasAlreadyBet ? { pointerEvents: 'none' } : undefined}
               >
                 {bet}
                 {isForbidden && minimumValidBet !== null && (
@@ -213,16 +234,7 @@ function BettingModal({
         </div>
 
         <div className="betting-modal-footer">
-          <div className="betting-selected-info">
-            {me && me?.apuesta !== null ? (
-              <span>Ya hiciste tu apuesta: {me.apuesta}</span>
-            ) : selectedBet !== null ? (
-              <span>Apuesta: {selectedBet}</span>
-            ) : (
-              <span>Elige la cantidad de bazas que crees que ganarás</span>
-            )}
-          </div>
-
+          {/* Footer eliminado - apuesta ya visible en el roster superior (C1.11) */}
           {isMyTurn && me?.apuesta === null && (
             <button
               type="button"
@@ -437,6 +449,7 @@ export default function Game() {
           myHand={tableState.miMano}
           previousBet={previousBet}
           minimumValidBet={minimumValidBet}
+          allPlayers={orderedPlayers}
         />
       )}
 

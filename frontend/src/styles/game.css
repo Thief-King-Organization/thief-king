@@ -303,6 +303,61 @@
   color: var(--tk-text-parchment);
 }
 
+/* Player Roster - todos los jugadores */
+.player-roster {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(200, 169, 81, 0.2);
+}
+
+.player-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 70px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(10, 10, 12, 0.7);
+  border: 1px solid var(--tk-gold-muted);
+  font-size: 13px;
+  transition: all 0.25s ease;
+}
+
+.player-chip-alias {
+  color: var(--tk-text-parchment);
+  font-weight: 600;
+}
+
+.player-chip-bet {
+  color: var(--tk-text-muted);
+  font-style: italic;
+  margin-top: 2px;
+}
+
+.player-chip--active {
+  border-color: var(--tk-gold-bright);
+  box-shadow: 0 0 16px rgba(200, 169, 81, 0.4);
+  background: rgba(200, 169, 81, 0.08);
+}
+
+.player-chip--active .player-chip-alias {
+  color: var(--tk-gold-bright);
+}
+
+.player-chip--me {
+  border-bottom: 2px solid var(--tk-gold-bright);
+}
+
+.player-chip--done .player-chip-bet {
+  color: var(--tk-gold-bright);
+  font-style: normal;
+  font-weight: 700;
+}
+
 .betting-modal-kicker {
   display: inline-block;
   margin-bottom: 10px;
@@ -310,6 +365,15 @@
   letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--tk-gold-bright);
+}
+
+/* C1.11: kicker con tipografía de título eliminado */
+.betting-modal-kicker--title {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: normal;
+  text-transform: none;
+  margin-bottom: 16px;
 }
 
 .betting-modal h2 {
@@ -341,8 +405,8 @@
   margin: 0 0 20px;
   padding: 10px 14px;
   border-radius: 8px;
-  background: rgba(138, 35, 35, 0.12);
-  border: 1px solid rgba(138, 35, 35, 0.25);
+  background: rgba(200, 169, 81, 0.06);
+  border: 1px solid rgba(200, 169, 81, 0.2);
   font-size: 12px;
   color: var(--tk-text-muted);
   font-family: 'Cinzel', serif;
@@ -385,16 +449,19 @@
 }
 
 .betting-options {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 12px;
   margin-bottom: 22px;
 }
 
 .bet-option {
+  width: 56px;
+  height: 56px;
   min-height: 56px;
   border: 1px solid var(--tk-gold-muted);
-  border-radius: 12px;
+  border-radius: 50%;
   background: rgba(10, 10, 12, 0.85);
   color: var(--tk-text-parchment);
   font-size: 20px;
@@ -415,12 +482,19 @@
 }
 
 .bet-option--selected {
+  background: var(--tk-gold-bright);
+  color: #1a1206;
   border-color: var(--tk-gold-bright);
   box-shadow: 0 0 22px rgba(200, 169, 81, 0.35);
 }
 
+.bet-option--preselected {
+  border: 2px dashed var(--tk-gold-bright);
+  background: rgba(200, 169, 81, 0.06);
+}
+
 .bet-option:disabled {
-  opacity: 0.35;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
@@ -444,7 +518,21 @@
     rgba(138, 35, 35, 0.15) 8px
   );
   pointer-events: none;
-  border-radius: 11px;
+  border-radius: 50%;
+}
+
+/* C1.11: Bolitas bloquedas tras apuesta - sin hover/interacción */
+.bet-option--no-interact {
+  pointer-events: none;
+  cursor: default;
+}
+
+.bet-option--locked {
+  /* Mantener visualización de apuesta seleccionada */
+  background: var(--tk-gold-bright);
+  color: #1a1206;
+  border-color: var(--tk-gold-bright);
+  box-shadow: 0 0 22px rgba(200, 169, 81, 0.35);
 }
 
 .forbidden-bet-hint {
@@ -473,19 +561,22 @@
   min-width: 160px;
   height: 46px;
   padding: 0 20px;
-  border: none;
+  border: 2px solid var(--tk-gold-muted);
   border-radius: 10px;
   background: linear-gradient(180deg, #d9bb69 0%, #b8923e 100%);
   color: #1a1206;
-  font-size: 15px;
-  font-weight: 700;
+  font-family: 'Pirata One', cursive;
+  font-size: 16px;
+  letter-spacing: 0.5px;
   cursor: pointer;
-  transition: transform 0.2s ease, filter 0.2s ease;
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: var(--tk-glow-gold);
 }
 
 .bet-confirm-button:hover:not(:disabled) {
-  transform: translateY(-1px);
-  filter: brightness(1.05);
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+  box-shadow: 0 0 24px rgba(200, 169, 81, 0.45);
 }
 
 .bet-confirm-button:focus-visible {
@@ -496,6 +587,7 @@
 .bet-confirm-button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
 .bet-error-banner {
