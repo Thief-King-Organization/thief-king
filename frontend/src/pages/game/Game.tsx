@@ -3,11 +3,7 @@ import { useMemo, useState } from "react";
 import { useGame } from "../../hooks/useGame";
 import "../../styles/game.css";
 import type { PlayerTableStateDTO } from "../../services/game";
-
-type SeatPosition = {
-  x: number;
-  y: number;
-};
+import { getPolygonSeatPositions, type SeatPosition } from "../../utils/game";
 
 type RivalProps = {
   readonly jugador: PlayerTableStateDTO;
@@ -31,69 +27,6 @@ type BettingModalProps = {
   readonly allPlayers: PlayerTableStateDTO[];
 };
 
-function getPolygonSeatPositions(totalOpponents: number): SeatPosition[] {
-  switch (totalOpponents) {
-    case 2:
-      // Dos vértices arriba izquierda / arriba derecha
-      return [
-        { x: -320, y: -120 },
-        { x: 320, y: -120 },
-      ];
-
-    case 3:
-      // Triángulo: izquierda, arriba, derecha
-      return [
-        { x: -350, y: 0 },
-        { x: 0, y: -260 },
-        { x: 350, y: 0 },
-      ];
-
-    case 4:
-      // Trapecio: dos laterales y dos arriba
-      return [
-        { x: -390, y: 40 },
-        { x: -160, y: -240 },
-        { x: 160, y: -240 },
-        { x: 390, y: 40 },
-      ];
-
-    case 5:
-      // Pentágono abierto
-      return [
-        { x: -360, y: 140 },
-        { x: -360, y: -180 },
-        { x: 0, y: -280 },
-        { x: 360, y: -180 },
-        { x: 360, y: 140 },
-      ];
-
-    case 6:
-      // Hexágono abierto
-      return [
-        { x: -360, y: 90 },
-        { x: -260, y: -20 },
-        { x: -110, y: -230 },
-        { x: 110, y: -230 },
-        { x: 260, y: -20 },
-        { x: 360, y: 90 },
-      ];
-
-    case 7:
-      // Heptágono abierto
-      return [
-        { x: -370, y: 110 },
-        { x: -280, y: 20 },
-        { x: -170, y: -140 },
-        { x: 0, y: -285 },
-        { x: 170, y: -140 },
-        { x: 280, y: 20 },
-        { x: 370, y: 110 },
-      ];
-
-    default:
-      return [];
-  }
-}
 
 function Rival({ jugador, position }: RivalProps) {
   return (
@@ -204,10 +137,8 @@ function BettingModal({
           {Array.from({ length: roundNumber + 1 }).map((_, bet) => {
             const disabled = submittingBet || isBetDisabled(bet);
             const isPreselected = selectedBet === bet && !isMyTurn && me?.apuesta === null;
-            // C1.11: Si el usuario ya apostó, mostrar su apuesta con highlight pero sin interacción
             const hasAlreadyBet = me?.apuesta !== null;
             const isMyBet = hasAlreadyBet && me?.apuesta === bet;
-            // Si ya apostó, usar su apuesta como "seleccionada" visualmente
             const effectiveSelectedBet = hasAlreadyBet ? me?.apuesta : selectedBet;
 
             return (
@@ -336,8 +267,6 @@ export default function Game() {
       return true;
     }
 
-    // Last player rule: disable any bet where (previousTotal + bet) <= ronda
-    // This ensures total bets > number of cards (project variant rule)
     if (nonValidBet !== null && bet === nonValidBet) {
       return true;
     }
