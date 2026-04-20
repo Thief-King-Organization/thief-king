@@ -27,7 +27,7 @@ type BettingModalProps = {
   readonly submittingBet: boolean;
   readonly myHand: { id: number; tipoId: string }[];
   readonly previousBet: { alias: string; amount: number } | null;
-  readonly minimumValidBet: number | null;
+  readonly nonValidBet: number | null;
   readonly allPlayers: PlayerTableStateDTO[];
 };
 
@@ -105,6 +105,12 @@ function Rival({ jugador, position }: RivalProps) {
         transform: `translate(-50%, -50%) translate(${position.x}px, ${position.y}px)`,
       }}
     >
+      <div className="cards-back">
+        {Array.from({ length: jugador.cartasRestantes }).map((_, i) => (
+          <div key={`${jugador.jugadorIndex}-card-${i}`} className="card-back" />
+        ))}
+      </div>
+
       <div className="player-name">
         <span>{jugador.alias}</span>
         {jugador.apuesta !== null && (
@@ -112,11 +118,6 @@ function Rival({ jugador, position }: RivalProps) {
         )}
       </div>
 
-      <div className="cards-back">
-        {Array.from({ length: jugador.cartasRestantes }).map((_, i) => (
-          <div key={`${jugador.jugadorIndex}-card-${i}`} className="card-back" />
-        ))}
-      </div>
     </div>
   );
 }
@@ -134,7 +135,7 @@ function BettingModal({
   submittingBet,
   myHand,
   previousBet,
-  minimumValidBet,
+  nonValidBet,
   allPlayers,
 }: BettingModalProps) {
   return (
@@ -159,8 +160,6 @@ function BettingModal({
 
         <span className="betting-modal-kicker betting-modal-kicker--title">Fase de apuestas</span>
 
-        {/* Título "Haz tu apuesta" eliminado por feedback - ver C1.11 */}
-
         {isMyTurn ? (
           <p className="betting-modal-message betting-modal-message--active">
             Es tu turno para apostar. Selecciona la cantidad de bazas que crees que ganarás esta ronda.
@@ -180,12 +179,6 @@ function BettingModal({
           </div>
         )}
 
-        {isLastPlayer && minimumValidBet !== null && (
-          <p className="betting-modal-restriction-notice">
-            Eres el último jugador. Tu apuesta debe elevar el total de bazas a más de {roundNumber} para evitar un cero colectivo.
-          </p>
-        )}
-
         <div className="betting-hand-preview">
           <span className="betting-hand-preview-title">Tu mano</span>
 
@@ -201,10 +194,15 @@ function BettingModal({
           </div>
         </div>
 
+        {isLastPlayer && nonValidBet !== null && (
+          <p className="betting-modal-restriction-notice">
+            Eres el último jugador. Tu apuesta debe hacer que la suma de bazas ganadas apostadas de los jugadores sea distinta a {roundNumber} para evitar un cero colectivo.
+          </p>
+        )}
+
         <div className="betting-options">
           {Array.from({ length: roundNumber + 1 }).map((_, bet) => {
             const disabled = submittingBet || isBetDisabled(bet);
-            const isForbidden = minimumValidBet !== null && bet < minimumValidBet;
             const isPreselected = selectedBet === bet && !isMyTurn && me?.apuesta === null;
             // C1.11: Si el usuario ya apostó, mostrar su apuesta con highlight pero sin interacción
             const hasAlreadyBet = me?.apuesta !== null;
@@ -216,25 +214,20 @@ function BettingModal({
               <button
                 key={bet}
                 type="button"
-                className={`bet-option ${effectiveSelectedBet === bet && isMyTurn ? "bet-option--selected" : ""} ${isPreselected ? "bet-option--preselected" : ""} ${isForbidden ? "bet-option--forbidden" : ""} ${isMyBet ? "bet-option--locked" : ""} ${hasAlreadyBet ? "bet-option--no-interact" : ""}`}
+                className={`bet-option ${effectiveSelectedBet === bet && isMyTurn ? "bet-option--selected" : ""} ${isPreselected ? "bet-option--preselected" : ""} ${isMyBet ? "bet-option--locked" : ""} ${hasAlreadyBet ? "bet-option--no-interact" : ""}`}
                 onClick={() => !hasAlreadyBet && onSelectBet(bet)}
-                disabled={disabled || isForbidden || hasAlreadyBet}
-                aria-label={isForbidden && minimumValidBet !== null ? `No disponible: mínimo ${minimumValidBet} para que total > ${roundNumber}` : undefined}
+                disabled={disabled || hasAlreadyBet}
+                aria-label={ nonValidBet !== null ? `No disponible: distinto a ${nonValidBet} para que total diferente a ${roundNumber}` : undefined}
                 style={hasAlreadyBet ? { pointerEvents: 'none' } : undefined}
               >
                 {bet}
-                {isForbidden && minimumValidBet !== null && (
-                  <span className="forbidden-bet-hint">
-                    Mín: {minimumValidBet}
-                  </span>
-                )}
+                { nonValidBet !== null }
               </button>
             );
           })}
         </div>
 
         <div className="betting-modal-footer">
-          {/* Footer eliminado - apuesta ya visible en el roster superior (C1.11) */}
           {isMyTurn && me?.apuesta === null && (
             <button
               type="button"
@@ -299,10 +292,10 @@ export default function Game() {
   const showHandPreviewOverlay = uiPhase === "HAND_PREVIEW";
   const showBettingModal = isBettingPhase && uiPhase === "BETTING";
 
-  // Minimum valid bet for last player: must make total > number of cards
-  // If totalPreviousBets = 3 and ronda = 4, minimum valid bet = 4 - 3 + 1 = 2
+  // Non valid bet for last player: must make total > number of cards
+  // If totalPreviousBets = 3 and ronda = 4, non valid bet = 4 - 3 = 1
   // Because: 3 + 2 = 5 > 4 (cards), but 3 + 1 = 4 = cards (invalid)
-  const minimumValidBet = useMemo(() => {
+  const nonValidBet = useMemo(() => {
     if (!tableState || !isBettingPhase || !me || !isMyTurn) {
       return null;
     }
@@ -317,11 +310,11 @@ export default function Game() {
       return sum + (player.apuesta ?? 0);
     }, 0);
 
-    // Minimum bet to make total > ronda (number of cards)
-    return tableState.ronda - totalPreviousBets + 1;
+    // Non valid bet to make total !== ronda (number of cards)
+    return tableState.ronda - totalPreviousBets;
   }, [tableState, isBettingPhase, me, isMyTurn, orderedPlayers]);
 
-  const isLastPlayer = minimumValidBet !== null;
+  const isLastPlayer = nonValidBet !== null;
 
 
   const previousBet = useMemo(() => {
@@ -345,7 +338,7 @@ export default function Game() {
 
     // Last player rule: disable any bet where (previousTotal + bet) <= ronda
     // This ensures total bets > number of cards (project variant rule)
-    if (minimumValidBet !== null && bet < minimumValidBet) {
+    if (nonValidBet !== null && bet === nonValidBet) {
       return true;
     }
 
@@ -397,7 +390,7 @@ export default function Game() {
       )}
 
       <div className="round-info">
-        <span className="round-badge">Round {tableState.ronda}</span>
+        <span className="round-badge">Ronda {tableState.ronda}</span>
       </div>
 
       <div className="table">
@@ -411,17 +404,6 @@ export default function Game() {
           />
         ))}
 
-        {me && (
-          <div className={`my-seat ${me.esTurno ? "my-seat--active" : ""}`}>
-            <div className="player-name">
-              <span>{me.alias}</span>
-              {me.apuesta !== null && (
-                <span className="player-bet-badge">{me.apuesta}</span>
-              )}
-            </div>
-          </div>
-        )}
-
         <div className="my-hand">
           {tableState.miMano.map((card) => (
             <img
@@ -432,6 +414,17 @@ export default function Game() {
             />
           ))}
         </div>
+
+        {me && (
+          <div className={`my-seat ${me.esTurno ? "my-seat--active" : ""}`}>
+            <div className="player-name">
+              <span>{me.alias}</span>
+              {me.apuesta !== null && (
+                <span className="player-bet-badge">{me.apuesta}</span>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       {showBettingModal && (
@@ -448,7 +441,7 @@ export default function Game() {
           submittingBet={submittingBet}
           myHand={tableState.miMano}
           previousBet={previousBet}
-          minimumValidBet={minimumValidBet}
+          nonValidBet={nonValidBet}
           allPlayers={orderedPlayers}
         />
       )}
