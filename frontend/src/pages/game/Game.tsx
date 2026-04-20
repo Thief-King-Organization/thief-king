@@ -145,13 +145,13 @@ function BettingModal({
           {allPlayers.map((player) => (
             <div
               key={player.jugadorIndex}
-              className={`player-chip ${player.esTurno ? "player-chip--active" : ""} ${player.esYo ? "player-chip--me" : ""} ${player.apuesta !== null ? "player-chip--done" : ""}`}
+              className={`player-chip ${player.esTurno ? "player-chip--active" : ""} ${player.esYo ? "player-chip--me" : ""} ${player.apuesta === null ? "" : "player-chip--done"}`}
             >
               <span className="player-chip-alias">
                 {player.esYo ? "Tú" : player.alias}
               </span>
               <span className="player-chip-bet">
-                {player.apuesta !== null ? player.apuesta : "—"}
+                {player.apuesta ?? "—"}
               </span>
             </div>
           ))}
@@ -325,7 +325,7 @@ export default function Game() {
 
 
   const previousBet = useMemo(() => {
-    if (!betEvent || betEvent.lastBetAmount === undefined || betEvent.lastPlayerIndex === undefined) {
+    if (betEvent?.lastBetAmount === undefined || betEvent?.lastPlayerIndex === undefined) {
       return null;
     }
     const player = orderedPlayers.find(
