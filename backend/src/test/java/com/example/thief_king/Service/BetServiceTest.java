@@ -375,15 +375,6 @@ class BetServiceTest {
     return player;
   }
 
-  private GameState createGameStateWithPlayers(List<PlayerOnGame> players) {
-    return GameState.builder()
-        .gameId(GAME_ID)
-        .roundNumber(1)
-        .players(players)
-        .currentRound(null)
-        .build();
-  }
-
   private GameState createGameStateWithRound(Round round, List<PlayerOnGame> players) {
     return GameState.builder()
         .gameId(GAME_ID)
