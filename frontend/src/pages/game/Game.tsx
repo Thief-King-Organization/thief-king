@@ -242,7 +242,7 @@ function BettingModal({
               onClick={onConfirmBet}
               disabled={selectedBet === null || submittingBet}
             >
-              {submittingBet ? "Submitting..." : "Confirm bet"}
+              {submittingBet ? "Confirmando..." : "Confirmar apuesta"}
             </button>
           )}
         </div>
