@@ -89,7 +89,7 @@ export default function Game() {
 
       {turnBannerPlayer && (
         <div className="turn-banner">
-          {turnBannerPlayer.esYo ? "Es tu turno ¡Adelante!" : "Es el turno de " + turnBannerPlayer.alias}
+          <strong>{turnBannerPlayer.esYo ? "Es tu turno ¡Adelante!" : "Es el turno de " + turnBannerPlayer.alias}</strong>
         </div>
       )}
 
