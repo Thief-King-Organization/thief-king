@@ -2,6 +2,7 @@ package com.example.thief_king.service;
 
 import com.example.thief_king.model.dto.LobbyDTO;
 import com.example.thief_king.model.dto.PublicGameDTO;
+import com.example.thief_king.model.dto.game.BetUpdateEventDTO;
 import com.example.thief_king.model.dto.game.RoundEventDTO;
 
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -44,8 +45,12 @@ public class GameEventPublisher {
     messaging.convertAndSend("/topic/lobby/" + gameId + "/started", payload);
   }
 
-  public void roundPhase(Long gameId, Integer ronda, String fase) {
-    RoundEventDTO payload = new RoundEventDTO(gameId, ronda, fase);
+  public void roundPhase(Long gameId, Integer roundNumber, String phase) {
+    RoundEventDTO payload = new RoundEventDTO(gameId, roundNumber, phase);
     messaging.convertAndSend("/topic/game/" + gameId + "/round", payload);
+  }
+
+  public void betUpdate(BetUpdateEventDTO event) {
+    messaging.convertAndSend("/topic/game/" + event.gameId() + "/bets", event);
   }
 }

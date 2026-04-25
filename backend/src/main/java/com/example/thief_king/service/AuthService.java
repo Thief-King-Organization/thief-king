@@ -10,7 +10,7 @@ import com.example.thief_king.model.dto.AuthResponseDTO;
 import com.example.thief_king.model.dto.LoginRequestDTO;
 import com.example.thief_king.model.dto.ProfileResponseDTO;
 import com.example.thief_king.model.dto.RegisterRequestDTO;
-import com.example.thief_king.model.entity.rol.Jugador;
+import com.example.thief_king.model.entity.rol.Player;
 
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -18,12 +18,12 @@ import static org.springframework.http.HttpStatus.CONFLICT;
 
 @Service
 public class AuthService {
-  private final JugadorService jugadorService;
+  private final PlayerService jugadorService;
   private final PasswordEncoder passwordEncoder;
   private final JwtService jwtService;
   private final JugadorMapper jugadorMapper;
 
-  public AuthService(JugadorService jugadorService, PasswordEncoder passwordEncoder, JwtService jwtService,
+  public AuthService(PlayerService jugadorService, PasswordEncoder passwordEncoder, JwtService jwtService,
       JugadorMapper jugadorMapper) {
     this.jugadorService = jugadorService;
     this.passwordEncoder = passwordEncoder;
@@ -45,7 +45,7 @@ public class AuthService {
 
     String hash = passwordEncoder.encode(req.password());
 
-    Jugador jugador = new Jugador(
+    Player jugador = new Player(
         null,
         req.nombre().trim(),
         req.apellidos().trim(),
@@ -54,7 +54,7 @@ public class AuthService {
         alias);
 
     jugadorService.save(jugador);
-    Jugador saved = jugadorService.getJugadorByEmail(email).orElseThrow();
+    Player saved = jugadorService.getJugadorByEmail(email).orElseThrow();
     return jugadorMapper.toProfileResponse(saved);
   }
 
@@ -62,7 +62,7 @@ public class AuthService {
     String identificador = req.identificador().trim();
     String password = req.password();
 
-    Jugador jugador = (identificador.contains("@"))
+    Player jugador = (identificador.contains("@"))
         ? jugadorService.getJugadorByEmail(identificador.trim().toLowerCase())
             .orElseThrow(() -> new ResponseStatusException(UNAUTHORIZED, "Credenciales inválidas."))
         : jugadorService.getJugadorByAlias(identificador)

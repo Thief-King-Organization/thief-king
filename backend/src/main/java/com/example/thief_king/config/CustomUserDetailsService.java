@@ -1,7 +1,7 @@
 package com.example.thief_king.config;
 
-import com.example.thief_king.model.entity.rol.Jugador;
-import com.example.thief_king.repository.JugadorRepository;
+import com.example.thief_king.model.entity.rol.Player;
+import com.example.thief_king.repository.PlayerRepository;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -9,15 +9,15 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class CustomUserDetailsService implements UserDetailsService {
-  private final JugadorRepository jugadorRepository;
+  private final PlayerRepository jugadorRepository;
 
-  public CustomUserDetailsService(JugadorRepository jugadorRepository) {
+  public CustomUserDetailsService(PlayerRepository jugadorRepository) {
     this.jugadorRepository = jugadorRepository;
   }
 
   @Override
   public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-    Jugador jugador = jugadorRepository.findByEmail(username)
+    Player jugador = jugadorRepository.findByEmail(username)
                     .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
 
             return org.springframework.security.core.userdetails.User

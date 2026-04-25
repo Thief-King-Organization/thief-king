@@ -4,8 +4,8 @@ import com.example.thief_king.mapper.JugadorMapper;
 import com.example.thief_king.model.dto.ChangePasswordRequestDTO;
 import com.example.thief_king.model.dto.ProfileResponseDTO;
 import com.example.thief_king.model.dto.UpdateProfileRequestDTO;
-import com.example.thief_king.model.entity.rol.Jugador;
-import com.example.thief_king.repository.JugadorRepository;
+import com.example.thief_king.model.entity.rol.Player;
+import com.example.thief_king.repository.PlayerRepository;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,7 +30,7 @@ import static org.mockito.Mockito.*;
 class JugadorServiceTest {
 
   @Mock
-  private JugadorRepository jugadorRepository;
+  private PlayerRepository jugadorRepository;
 
   @Mock
   private PasswordEncoder passwordEncoder;
@@ -39,16 +39,16 @@ class JugadorServiceTest {
   private JugadorMapper jugadorMapper;
 
   @InjectMocks
-  private JugadorService jugadorService;
+  private PlayerService jugadorService;
 
   @Test
   void getJugadorByIdReturnsOptional() {
     // GIVEN
-    Jugador jugador = new Jugador(1, "Juan", "Pérez", "juan@correo.com", "HASH", "juanito");
+    Player jugador = new Player(1, "Juan", "Pérez", "juan@correo.com", "HASH", "juanito");
     when(jugadorRepository.findById(1)).thenReturn(Optional.of(jugador));
 
     // WHEN
-    Optional<Jugador> res = jugadorService.getJugadorById(1);
+    Optional<Player> res = jugadorService.getJugadorById(1);
 
     // THEN
     assertTrue(res.isPresent());
@@ -74,7 +74,7 @@ class JugadorServiceTest {
   @Test
   void saveCallsRepositorySave() {
     // GIVEN
-    Jugador jugador = new Jugador(null, "Juan", "Pérez", "juan@correo.com", "HASH", "juanito");
+    Player jugador = new Player(null, "Juan", "Pérez", "juan@correo.com", "HASH", "juanito");
 
     // WHEN
     jugadorService.save(jugador);
@@ -86,8 +86,8 @@ class JugadorServiceTest {
   @Test
   void saveWrapsExceptionAsConflict() {
     // GIVEN
-    Jugador jugador = new Jugador(null, "Juan", "Pérez", "juan@correo.com", "HASH", "juanito");
-    when(jugadorRepository.save(any(Jugador.class))).thenThrow(new RuntimeException("Insert failed"));
+    Player jugador = new Player(null, "Juan", "Pérez", "juan@correo.com", "HASH", "juanito");
+    when(jugadorRepository.save(any(Player.class))).thenThrow(new RuntimeException("Insert failed"));
 
     // WHEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
@@ -103,11 +103,11 @@ class JugadorServiceTest {
   void getJugadorByEmailReturnsOptional() {
     // GIVEN
     String email = "juan@correo.com";
-    Jugador jugador = new Jugador(1, "Juan", "Pérez", email, "HASH", "juanito");
+    Player jugador = new Player(1, "Juan", "Pérez", email, "HASH", "juanito");
     when(jugadorRepository.findByEmail(email)).thenReturn(Optional.of(jugador));
 
     // WHEN
-    Optional<Jugador> res = jugadorService.getJugadorByEmail(email);
+    Optional<Player> res = jugadorService.getJugadorByEmail(email);
 
     // THEN
     assertTrue(res.isPresent());
@@ -134,11 +134,11 @@ class JugadorServiceTest {
   void getJugadorByAliasReturnsOptional() {
     // GIVEN
     String alias = "juanito";
-    Jugador jugador = new Jugador(1, "Juan", "Pérez", "juan@correo.com", "HASH", alias);
+    Player jugador = new Player(1, "Juan", "Pérez", "juan@correo.com", "HASH", alias);
     when(jugadorRepository.findByAlias(alias)).thenReturn(Optional.of(jugador));
 
     // WHEN
-    Optional<Jugador> res = jugadorService.getJugadorByAlias(alias);
+    Optional<Player> res = jugadorService.getJugadorByAlias(alias);
 
     // THEN
     assertTrue(res.isPresent());
@@ -221,7 +221,7 @@ class JugadorServiceTest {
   void getProfileByEmailReturnsProfileResponse() {
     // GIVEN
     String email = "juan@correo.com";
-    Jugador jugador = new Jugador(1, "Juan", "Pérez", email, "HASH", "juanito");
+    Player jugador = new Player(1, "Juan", "Pérez", email, "HASH", "juanito");
     when(jugadorRepository.findByEmail(email)).thenReturn(Optional.of(jugador));
     ProfileResponseDTO expectedResponse = new ProfileResponseDTO(1, "Juan", "Pérez", email, "juanito");
     when(jugadorMapper.toProfileResponse(jugador)).thenReturn(expectedResponse);
@@ -258,13 +258,13 @@ class JugadorServiceTest {
   void updateProfileSuccess() {
     // GIVEN
     String email = "juan@test.com";
-    Jugador jugador = new Jugador(1, "Juan", "P", email, "pass", "juan_alias");
+    Player jugador = new Player(1, "Juan", "P", email, "pass", "juan_alias");
     ProfileResponseDTO expectedResponse = new ProfileResponseDTO(1, "NuevoNombre", "P", email, "NuevoAlias");
 
     when(jugadorRepository.findByEmail(email)).thenReturn(Optional.of(jugador));
     when(jugadorRepository.existsByAliasAndIdNot("NuevoAlias", 1)).thenReturn(false);
 
-    when(jugadorMapper.toProfileResponse(any(Jugador.class))).thenReturn(expectedResponse);
+    when(jugadorMapper.toProfileResponse(any(Player.class))).thenReturn(expectedResponse);
 
     UpdateProfileRequestDTO request = new UpdateProfileRequestDTO("NuevoNombre", null, null, "NuevoAlias");
 
@@ -280,7 +280,7 @@ class JugadorServiceTest {
   @Test
   void updateProfileFailsIfEmailTakenByOther() {
     // GIVEN
-    Jugador jugador = new Jugador(1, "Juan", "P", "juan@test.com", "pass", "juan");
+    Player jugador = new Player(1, "Juan", "P", "juan@test.com", "pass", "juan");
     when(jugadorRepository.findByEmail("juan@test.com")).thenReturn(Optional.of(jugador));
 
     when(jugadorRepository.existsByEmailAndIdNot("ocupado@test.com", 1)).thenReturn(true);
@@ -299,7 +299,7 @@ class JugadorServiceTest {
   void changePasswordSuccess() {
     // GIVEN
     String email = "juan@test.com";
-    Jugador jugador = new Jugador(1, "Juan", "P", email, "HASH_OLD", "juan");
+    Player jugador = new Player(1, "Juan", "P", email, "HASH_OLD", "juan");
 
     when(jugadorRepository.findByEmail(email)).thenReturn(Optional.of(jugador));
     when(passwordEncoder.matches("OldPass", "HASH_OLD")).thenReturn(true);
@@ -329,7 +329,7 @@ class JugadorServiceTest {
   void deleteByEmailDeletesUserWhenExists() {
     // GIVEN
     String email = "juan@correo.com";
-    Jugador jugador = new Jugador(1, "Juan", "Pérez", email, "HASH", "juanito");
+    Player jugador = new Player(1, "Juan", "Pérez", email, "HASH", "juanito");
 
     when(jugadorRepository.findByEmail(email)).thenReturn(Optional.of(jugador));
 
@@ -356,7 +356,7 @@ class JugadorServiceTest {
     assertEquals("Usuario no encontrado", ex.getReason());
 
     verify(jugadorRepository).findByEmail(email);
-    verify(jugadorRepository, never()).delete(any(Jugador.class));
+    verify(jugadorRepository, never()).delete(any(Player.class));
   }
 
 }

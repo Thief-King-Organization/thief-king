@@ -1,6 +1,6 @@
 package com.example.thief_king.model.enums;
 
-public enum Palo {
+public enum Suit {
     VERDE,
     MORADO,
     AMARILLO,

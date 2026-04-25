@@ -1,14 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createStompClient } from "../realtime/stompClient";
-import { getTableState, type RoundEventDTO, type TableStateDTO } from "../services/game";
+import { makeBet, getTableState, type RoundEventDTO, type TableStateDTO, type BetUpdateEventDTO } from "../services/game";
+
+type UiPhase = "IDLE" | "SHUFFLING" | "HAND_PREVIEW" | "BETTING" | "GAMEPLAY";
 
 export function useGame(gameId: number) {
   const [tableState, setTableState] = useState<TableStateDTO | null>(null);
   const [loading, setLoading] = useState(true);
   const [roundEvent, setRoundEvent] = useState<RoundEventDTO | null>(null);
-  const [bettingPhaseJustStarted, setBettingPhaseJustStarted] = useState(false);
-  
-  const bettingTimeoutRef = useRef<number | null>(null);
+  const [submittingBet, setSubmittingBet] = useState(false);
+  const [betEvent, setBetEvent] = useState<BetUpdateEventDTO | null>(null);
+  const [uiPhase, setUiPhase] = useState<UiPhase>("IDLE");
+
+  const previewTimeoutRef = useRef<number | null>(null);
+
+  const clearTimers = () => {
+    if (previewTimeoutRef.current) {
+      window.clearTimeout(previewTimeoutRef.current);
+      previewTimeoutRef.current = null;
+    }
+  };
 
   const loadState = useCallback(async () => {
     try {
@@ -18,6 +29,19 @@ export function useGame(gameId: number) {
       setLoading(false);
     }
   }, [gameId]);
+
+  const makeBetAction = useCallback(
+    async (bet: number) => {
+      setSubmittingBet(true);
+
+      try {
+        await makeBet(gameId, { bet });
+      } finally {
+        setSubmittingBet(false);
+      }
+    },
+    [gameId]
+  );
 
   useEffect(() => {
     void loadState();
@@ -31,30 +55,61 @@ export function useGame(gameId: number) {
         const event: RoundEventDTO = JSON.parse(msg.body);
         setRoundEvent(event);
 
-        if (event.fase === "DEALT" || event.fase === "BIDS") {
+        clearTimers();
+
+        if (event.fase === "SHUFFLING") {
+          setUiPhase("SHUFFLING");
+          return;
+        }
+
+        if (event.fase === "DEALT") {
           await loadState();
+          setUiPhase("HAND_PREVIEW");
+
+          previewTimeoutRef.current = window.setTimeout(() => {
+            setUiPhase((current) => (current === "HAND_PREVIEW" ? "BETTING" : current));
+          }, 2800);
+
+          return;
         }
 
-        if (event.fase === "BIDS") {
-          setBettingPhaseJustStarted(true);
+        if (event.fase === "BETS") {
+          await loadState();
 
-          if (bettingTimeoutRef.current) {
-            window.clearTimeout(bettingTimeoutRef.current);
-          }
+          setUiPhase((current) => {
+            if (current === "SHUFFLING" || current === "HAND_PREVIEW") {
+              return "HAND_PREVIEW";
+            }
+            return "BETTING";
+          });
 
-          bettingTimeoutRef.current = window.setTimeout(() => {
-            setBettingPhaseJustStarted(false);
-          }, 4500);
+          previewTimeoutRef.current = window.setTimeout(() => {
+            setUiPhase("BETTING");
+          }, 2800);
+
+          return;
         }
+
+        if (event.fase === "GAMEPLAY") {
+          await loadState();
+          setUiPhase("GAMEPLAY");
+          return;
+        }
+
+        await loadState();
+      });
+
+      client.subscribe(`/topic/game/${gameId}/bets`, async (msg) => {
+        const event: BetUpdateEventDTO = JSON.parse(msg.body);
+        setBetEvent(event);
+        await loadState();
       });
     };
 
     client.activate();
 
     return () => {
-      if (bettingTimeoutRef.current) {
-        window.clearTimeout(bettingTimeoutRef.current);
-      }
+      clearTimers();
       client.deactivate();
     };
   }, [gameId, loadState]);
@@ -63,7 +118,10 @@ export function useGame(gameId: number) {
     tableState,
     loading,
     roundEvent,
-    bettingPhaseJustStarted,
+    betEvent,
+    uiPhase,
+    submittingBet,
+    makeBetAction,
     reload: loadState,
   };
 }

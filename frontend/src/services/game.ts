@@ -16,7 +16,21 @@ export type HandDTO = {
 export type RoundEventDTO = {
     gameId: number;
     ronda: number;
-    fase: "SHUFFLING" | "DEALT" | "BIDS";
+    fase: "SHUFFLING" | "DEALT" | "BETS" | "GAMEPLAY";
+};
+
+export type BetDTO = {
+  bet: number;
+};
+
+export type BetUpdateEventDTO = {
+  gameId: number;
+  roundNumber: number;
+  phase: "BETS" | "GAMEPLAY";
+  currentTurn: number | null;
+  lastPlayerIndex: number;
+  lastBetAmount: number;
+  bets: Record<number, number>;
 };
 
 export type PlayerTableStateDTO = {
@@ -75,4 +89,31 @@ export async function getTableState(gameId: number): Promise<TableStateDTO> {
     }
 
     return response.json();
+}
+
+export async function makeBet(gameId: number, dto: BetDTO): Promise<void> {
+    const token = localStorage.getItem("token");
+    const response = await fetch(`http://localhost:8080/api/games/${gameId}/bet`, {
+        method: "POST",
+        headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+            },
+        body: JSON.stringify(dto),
+    });
+
+    if (!response.ok) {
+        let message = "No se pudo realizar la apuesta";
+
+        try {
+          const errorBody = await response.json();
+          if (typeof errorBody?.message === "string") {
+            message = errorBody.message;
+          }
+        } catch {
+          // Ignore parsing errors and keep fallback message
+        }
+
+        throw new Error(message);
+    }
 }

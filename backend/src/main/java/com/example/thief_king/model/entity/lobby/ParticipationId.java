@@ -11,7 +11,7 @@ import java.io.Serializable;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class ParticipacionId implements Serializable {
-    private Integer jugadorId;
-    private Long partidaId;
+public class ParticipationId implements Serializable {
+    private Integer playerId;
+    private Long gameId;
 }

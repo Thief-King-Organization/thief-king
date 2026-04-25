@@ -2,8 +2,8 @@ package com.example.thief_king.service;
 
 import org.springframework.stereotype.Service;
 
-import com.example.thief_king.model.entity.lobby.Participacion;
-import com.example.thief_king.model.entity.lobby.ParticipacionId;
+import com.example.thief_king.model.entity.lobby.Participation;
+import com.example.thief_king.model.entity.lobby.ParticipationId;
 import com.example.thief_king.repository.ParticipacionRepository;
 
 import org.springframework.transaction.annotation.Transactional;
@@ -19,32 +19,32 @@ public class ParticipacionService {
     }
 
     @Transactional
-    public void save(Participacion participacion){
+    public void save(Participation participacion){
       participacionRepository.save(participacion);
     }
 
     @Transactional
     public long countByPartidaId(Long partidaId){
-      return participacionRepository.countByPartidaId(partidaId);
+      return participacionRepository.countByGameId(partidaId);
     }
 
     @Transactional(readOnly = true)
-    public Participacion findFirstByPartidaId(Long partidaId){
-      return participacionRepository.findFirstByPartidaId(partidaId);
+    public Participation findFirstByPartidaId(Long partidaId){
+      return participacionRepository.findFirstByGameId(partidaId);
     }
 
     @Transactional(readOnly = true)
-    public List<Participacion> findAllByPartidaId(Long partidaId){
-      return participacionRepository.findAllByPartidaId(partidaId);
+    public List<Participation> findAllByPartidaId(Long partidaId){
+      return participacionRepository.findAllByGameId(partidaId);
     }
 
     @Transactional
-    public void deleteById(ParticipacionId id){
+    public void deleteById(ParticipationId id){
       participacionRepository.deleteById(id);
     }
 
     @Transactional
-    public Boolean existsById(ParticipacionId id){
+    public Boolean existsById(ParticipationId id){
       return participacionRepository.existsById(id);
     }
 

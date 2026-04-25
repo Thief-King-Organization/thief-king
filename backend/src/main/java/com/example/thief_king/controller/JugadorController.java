@@ -1,11 +1,11 @@
 package com.example.thief_king.controller;
 
-import com.example.thief_king.model.entity.rol.Jugador;
+import com.example.thief_king.model.entity.rol.Player;
 import com.example.thief_king.mapper.JugadorMapper;
 import com.example.thief_king.model.dto.ChangePasswordRequestDTO;
 import com.example.thief_king.model.dto.ProfileResponseDTO;
 import com.example.thief_king.model.dto.UpdateProfileRequestDTO;
-import com.example.thief_king.service.JugadorService; 
+import com.example.thief_king.service.PlayerService; 
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -18,17 +18,17 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/player")
 public class JugadorController {
 
-    private final JugadorService jugadorService;
+    private final PlayerService jugadorService;
     private final JugadorMapper jugadorMapper;
 
-    public JugadorController(JugadorService jugadorService, JugadorMapper jugadorMapper) {
+    public JugadorController(PlayerService jugadorService, JugadorMapper jugadorMapper) {
         this.jugadorService = jugadorService;
         this.jugadorMapper = jugadorMapper;
     }
 
     @GetMapping("/profile")
     public ResponseEntity<ProfileResponseDTO> getProfile(Authentication authentication) {
-        Jugador jugador = jugadorService.getJugadorByEmail(authentication.getName())
+        Player jugador = jugadorService.getJugadorByEmail(authentication.getName())
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
             
         return ResponseEntity.ok(jugadorMapper.toProfileResponse(jugador));

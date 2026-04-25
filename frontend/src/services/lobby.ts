@@ -23,11 +23,14 @@ export function getLobby(id: number) {
 export function leaveLobby(id: number) {
     return apiFetch<void>(API_ENDPOINTS.LOBBY.LEAVE(id), {
         method: "POST",
+        skipAuthLogout: true,
     });
 }
 
 export function getActiveLobby() {
-    return apiFetch<{ id: number }>(API_ENDPOINTS.LOBBY.ACTIVE);
+    return apiFetch<{ id: number }>(API_ENDPOINTS.LOBBY.ACTIVE, {
+      skipAuthLogout: true,
+    });
 }
 
 export function startGame(id: number) {

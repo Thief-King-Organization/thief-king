@@ -1,17 +1,17 @@
 package com.example.thief_king.repository;
 
-import com.example.thief_king.model.entity.lobby.Participacion;
-import com.example.thief_king.model.entity.lobby.ParticipacionId;
+import com.example.thief_king.model.entity.lobby.Participation;
+import com.example.thief_king.model.entity.lobby.ParticipationId;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
-public interface ParticipacionRepository extends JpaRepository<Participacion, ParticipacionId> {
-  long countByPartidaId(Long partidaId);
+public interface ParticipacionRepository extends JpaRepository<Participation, ParticipationId> {
+  long countByGameId(Long gameId);
 
-  Participacion findFirstByPartidaId(Long partidaId);
+  Participation findFirstByGameId(Long gameId);
 
-  List<Participacion> findAllByPartidaId(Long partidaId);
+  List<Participation> findAllByGameId(Long gameId);
 
-  void deleteByPartidaId(Long partidaId);
+  void deleteByGameId(Long gameId);
 }
