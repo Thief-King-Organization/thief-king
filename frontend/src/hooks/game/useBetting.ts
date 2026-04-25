@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import type { PlayerTableStateDTO, TableStateDTO } from "../services/game";
+import type { PlayerTableStateDTO, TableStateDTO } from "../../services/game";
 
 type UseBettingParams = {
   tableState: TableStateDTO| null;

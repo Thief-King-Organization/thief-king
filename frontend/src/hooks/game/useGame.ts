@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createStompClient } from "../realtime/stompClient";
-import { makeBet, getTableState, type RoundEventDTO, type TableStateDTO, type BetUpdateEventDTO } from "../services/game";
+import { createStompClient } from "../../realtime/stompClient";
+import { makeBet, getTableState, type RoundEventDTO, type TableStateDTO, type BetUpdateEventDTO } from "../../services/game";
 
 type UiPhase = "IDLE" | "SHUFFLING" | "HAND_PREVIEW" | "BETTING" | "GAMEPLAY";
 

@@ -1,44 +1,12 @@
 import { useParams } from "react-router-dom";
 import { useMemo } from "react";
-import { useGame } from "../../hooks/useGame";
+import { useGame } from "../../hooks/game/useGame";
 import "../../styles/game.css";
-import type { PlayerTableStateDTO } from "../../services/game";
-import { getPolygonSeatPositions, type SeatPosition } from "../../utils/game";
+import { getPolygonSeatPositions } from "../../utils/game";
 import { BettingModal } from "../game/BettingModal";
-import { useBetting } from "../../hooks/useBetting";
-
-type RivalProps = {
-  readonly jugador: PlayerTableStateDTO;
-  readonly position: SeatPosition;
-};
-
-
-function Rival({ jugador, position }: RivalProps) {
-  return (
-    <div
-      className="player"
-      style={{
-        left: "50%",
-        top: "50%",
-        transform: `translate(-50%, -50%) translate(${position.x}px, ${position.y}px)`,
-      }}
-    >
-      <div className="cards-back">
-        {Array.from({ length: jugador.cartasRestantes }).map((_, i) => (
-          <div key={`${jugador.jugadorIndex}-card-${i}`} className="card-back" />
-        ))}
-      </div>
-
-      <div className="player-name">
-        <span>{jugador.alias}</span>
-        {jugador.apuesta !== null && (
-          <span className="player-bet-badge">{jugador.apuesta}</span>
-        )}
-      </div>
-
-    </div>
-  );
-}
+import { useBetting } from "../../hooks/game/useBetting";
+import { Rival } from "./Rival";
+import { useTurnBanner } from "../../hooks/game/useTurnBunner";
 
 export default function Game() {
   const { gameId } = useParams();
@@ -62,11 +30,15 @@ export default function Game() {
   }, [tableState]);
 
   const me = orderedPlayers.find((player) => player.esYo) ?? null;
-  const currentPlayer =
-    orderedPlayers.find((player) => player.esTurno) ?? null;
-
+  const currentPlayer = orderedPlayers.find((player) => player.esTurno) ?? null;
   const myIndex = orderedPlayers.findIndex((player) => player.esYo);
-
+  const activePlayerIndex = tableState?.turnoJugadorIndex ?? null;
+  const activePlayer = orderedPlayers.find(player => player.jugadorIndex === activePlayerIndex) || null;
+  const isGameplayPhase = tableState?.faseRonda === "JUEGO";
+  const turnBannerPlayer = useTurnBanner({
+    activePlayer,
+    isGameplayPhase,
+  });
   const rotatedPlayers =
     myIndex >= 0
       ? [
@@ -80,7 +52,7 @@ export default function Game() {
 
   const isBettingPhase = tableState?.faseRonda === "APUESTAS";
   const isMyTurn = Boolean(isBettingPhase && me?.esTurno && me.apuesta === null);
-  
+
   const {
     selectedBet,
     setSelectedBet,
@@ -114,6 +86,13 @@ export default function Game() {
 
   return (
     <div className="game-container">
+
+      {turnBannerPlayer && (
+        <div className="turn-banner">
+          {turnBannerPlayer.esYo ? "Es tu turno ¡Adelante!" : "Es el turno de " + turnBannerPlayer.alias}
+        </div>
+      )}
+
       {showShuffleOverlay && (
         <div className="phase-overlay">
           <div className="phase-overlay-card">
@@ -146,6 +125,7 @@ export default function Game() {
             key={player.jugadorIndex}
             jugador={player}
             position={positions[index]}
+            isActive={player.jugadorIndex === currentPlayer?.jugadorIndex}
           />
         ))}
 
