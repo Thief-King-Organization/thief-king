@@ -725,3 +725,150 @@
     transform: translateX(-50%) translateY(-12px) scale(0.96);
   }
 }
+
+/*C1.8 Botones de jugar cartas -- */
+
+.card-button {
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.card-button:disabled {
+  cursor: not-allowed;
+}
+
+.card-button:disabled .card {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.card-button--selected .card {
+  transform: translateY(-48px) scale(1.18);
+  border: var(--tk-border-magical);
+  box-shadow: var(--tk-glow-gold), -10px 15px 30px rgba(0, 0, 0, 0.9);
+}
+
+.play-card-confirm {
+  position: fixed;
+  left: 50%;
+  bottom: 150px;
+  transform: translateX(-50%);
+  z-index: 70;
+
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  padding: 14px 20px;
+  border-radius: 12px;
+  background: rgba(18, 18, 24, 0.96);
+  border: 2px solid var(--tk-gold-muted);
+  color: var(--tk-text-parchment);
+  box-shadow: var(--tk-glow-gold);
+}
+
+.played-card-player {
+  max-width: 82px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table-played-card {
+  width: 82px;
+  height: auto;
+  border-radius: 6px;
+  border: 1px solid var(--tk-gold-muted);
+  box-shadow: 0 0 20px rgba(200, 169, 81, 0.25);
+}
+
+.played-card-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--tk-text-parchment);
+  font-size: 11px;
+  font-weight: 700;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+}
+
+/* Arrastrar cartas al jugarlas */
+.play-area--drag-over {
+  border-color: var(--tk-gold-bright);
+  background: rgba(200, 169, 81, 0.08);
+  box-shadow:
+    0 0 28px rgba(200, 169, 81, 0.35),
+    inset 0 0 28px rgba(200, 169, 81, 0.18);
+}
+
+.card-button[draggable="true"] {
+  cursor: grab;
+}
+
+.card-button[draggable="true"]:active {
+  cursor: grabbing;
+}
+
+.card-button:disabled {
+  cursor: not-allowed;
+}
+
+.card-button:disabled .card {
+  opacity: 0.55;
+}
+
+/*---------------------------------------*/
+
+/*C1.8 Estilos botones confirmacion cancelacion de jugada */
+.play-card-confirm span {
+  color: var(--tk-text-parchment);
+  font-family: 'Cinzel', serif;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.play-card-button {
+  min-width: 120px;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-family: 'Pirata One', cursive;
+  font-size: 16px;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.play-card-button--confirm {
+  border: 2px solid var(--tk-gold-muted);
+  background: linear-gradient(180deg, #d9bb69 0%, #b8923e 100%);
+  color: #1a1206;
+  box-shadow: var(--tk-glow-gold);
+}
+
+.play-card-button--confirm:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+  box-shadow: 0 0 24px rgba(200, 169, 81, 0.45);
+}
+
+.play-card-button--cancel {
+  border: 1px solid rgba(200, 169, 81, 0.45);
+  background: rgba(10, 10, 12, 0.88);
+  color: var(--tk-text-parchment);
+}
+
+.play-card-button--cancel:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--tk-gold-bright);
+  box-shadow: 0 0 18px rgba(200, 169, 81, 0.25);
+}
+
+.play-card-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}

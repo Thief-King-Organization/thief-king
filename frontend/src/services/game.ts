@@ -49,10 +49,15 @@ export type TableStateDTO = {
   gameId: number;
   ronda: number;
   faseRonda: string | null;
+  bazaActual: number | null;
   turnoJugadorIndex: number | null;
   liderJugadorIndex: number | null;
   jugadores: PlayerTableStateDTO[];
   miMano: CardDTO[];
+};
+
+export type PlayCardDTO = {
+  cardId: number;
 };
 
 export async function getMyHand(gameId: number): Promise<HandDTO> {
@@ -104,6 +109,33 @@ export async function makeBet(gameId: number, dto: BetDTO): Promise<void> {
 
     if (!response.ok) {
         let message = "No se pudo realizar la apuesta";
+
+        try {
+          const errorBody = await response.json();
+          if (typeof errorBody?.message === "string") {
+            message = errorBody.message;
+          }
+        } catch {
+          // Ignore parsing errors and keep fallback message
+        }
+
+        throw new Error(message);
+    }
+}
+
+export async function playCard(gameId: number, dto: PlayCardDTO): Promise<void> {
+    const token = localStorage.getItem("token");
+    const response = await fetch(`http://localhost:8080/api/games/${gameId}/play-card`, {
+        method: "POST",
+        headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+            },
+        body: JSON.stringify(dto),
+    });
+
+    if (!response.ok) {
+        let message = "No se pudo jugar la carta";
 
         try {
           const errorBody = await response.json();

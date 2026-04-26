@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useGame } from "../../hooks/game/useGame";
 import "../../styles/game.css";
 import { getPolygonSeatPositions } from "../../utils/game";
@@ -7,6 +7,8 @@ import { BettingModal } from "../game/BettingModal";
 import { useBetting } from "../../hooks/game/useBetting";
 import { Rival } from "./Rival";
 import { useTurnBanner } from "../../hooks/game/useTurnBunner";
+import { usePlayingCard } from "../../hooks/game/usePlayingCard";
+import type { CardDTO } from "../../services/game";
 
 export default function Game() {
   const { gameId } = useParams();
@@ -19,6 +21,8 @@ export default function Game() {
     submittingBet,
     makeBetAction,
     betEvent,
+    submittingPlayCard,
+    playCardAction,
   } = useGame(numericGameId);
 
   const orderedPlayers = useMemo(() => {
@@ -35,10 +39,7 @@ export default function Game() {
   const activePlayerIndex = tableState?.turnoJugadorIndex ?? null;
   const activePlayer = orderedPlayers.find(player => player.jugadorIndex === activePlayerIndex) || null;
   const isGameplayPhase = tableState?.faseRonda === "JUEGO";
-  const turnBannerPlayer = useTurnBanner({
-    activePlayer,
-    isGameplayPhase,
-  });
+  const turnBannerPlayer = useTurnBanner({ activePlayer, isGameplayPhase });
   const rotatedPlayers =
     myIndex >= 0
       ? [
@@ -75,6 +76,54 @@ export default function Game() {
   const showShuffleOverlay = uiPhase === "SHUFFLING";
   const showHandPreviewOverlay = uiPhase === "HAND_PREVIEW";
   const showBettingModal = isBettingPhase && uiPhase === "BETTING";
+
+  const {
+    selectedCard,
+    playError,
+    canPlayCard,
+    selectCard,
+    cancelSelectedCard,
+    confirmPlayCard,
+  } = usePlayingCard({
+    tableState,
+    me,
+    isGameplayPhase,
+    submittingPlayCard,
+    playCardAction,
+  });
+
+  const [isDraggingOverPlayArea, setIsDraggingOverPlayArea] = useState(false);
+
+  const handleCardDragStart = (event: React.DragEvent<HTMLButtonElement>, card: CardDTO) => {
+    if (!canPlayCard) return;
+
+    event.dataTransfer.setData("cardId", String(card.id));
+  };
+
+  const handlePlayAreaDragOver = (event: React.DragEvent<HTMLDivElement>) => {
+    if (!canPlayCard) return;
+
+    event.preventDefault();
+    setIsDraggingOverPlayArea(true);
+  };
+
+  const handlePlayAreaDragLeave = () => {
+    setIsDraggingOverPlayArea(false);
+  };
+
+  const handlePlayAreaDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDraggingOverPlayArea(false);
+
+    if (!canPlayCard || !tableState) return;
+
+    const cardId = Number(event.dataTransfer.getData("cardId"));
+    const droppedCard = tableState.miMano.find((card) => card.id === cardId);
+
+    if (!droppedCard) return;
+
+    selectCard(droppedCard);
+  };
 
   if (loading || !tableState) {
     return (
@@ -118,7 +167,12 @@ export default function Game() {
       </div>
 
       <div className="table">
-        <div className="play-area" />
+        <div
+          className={`play-area ${isDraggingOverPlayArea ? "play-area--drag-over" : ""}`}
+          onDragOver={handlePlayAreaDragOver}
+          onDragLeave={handlePlayAreaDragLeave}
+          onDrop={handlePlayAreaDrop}
+        />
 
         {rivals.map((player, index) => (
           <Rival
@@ -131,14 +185,41 @@ export default function Game() {
 
         <div className="my-hand">
           {tableState.miMano.map((card) => (
-            <img
+            <button
               key={card.id}
-              className="card"
-              src={`/cards/${card.tipoId}.png`}
-              alt={`Card ${card.tipoId}`}
-            />
+              type="button"
+              className={`card-button ${
+                selectedCard?.id === card.id ? "card-button--selected" : ""
+              }`}
+              onClick={() => selectCard(card)}
+              draggable={canPlayCard}
+              onDragStart={(event) => handleCardDragStart(event, card)}
+              disabled={!canPlayCard}
+            >
+              <img
+                className="card"
+                src={`/cards/${card.tipoId}.png`}
+                alt={`Card ${card.tipoId}`}
+              />
+            </button>
           ))}
         </div>
+
+        {selectedCard && (
+          <div className="play-card-confirm">
+            <span>¿Jugar esta carta?</span>
+
+            <button type="button" className="play-card-button play-card-button--confirm" 
+                onClick={confirmPlayCard} disabled={submittingPlayCard}>
+              {submittingPlayCard ? "Jugando..." : "Jugar carta"}
+            </button>
+            
+            <button type="button" className="play-card-button play-card-button--cancel" 
+                onClick={cancelSelectedCard}>
+              Cancelar
+            </button>
+          </div>
+        )}
 
         {me && (
           <div className={`my-seat ${me.esTurno ? "my-seat--active" : ""}`}>
@@ -172,6 +253,7 @@ export default function Game() {
       )}
 
       {betError && <div className="bet-error-banner">{betError}</div>}
+      {playError && <div className="bet-error-banner">{playError}</div>}
     </div>
   );
 }

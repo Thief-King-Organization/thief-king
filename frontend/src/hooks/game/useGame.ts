@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createStompClient } from "../../realtime/stompClient";
-import { makeBet, getTableState, type RoundEventDTO, type TableStateDTO, type BetUpdateEventDTO } from "../../services/game";
+import { makeBet, getTableState, type RoundEventDTO, type TableStateDTO, type BetUpdateEventDTO, playCard } from "../../services/game";
 
 type UiPhase = "IDLE" | "SHUFFLING" | "HAND_PREVIEW" | "BETTING" | "GAMEPLAY";
 
@@ -13,6 +13,7 @@ export function useGame(gameId: number) {
   const [uiPhase, setUiPhase] = useState<UiPhase>("IDLE");
 
   const previewTimeoutRef = useRef<number | null>(null);
+  const [submittingPlayCard, setSubmittingPlayCard] = useState(false);
 
   const clearTimers = () => {
     if (previewTimeoutRef.current) {
@@ -38,6 +39,19 @@ export function useGame(gameId: number) {
         await makeBet(gameId, { bet });
       } finally {
         setSubmittingBet(false);
+      }
+    },
+    [gameId]
+  );
+
+  const playCardAction = useCallback(
+    async (cardId: number) => {
+      setSubmittingPlayCard(true);
+
+      try {
+        await playCard(gameId, { cardId });
+      } finally {
+        setSubmittingPlayCard(false);
       }
     },
     [gameId]
@@ -104,6 +118,10 @@ export function useGame(gameId: number) {
         setBetEvent(event);
         await loadState();
       });
+
+      client.subscribe(`/topic/table/${gameId}`, async () => {
+        await loadState();
+      });
     };
 
     client.activate();
@@ -122,6 +140,8 @@ export function useGame(gameId: number) {
     uiPhase,
     submittingBet,
     makeBetAction,
+    submittingPlayCard,
+    playCardAction,
     reload: loadState,
   };
 }

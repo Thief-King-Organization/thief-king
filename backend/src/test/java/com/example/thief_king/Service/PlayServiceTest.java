@@ -1,0 +1,339 @@
+package com.example.thief_king.service;
+
+import com.example.thief_king.model.entity.partida.*;
+import com.example.thief_king.model.entity.records.PlayerOnGame;
+import com.example.thief_king.model.entity.rol.Player;
+import com.example.thief_king.model.enums.GameStateEnum;
+import com.example.thief_king.model.enums.roundPhase;
+import com.example.thief_king.repository.PartidaRepository;
+import com.example.thief_king.service.game.PlayService;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class PlayServiceTest {
+
+  @Mock private GameService gameService;
+  @Mock private PlayerService playerService;
+  @Mock private GameStateManager gameStateManager;
+  @Mock private GameEventPublisher gameEventPublisher;
+  @Mock private GameStateValidator gameStateValidator;
+  @Mock private PartidaRepository partidaRepository;
+
+  @InjectMocks
+  private PlayService playService;
+
+  private static final String PLAYER_EMAIL = "player@test.com";
+  private static final Long GAME_ID = 100L;
+  private static final int PLAYER_ID = 2;
+
+  // ─────────────────────────────────────────────
+  // playCard - 404 / 409 / 500
+  // ─────────────────────────────────────────────
+
+  @Test
+  void playCardFailsIfCardNotInHand() {
+    Game game = createGame();
+    Player player = createPlayer();
+
+    Round round = createPlayingRound();
+    round.setHands(List.of(
+        hand(),
+        hand()
+    ));
+
+    GameState state = createGameState(round);
+
+    when(gameService.findById(GAME_ID)).thenReturn(game);
+    when(playerService.getByEmail(PLAYER_EMAIL)).thenReturn(player);
+    when(gameStateManager.getGame(GAME_ID)).thenReturn(state);
+    when(gameService.findPlayerIndex(state, PLAYER_ID)).thenReturn(1);
+
+    doNothing().when(gameStateValidator).validateGameInProgress(game);
+    doNothing().when(gameStateValidator).validateRoundInPlayingPhase(round);
+    doNothing().when(gameStateValidator).validatePlayerTurn(round, 1);
+    when(gameStateValidator.getCurrentRoundOrThrow(state)).thenReturn(round);
+
+    ResponseStatusException ex = assertThrows(
+        ResponseStatusException.class,
+        () -> playService.playCard(PLAYER_EMAIL, GAME_ID, 999)
+    );
+
+    assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+  }
+
+  @Test
+  void playCardFailsIfNoCurrentTrick() {
+    Game game = createGame();
+    Player player = createPlayer();
+
+    Round round = createPlayingRound();
+    round.setCurrentTrick(null);
+
+    round.setHands(List.of(
+        hand(),
+        hand(card(10))
+    ));
+
+    GameState state = createGameState(round);
+
+    when(gameService.findById(GAME_ID)).thenReturn(game);
+    when(playerService.getByEmail(PLAYER_EMAIL)).thenReturn(player);
+    when(gameStateManager.getGame(GAME_ID)).thenReturn(state);
+    when(gameService.findPlayerIndex(state, PLAYER_ID)).thenReturn(1);
+
+    doNothing().when(gameStateValidator).validateGameInProgress(game);
+    doNothing().when(gameStateValidator).validateRoundInPlayingPhase(round);
+    doNothing().when(gameStateValidator).validatePlayerTurn(round, 1);
+    when(gameStateValidator.getCurrentRoundOrThrow(state)).thenReturn(round);
+
+    ResponseStatusException ex = assertThrows(
+        ResponseStatusException.class,
+        () -> playService.playCard(PLAYER_EMAIL, GAME_ID, 10)
+    );
+
+    assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, ex.getStatusCode());
+  }
+
+  @Test
+  void playCardFailsIfAlreadyPlayedThisTrick() {
+    Game game = createGame();
+    Player player = createPlayer();
+
+    Trick trick = Trick.builder()
+        .turn(1)
+        .leader(0)
+        .isClosed(false)
+        .plays(new ArrayList<>())
+        .build();
+
+    trick.getPlays().add(
+        Play.builder()
+            .order(0)
+            .playerIndex(1)
+            .playedCard(card(1))
+            .build()
+    );
+
+    Round round = createPlayingRound();
+    round.setCurrentTrick(trick);
+    round.setHands(List.of(hand(), hand(card(10))));
+
+    GameState state = createGameState(round);
+
+    when(gameService.findById(GAME_ID)).thenReturn(game);
+    when(playerService.getByEmail(PLAYER_EMAIL)).thenReturn(player);
+    when(gameStateManager.getGame(GAME_ID)).thenReturn(state);
+    when(gameService.findPlayerIndex(state, PLAYER_ID)).thenReturn(1);
+
+    doNothing().when(gameStateValidator).validateGameInProgress(game);
+    doNothing().when(gameStateValidator).validateRoundInPlayingPhase(round);
+    doNothing().when(gameStateValidator).validatePlayerTurn(round, 1);
+    when(gameStateValidator.getCurrentRoundOrThrow(state)).thenReturn(round);
+
+    ResponseStatusException ex = assertThrows(
+        ResponseStatusException.class,
+        () -> playService.playCard(PLAYER_EMAIL, GAME_ID, 10)
+    );
+
+    assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+  }
+
+  // ─────────────────────────────────────────────
+  // Success
+  // ─────────────────────────────────────────────
+
+  @Test
+  void playCardRemovesCardAndAdvancesTurn() {
+    Game game = createGame();
+    Player player = createPlayer();
+
+    Trick trick = emptyTrick(1);
+
+    Round round = createPlayingRound();
+    round.setTurn(1);
+    round.setCurrentTrick(trick);
+    round.setHands(List.of(
+        hand(card(5)),
+        hand(card(10))
+    ));
+
+    GameState state = createGameState(round);
+
+    when(gameService.findById(GAME_ID)).thenReturn(game);
+    when(playerService.getByEmail(PLAYER_EMAIL)).thenReturn(player);
+    when(gameStateManager.getGame(GAME_ID)).thenReturn(state);
+    when(gameService.findPlayerIndex(state, PLAYER_ID)).thenReturn(1);
+
+    doNothing().when(gameStateValidator).validateGameInProgress(game);
+    doNothing().when(gameStateValidator).validateRoundInPlayingPhase(round);
+    doNothing().when(gameStateValidator).validatePlayerTurn(round, 1);
+    when(gameStateValidator.getCurrentRoundOrThrow(state)).thenReturn(round);
+
+    playService.playCard(PLAYER_EMAIL, GAME_ID, 10);
+
+    assertEquals(0, round.getHands().get(1).getCards().size());
+    assertEquals(1, trick.getPlays().size());
+    assertEquals(0, round.getTurn());
+
+    verify(gameEventPublisher).publishTableStateChanged(GAME_ID);
+  }
+
+  @Test
+  void playCardCompletesTrickAndMovesToNextTrick() {
+    Game game = createGame();
+    Player player = createPlayer();
+
+    Trick trick = emptyTrick(1);
+
+    trick.getPlays().add(
+        Play.builder()
+            .order(0)
+            .playerIndex(0)
+            .playedCard(card(5))
+            .build()
+    );
+
+    Round round = createPlayingRound();
+    round.setRoundNumber(2);
+    round.setTurn(1);
+    round.setCurrentTrick(trick);
+    round.setHands(List.of(
+        hand(),
+        hand(card(10))
+    ));
+
+    GameState state = createGameState(round);
+
+    when(gameService.findById(GAME_ID)).thenReturn(game);
+    when(playerService.getByEmail(PLAYER_EMAIL)).thenReturn(player);
+    when(gameStateManager.getGame(GAME_ID)).thenReturn(state);
+    when(gameService.findPlayerIndex(state, PLAYER_ID)).thenReturn(1);
+
+    doNothing().when(gameStateValidator).validateGameInProgress(game);
+    doNothing().when(gameStateValidator).validateRoundInPlayingPhase(round);
+    doNothing().when(gameStateValidator).validatePlayerTurn(round, 1);
+    when(gameStateValidator.getCurrentRoundOrThrow(state)).thenReturn(round);
+
+    playService.playCard(PLAYER_EMAIL, GAME_ID, 10);
+
+    assertNotNull(round.getCurrentTrick());
+    assertEquals(2, round.getCurrentTrick().getTurn());
+    assertEquals(roundPhase.JUEGO, round.getRoundPhase());
+  }
+
+  @Test
+  void playCardEndsRoundAfterLastTrick() {
+    Game game = createGame();
+    Player player = createPlayer();
+
+    Trick trick = emptyTrick(1);
+
+    trick.getPlays().add(
+        Play.builder()
+            .order(0)
+            .playerIndex(0)
+            .playedCard(card(5))
+            .build()
+    );
+
+    Round round = createPlayingRound();
+    round.setRoundNumber(1);
+    round.setTurn(1);
+    round.setCurrentTrick(trick);
+    round.setHands(List.of(
+        hand(),
+        hand(card(10))
+    ));
+
+    GameState state = createGameState(round);
+
+    when(gameService.findById(GAME_ID)).thenReturn(game);
+    when(playerService.getByEmail(PLAYER_EMAIL)).thenReturn(player);
+    when(gameStateManager.getGame(GAME_ID)).thenReturn(state);
+    when(gameService.findPlayerIndex(state, PLAYER_ID)).thenReturn(1);
+
+    doNothing().when(gameStateValidator).validateGameInProgress(game);
+    doNothing().when(gameStateValidator).validateRoundInPlayingPhase(round);
+    doNothing().when(gameStateValidator).validatePlayerTurn(round, 1);
+    when(gameStateValidator.getCurrentRoundOrThrow(state)).thenReturn(round);
+
+    playService.playCard(PLAYER_EMAIL, GAME_ID, 10);
+
+    assertEquals(roundPhase.PUNTUACION, round.getRoundPhase());
+    assertNull(round.getCurrentTrick());
+    assertNull(round.getTurn());
+  }
+
+  // ─────────────────────────────────────────────
+  // Helpers
+  // ─────────────────────────────────────────────
+
+  private Game createGame() {
+    return Game.builder()
+        .id(GAME_ID)
+        .estado(GameStateEnum.EN_CURSO)
+        .build();
+  }
+
+  private Player createPlayer() {
+    Player p = new Player();
+    p.setId(PLAYER_ID);
+    p.setEmail(PLAYER_EMAIL);
+    return p;
+  }
+
+  private GameState createGameState(Round round) {
+    return GameState.builder()
+        .gameId(GAME_ID)
+        .roundNumber(round.getRoundNumber())
+        .players(List.of(
+            new PlayerOnGame(1, "host", 0),
+            new PlayerOnGame(PLAYER_ID, "player", 1)
+        ))
+        .currentRound(round)
+        .build();
+  }
+
+  private Round createPlayingRound() {
+    return Round.builder()
+        .roundNumber(1)
+        .roundPhase(roundPhase.JUEGO)
+        .turn(1)
+        .leader(0)
+        .wonTricks(new HashMap<>())
+        .build();
+  }
+
+  private Trick emptyTrick(int turn) {
+    return Trick.builder()
+        .turn(turn)
+        .leader(0)
+        .isClosed(false)
+        .plays(new ArrayList<>())
+        .build();
+  }
+
+  private Hand hand(Card... cards) {
+    return Hand.builder()
+        .cards(new ArrayList<>(Arrays.asList(cards)))
+        .build();
+  }
+
+  private Card card(int id) {
+    return Card.builder()
+        .id(id)
+        .build();
+  }
+}
