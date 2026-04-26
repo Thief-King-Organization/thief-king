@@ -750,6 +750,7 @@
   box-shadow: var(--tk-glow-gold), -10px 15px 30px rgba(0, 0, 0, 0.9);
 }
 
+/* Confirmar jugada */
 .play-card-confirm {
   position: fixed;
   left: 50%;
@@ -769,6 +770,7 @@
   box-shadow: var(--tk-glow-gold);
 }
 
+/* C1.13 Mostrar cartas jugadas */
 .played-card-player {
   max-width: 82px;
   overflow: hidden;

@@ -125,6 +125,11 @@ export default function Game() {
     selectCard(droppedCard);
   };
 
+  const lastPlayerPlayed =
+  [...orderedPlayers]
+    .reverse()
+    .find((player) => player.cartaEnMesa) ?? null;
+
   if (loading || !tableState) {
     return (
       <div className="game-loading-container">
@@ -172,7 +177,21 @@ export default function Game() {
           onDragOver={handlePlayAreaDragOver}
           onDragLeave={handlePlayAreaDragLeave}
           onDrop={handlePlayAreaDrop}
-        />
+        >
+          {lastPlayerPlayed && (
+            <div className="played-card-slot">
+              <img
+                className="table-played-card"
+                src={`/cards/${lastPlayerPlayed.cartaEnMesa!.tipoId}.png`}
+                alt={`Carta jugada por ${lastPlayerPlayed.alias}`}
+              />
+
+              <span className="played-card-player">
+                {lastPlayerPlayed.esYo ? "Tú" : lastPlayerPlayed.alias}
+              </span>
+            </div>
+          )}
+        </div>
 
         {rivals.map((player, index) => (
           <Rival
