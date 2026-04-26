@@ -11,6 +11,8 @@ import com.example.thief_king.model.dto.game.TableStateDTO;
 import com.example.thief_king.model.entity.partida.Game;
 import com.example.thief_king.service.BetService;
 import com.example.thief_king.service.GameService;
+import com.example.thief_king.service.game.PlayService;
+
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -26,10 +28,12 @@ public class GameController {
 
   private final GameService gameService;
   private final BetService betService;
+  private final PlayService playService;
 
-  public GameController(GameService gameService, BetService betService) {
+  public GameController(GameService gameService, BetService betService, PlayService playService) {
     this.gameService = gameService;
     this.betService = betService;
+    this.playService = playService;
   }
 
   @PostMapping
@@ -129,6 +133,20 @@ public class GameController {
     }
     int betAmount = body.get("bet");
     betService.makeBet(authentication.getName(), id, new BetDTO(betAmount));
+    return ResponseEntity.ok().build();
+  }
+
+  @PostMapping("/{id}/play-card")
+  public ResponseEntity<Void> playCard(
+      Authentication authentication,
+      @PathVariable Long id,
+      @RequestBody Map<String, Integer> body
+  ) {
+    if (!body.containsKey("cardId")) {
+      return ResponseEntity.badRequest().build();
+    }
+    int cardId = body.get("cardId");
+    playService.playCard(authentication.getName(), id, cardId);
     return ResponseEntity.ok().build();
   }
 }

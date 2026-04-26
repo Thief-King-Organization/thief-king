@@ -53,4 +53,9 @@ public class GameEventPublisher {
   public void betUpdate(BetUpdateEventDTO event) {
     messaging.convertAndSend("/topic/game/" + event.gameId() + "/bets", event);
   }
+
+  public void publishTableStateChanged(Long gameId) {
+    Object payload = Map.of("gameId", gameId);
+    messaging.convertAndSend("/topic/table/" + gameId, payload);
+  }
 }

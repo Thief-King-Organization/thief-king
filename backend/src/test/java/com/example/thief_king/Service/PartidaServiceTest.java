@@ -850,6 +850,7 @@ class PartidaServiceTest {
 
     @SuppressWarnings("unchecked")
     ArgumentCaptor<List<PlayerOnGame>> playersCaptor = ArgumentCaptor.forClass(List.class);
+    @SuppressWarnings("unchecked")
     ArgumentCaptor<List<CardType>> cardTypesCaptor = ArgumentCaptor.forClass(List.class);
 
     verify(gameStateManager).crearJuego(eq(gameId), playersCaptor.capture(), cardTypesCaptor.capture());
@@ -1062,8 +1063,8 @@ class PartidaServiceTest {
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
         () -> partidaService.getMyHand(HOST_EMAIL, gameId));
 
-    assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
-    assertEquals("No perteneces a esta partida", ex.getReason());
+    assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+    assertEquals("El jugador no pertenece a esta partida", ex.getReason());
   }
 
   @Test

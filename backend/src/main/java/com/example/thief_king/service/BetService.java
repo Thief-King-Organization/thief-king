@@ -1,5 +1,6 @@
 package com.example.thief_king.service;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -12,11 +13,12 @@ import com.example.thief_king.model.dto.game.BetUpdateEventDTO;
 import com.example.thief_king.model.entity.partida.Game;
 import com.example.thief_king.model.entity.partida.GameState;
 import com.example.thief_king.model.entity.partida.Round;
+import com.example.thief_king.model.entity.partida.Trick;
 import com.example.thief_king.model.entity.rol.Player;
 import com.example.thief_king.model.enums.GameStateEnum;
 import com.example.thief_king.model.enums.roundPhase;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class BetService {
@@ -25,32 +27,35 @@ public class BetService {
   private final PlayerService playerService;
   private final GameStateManager gameStateManager;
   private final GameEventPublisher gameEventPublisher;
+  private final GameStateValidator gameStateValidator;
 
   public BetService(
-    GameService gameService,
-    PlayerService playerService,
-    GameStateManager gameStateManager,
-    GameEventPublisher gameEventPublisher
-) {
-  this.gameService = gameService;
-  this.playerService = playerService;
-  this.gameStateManager = gameStateManager;
-  this.gameEventPublisher = gameEventPublisher;
-}
+      GameService gameService,
+      PlayerService playerService,
+      GameStateManager gameStateManager,
+      GameEventPublisher gameEventPublisher,
+      GameStateValidator gameStateValidator
+  ) {
+    this.gameService = gameService;
+    this.playerService = playerService;
+    this.gameStateManager = gameStateManager;
+    this.gameEventPublisher = gameEventPublisher;
+    this.gameStateValidator = gameStateValidator;
+  }
 
   @Transactional
   public void makeBet(String email, Long gameId, BetDTO dto) {
     Game game = gameService.findById(gameId);
-    validateGameInProgress(game);
+    gameStateValidator.validateGameInProgress(game);
 
     Player player = playerService.getByEmail(email);
     GameState gameState = gameStateManager.getGame(gameId);
 
-    Round currentRound = getCurrentRoundOrThrow(gameState);
-    validateRoundInBettingPhase(currentRound);
+    Round currentRound = gameStateValidator.getCurrentRoundOrThrow(gameState);
+    gameStateValidator.validateRoundInBettingPhase(currentRound);
 
     Integer playerIndex = gameService.findPlayerIndex(gameState, player.getId());
-    validatePlayerTurn(currentRound, playerIndex);
+    gameStateValidator.validatePlayerTurn(currentRound, playerIndex);
 
     initializeBetsIfNeeded(currentRound);
     validatePlayerHasNotBetYet(currentRound, playerIndex);
@@ -67,34 +72,6 @@ public class BetService {
 
     publishBetUpdate(gameId, currentRound);
     publishRoundPhaseIfNeeded(gameId, currentRound);
-  }
-
-  private void validateGameInProgress(Game game) {
-    if (game.getEstado() != GameStateEnum.EN_CURSO) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "La partida no está en curso");
-    }
-  }
-
-  private Round getCurrentRoundOrThrow(GameState gameState) {
-    Round currentRound = gameState.getCurrentRound();
-
-    if (currentRound == null) {
-      throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "La partida no tiene una ronda activa");
-    }
-
-    return currentRound;
-  }
-
-  private void validateRoundInBettingPhase(Round currentRound) {
-    if (currentRound.getRoundPhase() != roundPhase.APUESTAS) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "La ronda no está en fase de apuestas");
-    }
-  }
-
-  private void validatePlayerTurn(Round currentRound, Integer playerIndex) {
-    if (!playerIndex.equals(currentRound.getTurn())) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "No es tu turno para apostar");
-    }
   }
 
   private void initializeBetsIfNeeded(Round currentRound) {
@@ -142,6 +119,15 @@ public class BetService {
     if (gameStateManager.areAllBetsDone(currentRound, numPlayers)) {
       currentRound.setRoundPhase(roundPhase.JUEGO);
       currentRound.setTurn(currentRound.getLeader());
+
+      currentRound.setCurrentTrick(
+      Trick.builder()
+          .leader(currentRound.getLeader())
+          .turn(1)
+          .isClosed(false)
+          .plays(new ArrayList<>())
+          .build()
+      );
       return;
     }
 
