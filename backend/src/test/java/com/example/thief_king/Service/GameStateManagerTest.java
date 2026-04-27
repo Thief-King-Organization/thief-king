@@ -4,7 +4,7 @@ import com.example.thief_king.model.entity.partida.GameState;
 import com.example.thief_king.model.entity.partida.CardType;
 import com.example.thief_king.model.entity.records.PlayerOnGame;
 import com.example.thief_king.model.enums.CardCategory;
-import com.example.thief_king.model.enums.roundPhase;
+import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.model.enums.Suit;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -80,7 +80,7 @@ class GameStateManagerTest {
   void crearJuegoFaseEsApuestas() {
     GameState estado = gameStateManager.crearJuego(PARTIDA_ID, jugadores, tipoCartas);
 
-    assertEquals(roundPhase.APUESTAS, estado.getCurrentRound().getRoundPhase());
+    assertEquals(RoundPhase.APUESTAS, estado.getCurrentRound().getRoundPhase());
   }
 
   @Test

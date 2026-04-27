@@ -4,7 +4,7 @@ import com.example.thief_king.model.entity.partida.*;
 import com.example.thief_king.model.entity.records.PlayerOnGame;
 import com.example.thief_king.model.entity.rol.Player;
 import com.example.thief_king.model.enums.GameStateEnum;
-import com.example.thief_king.model.enums.roundPhase;
+import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.repository.PartidaRepository;
 import com.example.thief_king.service.game.PlayService;
 
@@ -230,7 +230,7 @@ class PlayServiceTest {
 
     assertNotNull(round.getCurrentTrick());
     assertEquals(2, round.getCurrentTrick().getTurn());
-    assertEquals(roundPhase.JUEGO, round.getRoundPhase());
+    assertEquals(RoundPhase.JUEGO, round.getRoundPhase());
   }
 
   @Test
@@ -271,7 +271,7 @@ class PlayServiceTest {
 
     playService.playCard(PLAYER_EMAIL, GAME_ID, 10);
 
-    assertEquals(roundPhase.PUNTUACION, round.getRoundPhase());
+    assertEquals(RoundPhase.PUNTUACION, round.getRoundPhase());
     assertNull(round.getCurrentTrick());
     assertNull(round.getTurn());
   }
@@ -309,7 +309,7 @@ class PlayServiceTest {
   private Round createPlayingRound() {
     return Round.builder()
         .roundNumber(1)
-        .roundPhase(roundPhase.JUEGO)
+        .roundPhase(RoundPhase.JUEGO)
         .turn(1)
         .leader(0)
         .wonTricks(new HashMap<>())

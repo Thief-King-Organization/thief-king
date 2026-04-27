@@ -16,7 +16,7 @@ import com.example.thief_king.model.entity.partida.Round;
 import com.example.thief_king.model.entity.partida.Trick;
 import com.example.thief_king.model.entity.rol.Player;
 import com.example.thief_king.model.enums.GameStateEnum;
-import com.example.thief_king.model.enums.roundPhase;
+import com.example.thief_king.model.enums.RoundPhase;
 
 import org.springframework.transaction.annotation.Transactional;
 
@@ -117,7 +117,7 @@ public class BetService {
 
   private void advanceRoundAfterBet(Round currentRound, int numPlayers, Integer playerIndex) {
     if (gameStateManager.areAllBetsDone(currentRound, numPlayers)) {
-      currentRound.setRoundPhase(roundPhase.JUEGO);
+      currentRound.setRoundPhase(RoundPhase.JUEGO);
       currentRound.setTurn(currentRound.getLeader());
 
       currentRound.setCurrentTrick(
@@ -148,7 +148,7 @@ public class BetService {
   }
 
   private void publishRoundPhaseIfNeeded(Long gameId, Round currentRound) {
-    if (currentRound.getRoundPhase() == roundPhase.JUEGO) {
+    if (currentRound.getRoundPhase() == RoundPhase.JUEGO) {
       gameEventPublisher.roundPhase(
           gameId,
           currentRound.getRoundNumber(),

@@ -21,7 +21,7 @@ import com.example.thief_king.model.entity.partida.CardType;
 import com.example.thief_king.model.entity.records.PlayerOnGame;
 import com.example.thief_king.model.enums.CardCategory;
 import com.example.thief_king.model.enums.GameStateEnum;
-import com.example.thief_king.model.enums.roundPhase;
+import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.model.enums.Suit;
 import com.example.thief_king.repository.PartidaRepository;
 import com.example.thief_king.repository.TipoCartaRepository;
@@ -1050,7 +1050,7 @@ class PartidaServiceTest {
         .players(List.of(new PlayerOnGame(realPlayer.getId(), realPlayer.getAlias(), 0)))
         .currentRound(Round.builder()
             .roundNumber(1)
-            .roundPhase(roundPhase.REPARTO)
+            .roundPhase(RoundPhase.REPARTO)
             .hands(List.of())
             .build())
         .build();
@@ -1082,7 +1082,7 @@ class PartidaServiceTest {
         .players(List.of(new PlayerOnGame(host.getId(), host.getAlias(), 0)))
         .currentRound(Round.builder()
             .roundNumber(3)
-            .roundPhase(roundPhase.JUEGO)
+            .roundPhase(RoundPhase.JUEGO)
             .hands(List.of(
                 Hand.builder()
                     .playerIndex(1)
@@ -1150,7 +1150,7 @@ class PartidaServiceTest {
 
     Round currentRound = Round.builder()
         .roundNumber(2)
-        .roundPhase(roundPhase.JUEGO)
+        .roundPhase(RoundPhase.JUEGO)
         .leader(0)
         .turn(1)
         .bets(Map.of(0, 1, 1, 0))
@@ -1227,7 +1227,7 @@ class PartidaServiceTest {
         .players(List.of(new PlayerOnGame(host.getId(), host.getAlias(), 0)))
         .currentRound(Round.builder()
             .roundNumber(1)
-            .roundPhase(roundPhase.REPARTO)
+            .roundPhase(RoundPhase.REPARTO)
             .hands(List.of(
                 Hand.builder()
                     .playerIndex(3)
@@ -1291,7 +1291,7 @@ class PartidaServiceTest {
 
     Round round = Round.builder()
         .roundNumber(2)
-        .roundPhase(roundPhase.REPARTO)
+        .roundPhase(RoundPhase.REPARTO)
         .leader(0)
         .turn(0)
         .hands(List.of(hand))
