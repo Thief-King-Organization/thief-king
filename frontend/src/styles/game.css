@@ -224,7 +224,7 @@
   50% {
     transform: scale(1.03);
     box-shadow:
-      0 0 60px rgba(255, 215, 120, 0.5),
+      0 0 60px rga(255, 215, 120,b 0.5),
       0 0 120px rgba(0, 0, 0, 0.7);
   }
 }
@@ -255,8 +255,8 @@
 
 .player--active .player-name,
 .my-seat--active .player-name {
-  border-color: var(--tk-green-bright);
-  box-shadow: 0 0 24px rgb(56, 255, 1);
+  border-color: var(--tk-glow-gold);
+  box-shadow: 0 0 24px rgb(200, 169, 81, 0.8);
 }
 
 .player-bet-badge {
