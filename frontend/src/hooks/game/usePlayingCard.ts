@@ -6,7 +6,7 @@ type UsePlayingCardParams = {
   me: PlayerTableStateDTO | null;
   isGameplayPhase: boolean;
   submittingPlayCard: boolean;
-  playCardAction: (cardId: number) => Promise<void>;
+  playCardAction: (cardId: number, gataLadronaMode?: "HUIDA" | "LADRON") => Promise<void>;
 };
 
 export function usePlayingCard({
@@ -18,6 +18,7 @@ export function usePlayingCard({
 }: UsePlayingCardParams) {
   const [selectedCard, setSelectedCard] = useState<CardDTO | null>(null);
   const [playCardError, setPlayCardError] = useState<string | null>(null);
+  const [gataLadronaMode, setGataLadronaMode] = useState<"HUIDA" | "LADRON" | null>(null);
 
   const canPlayCard =
     Boolean(tableState) &&
@@ -36,6 +37,7 @@ export function usePlayingCard({
 
   function cancelSelectedCard() {
     setSelectedCard(null);
+    setGataLadronaMode(null);
   }
 
   async function confirmPlayCard() {
@@ -43,10 +45,26 @@ export function usePlayingCard({
       return;
     }
 
+    if (
+      selectedCard.categoria === "GATA_LADRONA" &&
+      !gataLadronaMode
+    ) {
+      setPlayCardError(
+        "Elige si la Gata Ladrona actúa como Huida o Ladrón"
+      );
+      return;
+    }
+
     try {
       setPlayCardError(null);
-      await playCardAction(selectedCard.id);
+      await playCardAction(
+        selectedCard.id,
+        selectedCard.categoria === "GATA_LADRONA" 
+          ? gataLadronaMode ?? undefined 
+          : undefined
+      );
       setSelectedCard(null);
+      setGataLadronaMode(null);
     } catch (error) {
       setPlayCardError(
         error instanceof Error ? error.message : "No se pudo jugar la carta"
@@ -61,5 +79,7 @@ export function usePlayingCard({
     selectCard,
     cancelSelectedCard,
     confirmPlayCard,
+    gataLadronaMode,
+    setGataLadronaMode,
   };
 }

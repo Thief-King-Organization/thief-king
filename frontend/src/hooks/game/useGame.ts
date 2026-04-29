@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createStompClient } from "../../realtime/stompClient";
-import { makeBet, getTableState, type RoundEventDTO, type TableStateDTO, type BetUpdateEventDTO, playCard } from "../../services/game";
+import { makeBet, getTableState, type RoundEventDTO, type TableStateDTO, type BetUpdateEventDTO, playCard, type GataLadronaMode } from "../../services/game";
 
 type UiPhase = "IDLE" | "SHUFFLING" | "HAND_PREVIEW" | "BETTING" | "GAMEPLAY";
 
@@ -45,11 +45,11 @@ export function useGame(gameId: number) {
   );
 
   const playCardAction = useCallback(
-    async (cardId: number) => {
+    async (cardId: number, gataLadronaMode?: GataLadronaMode) => {
       setSubmittingPlayCard(true);
 
       try {
-        await playCard(gameId, { cardId });
+        await playCard(gameId, { cardId, gataLadronaMode });
       } finally {
         setSubmittingPlayCard(false);
       }

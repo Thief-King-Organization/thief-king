@@ -269,6 +269,23 @@ public class GameService {
         miJugadorIndex
     );
 
+    // TODO TEST ONLY: forzar Gata Ladrona en la mano del jugador que consulta el estado
+    if (miJugadorIndex == 0 && miMano.getCards() != null && !miMano.getCards().isEmpty()) {
+      CardType gataLadronaType = tipoCartaRepository.findById("GATA_LADRONA")
+          .orElseThrow(() -> new ResponseStatusException(
+              HttpStatus.INTERNAL_SERVER_ERROR,
+              "No existe el tipo de carta GATA_LADRONA"
+          ));
+
+      miMano.getCards().set(
+          0,
+          Card.builder()
+              .id(-999)
+              .cardType(gataLadronaType)
+              .build()
+      );
+    }
+
     List<CardDTO> miManoDTO = miMano.getCards().stream()
         .map(this::toCardDTO)
         .toList();
