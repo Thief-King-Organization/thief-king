@@ -21,6 +21,7 @@ import com.example.thief_king.model.entity.partida.CardType;
 import com.example.thief_king.model.entity.records.PlayerOnGame;
 import com.example.thief_king.model.entity.rol.Player;
 import com.example.thief_king.model.enums.GameStateEnum;
+import com.example.thief_king.model.enums.ScoringMethod;
 import com.example.thief_king.repository.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -83,6 +84,7 @@ public class GameService {
         .fechaCreacion(LocalDateTime.now())
         .codigo(Boolean.TRUE.equals(dto.esPrivada()) ? generarCodigo() : null)
         .anfitrion(anfitrion)
+        .scoringMethod(dto.scoringMethod() != null ? dto.scoringMethod() : ScoringMethod.CLASSIC)
         .build();
 
     partida = partidaRepository.save(partida);

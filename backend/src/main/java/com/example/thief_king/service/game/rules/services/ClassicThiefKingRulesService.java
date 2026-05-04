@@ -72,11 +72,11 @@ public class ClassicThiefKingRulesService implements GameRulesInterface {
     }
 
     if (cardRulesHelper.isThiefKing(winningCard)) {
-      bonus += cardRulesHelper.countThieves(trick) * 30;
+      bonus += (int) cardRulesHelper.countThieves(trick) * 30;
     }
 
     if (cardRulesHelper.isThief(winningCard)) {
-      bonus += cardRulesHelper.countBlackWidows(trick) * 20;
+      bonus += (int) cardRulesHelper.countBlackWidows(trick) * 20;
     }
 
     bonus += calculateCapturedFourteenBonus(trick);
