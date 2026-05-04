@@ -84,6 +84,8 @@ export default function Game() {
     selectCard,
     cancelSelectedCard,
     confirmPlayCard,
+    gataLadronaMode,
+    setGataLadronaMode,
   } = usePlayingCard({
     tableState,
     me,
@@ -223,23 +225,74 @@ export default function Game() {
             </button>
           ))}
         </div>
+        
+        {selectedCard?.categoria === "GATA_LADRONA" && !gataLadronaMode && (
+          <div className="play-modal-overlay" onClick={cancelSelectedCard}>
+            <div className="gata-mode-modal" onClick={(event) => event.stopPropagation()}>
+              <span className="gata-mode-kicker">Gata Ladrona</span>
 
-        {selectedCard && (
-          <div className="play-card-confirm">
-            <span>¿Jugar esta carta?</span>
+              <h2>Elige cómo jugarla</h2>
 
-            <button type="button" className="play-card-button play-card-button--confirm" 
-                onClick={confirmPlayCard} disabled={submittingPlayCard}>
-              {submittingPlayCard ? "Jugando..." : "Jugar carta"}
-            </button>
-            
-            <button type="button" className="play-card-button play-card-button--cancel" 
-                onClick={cancelSelectedCard}>
-              Cancelar
-            </button>
+              <div className="gata-mode-actions">
+                <button
+                  type="button"
+                  className="gata-mode-choice gata-mode-choice--escape"
+                  onClick={() => setGataLadronaMode("HUIDA")}
+                >
+                  Huida
+                </button>
+
+                <button
+                  type="button"
+                  className="gata-mode-choice gata-mode-choice--escape"
+                  onClick={() => setGataLadronaMode("LADRON")}
+                >
+                  Ladrón
+                </button>
+              </div>
+
+              <button
+                type="button"
+                className="gata-mode-close"
+                onClick={cancelSelectedCard}
+                aria-label="Cerrar"
+              >
+                X
+              </button>
+            </div>
           </div>
         )}
 
+        {selectedCard && (
+          selectedCard.categoria !== "GATA_LADRONA" || gataLadronaMode
+        ) && (
+          <div className="play-modal-overlay" onClick={cancelSelectedCard}>
+            <div className="play-card-confirm" onClick={(event) => event.stopPropagation()}>
+              <span>
+                {selectedCard.categoria === "GATA_LADRONA"
+                  ? `¿Jugar esta carta como ${gataLadronaMode === "HUIDA" ? "Huida" : "Ladrón"}?`
+                  : "¿Jugar esta carta?"}
+              </span>
+
+              <button
+                type="button"
+                className="play-card-button play-card-button--confirm"
+                onClick={confirmPlayCard}
+                disabled={submittingPlayCard}
+              >
+                {submittingPlayCard ? "Jugando..." : "Jugar carta"}
+              </button>
+
+              <button
+                type="button"
+                className="play-card-button play-card-button--cancel"
+                onClick={cancelSelectedCard}
+              >
+                Cancelar
+              </button>
+            </div>
+          </div>
+        )}
         {me && (
           <div className={`my-seat ${me.esTurno ? "my-seat--active" : ""}`}>
             <div className="player-name">
