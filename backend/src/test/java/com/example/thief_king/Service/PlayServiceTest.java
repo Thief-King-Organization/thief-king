@@ -67,7 +67,7 @@ class PlayServiceTest {
 
     ResponseStatusException ex = assertThrows(
         ResponseStatusException.class,
-        () -> playService.playCard(PLAYER_EMAIL, GAME_ID, 999)
+        () -> playService.playCard(PLAYER_EMAIL, GAME_ID, 999, null)
     );
 
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
@@ -100,7 +100,7 @@ class PlayServiceTest {
 
     ResponseStatusException ex = assertThrows(
         ResponseStatusException.class,
-        () -> playService.playCard(PLAYER_EMAIL, GAME_ID, 10)
+        () -> playService.playCard(PLAYER_EMAIL, GAME_ID, 10, null)
     );
 
     assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, ex.getStatusCode());
@@ -144,7 +144,7 @@ class PlayServiceTest {
 
     ResponseStatusException ex = assertThrows(
         ResponseStatusException.class,
-        () -> playService.playCard(PLAYER_EMAIL, GAME_ID, 10)
+        () -> playService.playCard(PLAYER_EMAIL, GAME_ID, 10, null)
     );
 
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
@@ -181,7 +181,7 @@ class PlayServiceTest {
     doNothing().when(gameStateValidator).validatePlayerTurn(round, 1);
     when(gameStateValidator.getCurrentRoundOrThrow(state)).thenReturn(round);
 
-    playService.playCard(PLAYER_EMAIL, GAME_ID, 10);
+    playService.playCard(PLAYER_EMAIL, GAME_ID, 10, null);
 
     assertEquals(0, round.getHands().get(1).getCards().size());
     assertEquals(1, trick.getPlays().size());
@@ -226,7 +226,7 @@ class PlayServiceTest {
     doNothing().when(gameStateValidator).validatePlayerTurn(round, 1);
     when(gameStateValidator.getCurrentRoundOrThrow(state)).thenReturn(round);
 
-    playService.playCard(PLAYER_EMAIL, GAME_ID, 10);
+    playService.playCard(PLAYER_EMAIL, GAME_ID, 10, null);
 
     assertNotNull(round.getCurrentTrick());
     assertEquals(2, round.getCurrentTrick().getTurn());
@@ -269,7 +269,7 @@ class PlayServiceTest {
     doNothing().when(gameStateValidator).validatePlayerTurn(round, 1);
     when(gameStateValidator.getCurrentRoundOrThrow(state)).thenReturn(round);
 
-    playService.playCard(PLAYER_EMAIL, GAME_ID, 10);
+    playService.playCard(PLAYER_EMAIL, GAME_ID, 10, null);
 
     assertEquals(RoundPhase.PUNTUACION, round.getRoundPhase());
     assertNull(round.getCurrentTrick());
