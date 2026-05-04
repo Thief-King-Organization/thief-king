@@ -917,7 +917,10 @@
 }
 
 .gata-mode-modal {
-  width: min(560px, calc(100vw - 40px));
+  position: relative;
+  margin-top: 80px;
+  max-width: 500px;
+  width: 25%;
   padding: 20px 26px;
   border-radius: 16px;
   background: rgba(10, 10, 18, 0.96);
@@ -999,4 +1002,27 @@
 
 .gata-mode-cancel:hover {
   color: var(--tk-gold-bright);
+}
+
+.play-modal-overlay {
+  align-items: flex-end;
+  padding-bottom: 150px;
+}
+
+.gata-mode-close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  background: transparent;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  line-height: 1;
+  color: white;
+  font-weight: 700;
+  z-index: 2;
+}
+
+.gata-mode-close:hover {
+  opacity: 0.7;
 }

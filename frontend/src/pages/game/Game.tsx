@@ -220,7 +220,7 @@ export default function Game() {
                   className="gata-mode-choice gata-mode-choice--escape"
                   onClick={() => setGataLadronaMode("HUIDA")}
                 >
-                  Como Huida
+                  Huida
                 </button>
 
                 <button
@@ -228,16 +228,17 @@ export default function Game() {
                   className="gata-mode-choice gata-mode-choice--escape"
                   onClick={() => setGataLadronaMode("LADRON")}
                 >
-                  Como Ladrón
+                  Ladrón
                 </button>
               </div>
 
               <button
                 type="button"
-                className="gata-mode-cancel"
+                className="gata-mode-close"
                 onClick={cancelSelectedCard}
+                aria-label="Cerrar"
               >
-                Cancelar
+                X
               </button>
             </div>
           </div>
