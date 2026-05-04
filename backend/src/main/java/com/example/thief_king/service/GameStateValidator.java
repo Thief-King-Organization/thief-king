@@ -8,7 +8,7 @@ import com.example.thief_king.model.entity.partida.Game;
 import com.example.thief_king.model.entity.partida.GameState;
 import com.example.thief_king.model.entity.partida.Round;
 import com.example.thief_king.model.enums.GameStateEnum;
-import com.example.thief_king.model.enums.roundPhase;
+import com.example.thief_king.model.enums.RoundPhase;
 
 @Component
 public class GameStateValidator {
@@ -41,13 +41,13 @@ public class GameStateValidator {
   }
 
   public void validateRoundInBettingPhase(Round currentRound) {
-    if (currentRound.getRoundPhase() != roundPhase.APUESTAS) {
+    if (currentRound.getRoundPhase() != RoundPhase.APUESTAS) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "La ronda no está en fase de apuestas");
     }
   }
 
   public void validateRoundInPlayingPhase(Round currentRound) {
-    if (currentRound.getRoundPhase() != roundPhase.JUEGO) {
+    if (currentRound.getRoundPhase() != RoundPhase.JUEGO) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "La ronda no está en fase de juego");
     }
   }

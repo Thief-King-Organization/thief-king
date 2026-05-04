@@ -16,6 +16,7 @@ import com.example.thief_king.model.entity.partida.Play;
 import com.example.thief_king.model.entity.partida.Round;
 import com.example.thief_king.model.entity.partida.Trick;
 import com.example.thief_king.model.entity.rol.Player;
+import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.model.enums.CardCategory;
 import com.example.thief_king.model.enums.GataLadronaMode;
 import com.example.thief_king.model.enums.roundPhase;
@@ -185,7 +186,7 @@ public class PlayService {
     if (lastTrickOfRound) {
         currentRound.setCurrentTrick(null);
         currentRound.setTurn(null);
-        currentRound.setRoundPhase(roundPhase.PUNTUACION);
+        currentRound.setRoundPhase(RoundPhase.PUNTUACION);
         return;
     }
 

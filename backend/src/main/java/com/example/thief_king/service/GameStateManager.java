@@ -2,7 +2,7 @@ package com.example.thief_king.service;
 
 import com.example.thief_king.model.entity.partida.*;
 import com.example.thief_king.model.entity.records.PlayerOnGame;
-import com.example.thief_king.model.enums.roundPhase;
+import com.example.thief_king.model.enums.RoundPhase;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -65,7 +65,7 @@ public class GameStateManager {
 
   return Round.builder()
       .roundNumber(roundNumber)
-      .roundPhase(roundPhase.APUESTAS)
+      .roundPhase(RoundPhase.APUESTAS)
       .leader(firstPlayerToBet)
       .turn(firstPlayerToBet)
       .bets(new HashMap<>())

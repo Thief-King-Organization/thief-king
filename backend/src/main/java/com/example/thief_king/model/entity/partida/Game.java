@@ -3,6 +3,7 @@ package com.example.thief_king.model.entity.partida;
 import com.example.thief_king.model.entity.lobby.Participation;
 import com.example.thief_king.model.entity.rol.Player;
 import com.example.thief_king.model.enums.GameStateEnum;
+import com.example.thief_king.model.enums.ScoringMethod;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -35,6 +36,11 @@ public class Game {
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
   private GameStateEnum estado;
+
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false)
+  @Builder.Default
+  private ScoringMethod scoringMethod = ScoringMethod.CLASSIC;
 
   @Column(nullable = false)
   private LocalDateTime fechaCreacion;

@@ -9,6 +9,7 @@ import com.example.thief_king.model.dto.PlayerInLobbyDTO;
 import com.example.thief_king.model.dto.PublicGameDTO;
 import com.example.thief_king.model.entity.lobby.Participation;
 import com.example.thief_king.model.entity.partida.Game;
+import com.example.thief_king.model.enums.ScoringMethod;
 
 @Component
 public class PartidaMapper {
@@ -19,7 +20,8 @@ public class PartidaMapper {
             partida.getId(),
             partida.getMaxJugadores(),
             partida.getParticipations().size(),
-            partida.getAnfitrion().getAlias()
+            partida.getAnfitrion().getAlias(),
+            partida.getScoringMethod() != null ? partida.getScoringMethod() : ScoringMethod.CLASSIC
           );
     }
 
@@ -29,7 +31,8 @@ public class PartidaMapper {
             partida.getId(),
             partida.getMaxJugadores(),
             jugadoresActuales,
-            partida.getAnfitrion().getAlias());
+            partida.getAnfitrion().getAlias(),
+            partida.getScoringMethod() != null ? partida.getScoringMethod() : ScoringMethod.CLASSIC);
     }
 
     public PlayerInLobbyDTO toPlayerInLobbyDTO(Participation participacion) {
