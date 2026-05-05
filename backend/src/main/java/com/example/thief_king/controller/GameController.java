@@ -7,8 +7,10 @@ import com.example.thief_king.model.dto.LobbyDTO;
 import com.example.thief_king.model.dto.PublicGameDTO;
 import com.example.thief_king.model.dto.game.BetDTO;
 import com.example.thief_king.model.dto.game.HandDTO;
+import com.example.thief_king.model.dto.game.PlayCardDTO;
 import com.example.thief_king.model.dto.game.TableStateDTO;
 import com.example.thief_king.model.entity.partida.Game;
+import com.example.thief_king.model.entity.partida.Play;
 import com.example.thief_king.service.BetService;
 import com.example.thief_king.service.GameService;
 import com.example.thief_king.service.game.PlayService;
@@ -140,13 +142,10 @@ public class GameController {
   public ResponseEntity<Void> playCard(
       Authentication authentication,
       @PathVariable Long id,
-      @RequestBody Map<String, Integer> body
+      @RequestBody PlayCardDTO dto
   ) {
-    if (!body.containsKey("cardId")) {
-      return ResponseEntity.badRequest().build();
-    }
-    int cardId = body.get("cardId");
-    playService.playCard(authentication.getName(), id, cardId);
+    
+    playService.playCard(authentication.getName(), id, dto.cardId(), dto.gataLadronaMode());
     return ResponseEntity.ok().build();
   }
 }

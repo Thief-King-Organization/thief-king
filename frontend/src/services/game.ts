@@ -56,8 +56,11 @@ export type TableStateDTO = {
   miMano: CardDTO[];
 };
 
+export type GataLadronaMode = "HUIDA" | "LADRON";
+
 export type PlayCardDTO = {
   cardId: number;
+  gataLadronaMode?: GataLadronaMode;
 };
 
 export async function getMyHand(gameId: number): Promise<HandDTO> {

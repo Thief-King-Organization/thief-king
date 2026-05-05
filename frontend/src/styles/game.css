@@ -224,7 +224,7 @@
   50% {
     transform: scale(1.03);
     box-shadow:
-      0 0 60px rgba(255, 215, 120, 0.5),
+      0 0 60px rga(255, 215, 120,b 0.5),
       0 0 120px rgba(0, 0, 0, 0.7);
   }
 }
@@ -255,8 +255,8 @@
 
 .player--active .player-name,
 .my-seat--active .player-name {
-  border-color: var(--tk-green-bright);
-  box-shadow: 0 0 24px rgb(56, 255, 1);
+  border-color: var(--tk-glow-gold);
+  box-shadow: 0 0 24px rgb(200, 169, 81, 0.8);
 }
 
 .player-bet-badge {
@@ -750,6 +750,7 @@
   box-shadow: var(--tk-glow-gold), -10px 15px 30px rgba(0, 0, 0, 0.9);
 }
 
+/* Confirmar jugada */
 .play-card-confirm {
   position: fixed;
   left: 50%;
@@ -769,6 +770,7 @@
   box-shadow: var(--tk-glow-gold);
 }
 
+/* C1.13 Mostrar cartas jugadas */
 .played-card-player {
   max-width: 82px;
   overflow: hidden;
@@ -871,4 +873,158 @@
   opacity: 0.55;
   cursor: not-allowed;
   box-shadow: none;
+}
+
+/* C1.8 Gata Ladrona: Indicador de modo seleccionado */
+.gata-mode-options {
+  display: flex;
+  gap: 10px;
+  margin: 12px 0;
+  justify-content: center;
+}
+
+.gata-mode-button {
+  border: 2px solid rgba(255,255,255,0.2);
+  background: rgba(20,20,20,0.9);
+  color: #f5e7b7;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  min-width: 130px;
+}
+
+.gata-mode-button:hover {
+  transform: translateY(-2px);
+  border-color: #d4af37;
+}
+
+.gata-mode-button--active {
+  background: linear-gradient(180deg, #d4af37, #8b6914);
+  color: #111;
+  border-color: #f3d36a;
+  box-shadow: 0 0 12px rgba(212,175,55,0.45);
+}
+
+/* C1.8 Gata Ladrona: Modal selección de modo */
+.play-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.gata-mode-modal {
+  position: relative;
+  margin-top: 80px;
+  max-width: 500px;
+  width: 25%;
+  padding: 20px 26px;
+  border-radius: 16px;
+  background: rgba(10, 10, 18, 0.96);
+  border: 2px solid var(--tk-gold-muted);
+  color: var(--tk-text-parchment);
+  text-align: center;
+  box-shadow:
+    0 0 20px rgba(200, 169, 81, 0.18),
+    0 0 40px rgba(0, 0, 0, 0.6);
+}
+
+.gata-mode-kicker {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--tk-gold-bright);
+}
+
+.gata-mode-modal h2 {
+  margin: 0 0 10px;
+  font-family: 'Pirata One', cursive;
+  font-size: 28px;
+  color: var(--tk-gold-bright);
+}
+
+.gata-mode-modal p {
+  margin: 0 0 18px;
+  font-size: 13px;
+  color: rgba(245, 235, 210, 0.82);
+  line-height: 1.4;
+}
+
+.gata-mode-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.gata-mode-choice {
+  min-width: 140px;
+  height: 44px;
+  border-radius: 10px;
+  font-family: 'Pirata One', cursive;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.gata-mode-choice--escape {
+  border: 1px solid rgba(200, 169, 81, 0.45);
+  background: rgba(10, 10, 12, 0.9);
+  color: var(--tk-text-parchment);
+}
+
+.gata-mode-choice--thief {
+  border: 2px solid var(--tk-gold-muted);
+  background: linear-gradient(180deg, #d9bb69 0%, #b8923e 100%);
+  color: #1a1206;
+  box-shadow: var(--tk-glow-gold);
+}
+
+.gata-mode-choice:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow: 0 0 22px rgba(200, 169, 81, 0.35);
+}
+
+.gata-mode-cancel {
+  border: none;
+  background: transparent;
+  color: rgba(245, 235, 210, 0.75);
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.gata-mode-cancel:hover {
+  color: var(--tk-gold-bright);
+}
+
+.play-modal-overlay {
+  align-items: flex-end;
+  padding-bottom: 150px;
+}
+
+.gata-mode-close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  background: transparent;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  line-height: 1;
+  color: white;
+  font-weight: 700;
+  z-index: 2;
+}
+
+.gata-mode-close:hover {
+  opacity: 0.7;
 }

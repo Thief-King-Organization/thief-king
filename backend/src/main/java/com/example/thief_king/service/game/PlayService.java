@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import com.example.thief_king.model.entity.partida.Card;
+import com.example.thief_king.model.entity.partida.CardType;
 import com.example.thief_king.model.entity.partida.Game;
 import com.example.thief_king.model.entity.partida.GameState;
 import com.example.thief_king.model.entity.partida.Play;
@@ -16,6 +17,9 @@ import com.example.thief_king.model.entity.partida.Round;
 import com.example.thief_king.model.entity.partida.Trick;
 import com.example.thief_king.model.entity.rol.Player;
 import com.example.thief_king.model.enums.RoundPhase;
+import com.example.thief_king.model.enums.CardCategory;
+import com.example.thief_king.model.enums.GataLadronaMode;
+import com.example.thief_king.model.enums.roundPhase;
 import com.example.thief_king.service.GameEventPublisher;
 import com.example.thief_king.service.GameService;
 import com.example.thief_king.service.GameStateManager;
@@ -48,7 +52,7 @@ public class PlayService {
   }
 
   @Transactional
-  public void playCard(String email, Long gameId, Integer cardId) {
+  public void playCard(String email, Long gameId, Integer cardId, GataLadronaMode gataLadronaMode) {
     Game game = gameService.findById(gameId);
     gameStateValidator.validateGameInProgress(game);
 
@@ -64,8 +68,14 @@ public class PlayService {
 
     Trick currentTrick = getCurrentTrickOrThrow(currentRound);
     validatePlayerHasNotPlayedInCurrentTrick(currentTrick, playerIndex);
-
-    Play play = new Play(currentTrick.getPlays().size(), card, playerIndex);
+    validateGataLadronaMode(card, gataLadronaMode);
+     
+    Play play = Play.builder()
+        .order(currentTrick.getPlays().size())
+        .playedCard(card)
+        .playerIndex(playerIndex)
+        .gataLadronaMode(gataLadronaMode)
+        .build();
     currentTrick.getPlays().add(play);
 
     removeCardFromPlayerHand(currentRound, playerIndex, cardId);
@@ -77,6 +87,24 @@ public class PlayService {
     }
 
     gameEventPublisher.publishTableStateChanged(gameId);
+  }
+
+  private void validateGataLadronaMode(Card card, GataLadronaMode gataLadronaMode) {
+    boolean isGataLadrona = card.getCardType().getCategory() == CardCategory.GATA_LADRONA;
+
+    if (gataLadronaMode == null) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST,
+          "Debe especificar el modo de Gata Ladrona al jugar una carta de ese tipo"
+      );
+    }
+
+    if (!isGataLadrona && gataLadronaMode != null) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST,
+          "Solo puedes elegir modo para la Gata Ladrona"
+      );
+    }
   }
 
   private Card getCardFromPlayerHand(Round currentRound, Integer playerIndex, Integer cardId) {

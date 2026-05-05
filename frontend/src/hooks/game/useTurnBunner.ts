@@ -14,45 +14,29 @@ export function useTurnBanner({
     useState<PlayerTableStateDTO | null>(null);
 
   const previousPlayerIndexRef = useRef<number | null>(null);
-  const previousIsGameplayPhaseRef = useRef(false);
-  const hasInitializedRef = useRef(false);
 
   useEffect(() => {
-    const currentPlayerIndex = activePlayer?.jugadorIndex ?? null;
-
-    if (!hasInitializedRef.current) {
-      hasInitializedRef.current = true;
-      previousPlayerIndexRef.current = currentPlayerIndex;
-      previousIsGameplayPhaseRef.current = isGameplayPhase;
+    if (!isGameplayPhase || !activePlayer) {
+      previousPlayerIndexRef.current = null;
+      setBannerPlayer(null);
       return;
     }
 
-    const enteredGameplayPhase =
-      !previousIsGameplayPhaseRef.current && isGameplayPhase;
+    const currentPlayerIndex = activePlayer.jugadorIndex;
 
-    const playerChangedDuringGameplay =
-      previousIsGameplayPhaseRef.current &&
-      isGameplayPhase &&
-      previousPlayerIndexRef.current !== null &&
-      currentPlayerIndex !== null &&
-      previousPlayerIndexRef.current !== currentPlayerIndex;
-
-    if ((enteredGameplayPhase || playerChangedDuringGameplay) && activePlayer) {
-      setBannerPlayer(activePlayer);
-
-      const timeoutId = window.setTimeout(() => {
-        setBannerPlayer(null);
-      }, 2000);
-
-      previousPlayerIndexRef.current = currentPlayerIndex;
-      previousIsGameplayPhaseRef.current = isGameplayPhase;
-
-      return () => window.clearTimeout(timeoutId);
+    if (previousPlayerIndexRef.current === currentPlayerIndex) {
+      return;
     }
 
     previousPlayerIndexRef.current = currentPlayerIndex;
-    previousIsGameplayPhaseRef.current = isGameplayPhase;
-  }, [activePlayer, isGameplayPhase]);
+    setBannerPlayer(activePlayer);
+
+    const timeoutId = window.setTimeout(() => {
+      setBannerPlayer(null);
+    }, 2000);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [activePlayer?.jugadorIndex, isGameplayPhase]);
 
   return bannerPlayer;
 }
