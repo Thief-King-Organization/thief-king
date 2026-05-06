@@ -19,7 +19,6 @@ import com.example.thief_king.model.entity.rol.Player;
 import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.model.enums.CardCategory;
 import com.example.thief_king.model.enums.GataLadronaMode;
-import com.example.thief_king.model.enums.roundPhase;
 import com.example.thief_king.service.GameEventPublisher;
 import com.example.thief_king.service.GameService;
 import com.example.thief_king.service.GameStateManager;
@@ -69,7 +68,7 @@ public class PlayService {
     Trick currentTrick = getCurrentTrickOrThrow(currentRound);
     validatePlayerHasNotPlayedInCurrentTrick(currentTrick, playerIndex);
     validateGataLadronaMode(card, gataLadronaMode);
-     
+
     Play play = Play.builder()
         .order(currentTrick.getPlays().size())
         .playedCard(card)
@@ -99,7 +98,7 @@ public class PlayService {
       );
     }
 
-    if (!isGataLadrona && gataLadronaMode != null) {
+    if (!isGataLadrona) {
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST,
           "Solo puedes elegir modo para la Gata Ladrona"
