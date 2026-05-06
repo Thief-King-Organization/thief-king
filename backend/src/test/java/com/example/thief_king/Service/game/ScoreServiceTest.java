@@ -12,19 +12,18 @@ import com.example.thief_king.model.enums.ScoringMethod;
 import com.example.thief_king.model.enums.Suit;
 import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
 import com.example.thief_king.service.game.rules.services.ClassicThiefKingRulesService;
-import com.example.thief_king.service.game.rules.utils.CardRulesHelper;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.Map;
 
+import java.util.HashMap;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -35,68 +34,57 @@ class ScoreServiceTest {
 
   private ScoreService scoreService;
 
-  @BeforeEach
-  void setUp() {
-    // Create a Map with the classicRules strategy
-    Map<String, GameRulesInterface> strategies = new HashMap<>();
+  private static final Long GAME_ID = 1L;
+  private static final String HOST_EMAIL = "host@test.com";
+
+  @org.junit.jupiter.api.BeforeEach
+  void init() {
+    Map<String, com.example.thief_king.service.game.rules.interfaces.GameRulesInterface> strategies = new HashMap<>();
     strategies.put("classicRules", classicRules);
     scoreService = new ScoreService(strategies);
   }
 
-  // T5.1: Unit test - ScoreService selects correct strategy according to ScoringMethod
+  // ─────────────────────────────────────────────
+  // Strategy Routing
+  // ─────────────────────────────────────────────
+
   @Test
-  void calculateRoundPoints_routesToClassicStrategy_whenGameHasClassicScoringMethod() {
-    // GIVEN: A game with CLASSIC scoring method
+  void calculateRoundPoints_routesToClassicStrategy() {
     Game game = createGame(ScoringMethod.CLASSIC);
 
-    // Mock the classic rules to return specific points
     when(classicRules.calculateRoundPoints(1, 3, 2)).thenReturn(60);
 
-    // WHEN
     Integer points = scoreService.calculateRoundPoints(game, 3, 2, 1);
 
-    // THEN: Routes to ClassicThiefKingRulesService
     assertEquals(60, points);
   }
 
   @Test
-  void calculateTrickBonusPoints_routesToClassicStrategy_whenGameHasClassicScoringMethod() {
-    // GIVEN: A game with CLASSIC scoring method
+  void calculateTrickBonusPoints_routesToClassicStrategy() {
     Game game = createGame(ScoringMethod.CLASSIC);
     Trick trick = createTrickWithPlays(
-        createPlay(0, createCard(CardCategory.LADRON, null, null)),       // Pirate (winner)
-        createPlay(1, createCard(CardCategory.VIUDA_NEGRA, null, null))    // Mermaid (captured)
+        createPlay(0, createCard(CardCategory.LADRON, null, null)),
+        createPlay(1, createCard(CardCategory.VIUDA_NEGRA, null, null))
     );
 
-    // Mock the classic rules
     when(classicRules.calculateTrickBonusPoints(0, trick)).thenReturn(20);
 
-    // WHEN
     Integer bonus = scoreService.calculateTrickBonusPoints(game, 0, trick);
 
-    // THEN: Routes to ClassicThiefKingRulesService
     assertEquals(20, bonus);
   }
 
-  // @Test
-  // void calculateRoundPoints_throwsException_whenNoStrategyFound() {
-  //   // GIVEN: A game with unknown scoring method
-  //   Game game = createGame(ScoringMethod.CLASSIC);
+  // ─────────────────────────────────────────────
+  // Helpers
+  // ─────────────────────────────────────────────
 
-  //   // THEN: Should throw IllegalStateException
-  //   assertThrows(IllegalStateException.class, () ->
-  //       scoreService.calculateRoundPoints(game, 3, 2, 1)
-  //   );
-  // }
-
-  // Helper methods
   private Game createGame(ScoringMethod scoringMethod) {
     Player host = new Player();
     host.setId(1);
     host.setAlias("host");
 
     return Game.builder()
-        .id(1L)
+        .id(GAME_ID)
         .anfitrion(host)
         .maxJugadores(4)
         .esPrivada(false)
