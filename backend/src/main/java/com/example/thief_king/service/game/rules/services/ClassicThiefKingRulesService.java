@@ -105,22 +105,19 @@ public class ClassicThiefKingRulesService implements GameRulesInterface {
 
   private boolean isAllEscapes(Trick trick) {
     return trick.getPlays().stream()
-      .allMatch(play -> play.getPlayedCard().getCardType().getCategory() == CardCategory.HUIDA);
+        .allMatch(cardRulesHelper::isEscapePlay);
   }
-
+  
   private Integer comparePlays(Play currentWinner, Play possibleWinner, Trick trick) {
-    Card currentWinnerCard = currentWinner.getPlayedCard();
-    Card possibleWinnerCard = possibleWinner.getPlayedCard();
-    
-    if (winByClassicSpecialCardsRules(currentWinnerCard, possibleWinnerCard, trick)) {
+    if (winByClassicSpecialCardsRules(currentWinner, possibleWinner, trick)) {
       return CURRENT_WINS;
     }
 
-    if (winByClassicSpecialCardsRules(possibleWinnerCard, currentWinnerCard, trick)) {
+    if (winByClassicSpecialCardsRules(possibleWinner, currentWinner, trick)) {
       return POSSIBLE_WINS;
     }
 
-    return compareNumberCards(currentWinnerCard, possibleWinnerCard, trick);
+    return compareNumberCards(currentWinner.getPlayedCard(), possibleWinner.getPlayedCard(), trick);
   }
 
   private Integer compareNumberCards(Card currentWinnerCard, Card possibleWinnerCard, Trick trick) {
@@ -162,20 +159,23 @@ public class ClassicThiefKingRulesService implements GameRulesInterface {
   }
 
 
-  private boolean winByClassicSpecialCardsRules(Card card1, Card card2, Trick trick) {
-    if (cardRulesHelper.isEscape(card1)) {
+  private boolean winByClassicSpecialCardsRules(Play play1, Play play2, Trick trick) {
+    Card card1 = play1.getPlayedCard();
+    Card card2 = play2.getPlayedCard();
+    
+    if (cardRulesHelper.isEscapePlay(play1)) {
       return false;
     }
 
-    if (cardRulesHelper.isEscape(card2)) {
+    if (cardRulesHelper.isEscapePlay(play2)) {
       return true;
     }
 
-    if (checkBlackWidowVsOthersWithContext(card1, card2, trick)) {
+    if (checkBlackWidowVsOthersWithContext(play1, play2, trick)) {
       return true;
     }
 
-    if (checkBlackWidowVsOthersWithContext(card2, card1, trick)) {
+    if (checkBlackWidowVsOthersWithContext(play2, play1, trick)) {
       return false;
     }
 
@@ -183,24 +183,37 @@ public class ClassicThiefKingRulesService implements GameRulesInterface {
       return true;
     }
 
-    if (cardRulesHelper.isThiefKing(card1) && cardRulesHelper.isThief(card2)) {
+    if (cardRulesHelper.isThiefKing(card1) && cardRulesHelper.isThiefPlay(play2)) {
       return true;
     }
 
-    if (cardRulesHelper.isThief(card1) && cardRulesHelper.isBlackWidow(card2)) {
+    if (cardRulesHelper.isThiefPlay(play1) && cardRulesHelper.isBlackWidow(card2)) {
       return true;
     }
 
-    boolean card1IsSpecial = cardRulesHelper.isThiefKing(card1) || cardRulesHelper.isThief(card1) || cardRulesHelper.isBlackWidow(card1);
-    return card1IsSpecial && cardRulesHelper.isNumberCard(card2);
+    boolean play1IsSpecial = cardRulesHelper.isThiefKing(card1) || cardRulesHelper.isThiefPlay(play1) || cardRulesHelper.isBlackWidow(card1);
+    return play1IsSpecial && cardRulesHelper.isNumberCard(card2);
   }
 
-  private boolean checkBlackWidowVsOthersWithContext(Card card1, Card card2, Trick trick) {
+  private boolean checkBlackWidowVsOthersWithContext(Play play1, Play play2, Trick trick) {
+    Card card1 = play1.getPlayedCard();
+    Card card2 = play2.getPlayedCard();
+
     if (!cardRulesHelper.isBlackWidow(card1) || cardRulesHelper.isBlackWidow(card2)) {
       return false;
     }
-    return cardRulesHelper.hasBlackWidowAndThiefKing(trick);
+    return hasBlackWidowAndThiefKing(trick);
   }  
+
+  private boolean hasBlackWidowAndThiefKing(Trick trick) {
+    boolean hasBlackWidow = trick.getPlays().stream()
+        .anyMatch(play -> cardRulesHelper.isBlackWidow(play.getPlayedCard()));
+
+    boolean hasThiefKing = trick.getPlays().stream()
+        .anyMatch(play -> cardRulesHelper.isThiefKing(play.getPlayedCard()));
+
+    return hasBlackWidow && hasThiefKing;
+  }
 
   public boolean playerHasLeadSuit(List<Card> playerHand, Suit leadSuit) {
     if (leadSuit == null) {

@@ -1028,3 +1028,103 @@
 .gata-mode-close:hover {
   opacity: 0.7;
 }
+
+/* C1.10 Gata Ladrona: Panel carta ganadora */
+.winning-card-panel {
+  position: absolute;
+  top: 26px;
+  right: 26px;
+  z-index: 65;
+
+  width: 132px;
+  padding: 10px;
+
+  border-radius: 14px;
+  background: rgba(10, 10, 16, 0.94);
+  border: 2px solid var(--tk-gold-muted);
+  box-shadow:
+    0 0 18px rgba(200, 169, 81, 0.24),
+    0 10px 28px rgba(0, 0, 0, 0.62);
+
+  text-align: center;
+}
+
+.winning-card-panel-header {
+  margin-bottom: 7px;
+  color: var(--tk-gold-bright);
+  font-family: 'Pirata One', cursive;
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+
+.winning-card-image {
+  width: 78px;
+  height: auto;
+  border-radius: 7px;
+  border: 1px solid var(--tk-gold-muted);
+  box-shadow: 0 7px 16px rgba(0, 0, 0, 0.55);
+}
+
+.winning-card-player {
+  margin-top: 7px;
+  color: var(--tk-text-parchment);
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Botón toggle */
+.winning-panel-toggle {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 80;
+
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--tk-gold-muted);
+
+  background: rgba(10,10,16,0.9);
+  color: var(--tk-gold-bright);
+  font-family: 'Cinzel', serif;
+  cursor: pointer;
+}
+
+/* Drawer lateral */
+.winning-card-drawer {
+  position: absolute;
+  top: 70px;
+  right: 20px;
+  z-index: 70;
+
+  width: 160px;
+  padding: 12px;
+
+  border-radius: 16px;
+  border: 2px solid var(--tk-gold-muted);
+
+  background: rgba(10,10,16,0.95);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+
+  animation: slideIn 0.25s ease;
+}
+
+.winning-card-drawer img {
+  width: 90px;
+  border-radius: 8px;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}

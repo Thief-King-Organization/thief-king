@@ -23,6 +23,8 @@ import com.example.thief_king.model.entity.rol.Player;
 import com.example.thief_king.model.enums.GameStateEnum;
 import com.example.thief_king.model.enums.ScoringMethod;
 import com.example.thief_king.repository.*;
+import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,11 +51,12 @@ public class GameService {
   private final GameStateManager gameStateManager;
   private final TipoCartaRepository tipoCartaRepository;
   private final ScheduledExecutorService roundEventsScheduler = Executors.newSingleThreadScheduledExecutor();
+  private final GameRulesInterface gameRules;
 
   public GameService(PartidaRepository partidaRepository, PlayerService jugadorService,
       ParticipacionService participacionService, GameEventPublisher gameEventPublisher,
       PartidaMapper partidaMapper, GameStateManager gameStateManager,
-      TipoCartaRepository tipoCartaRepository) {
+      TipoCartaRepository tipoCartaRepository, GameRulesInterface gameRules) {
     this.partidaRepository = partidaRepository;
     this.jugadorService = jugadorService;
     this.participacionService = participacionService;
@@ -61,6 +64,7 @@ public class GameService {
     this.partidaMapper = partidaMapper;
     this.gameStateManager = gameStateManager;
     this.tipoCartaRepository = tipoCartaRepository;
+    this.gameRules = gameRules;
   }
 
   public Game findById(Long id) {
@@ -271,26 +275,24 @@ public class GameService {
         miJugadorIndex
     );
 
-    // TODO TEST ONLY: forzar Gata Ladrona en la mano del jugador que consulta el estado
-    if (miJugadorIndex == 0 && miMano.getCards() != null && !miMano.getCards().isEmpty()) {
-      CardType gataLadronaType = tipoCartaRepository.findById("GATA_LADRONA")
-          .orElseThrow(() -> new ResponseStatusException(
-              HttpStatus.INTERNAL_SERVER_ERROR,
-              "No existe el tipo de carta GATA_LADRONA"
-          ));
-
-      miMano.getCards().set(
-          0,
-          Card.builder()
-              .id(-999)
-              .cardType(gataLadronaType)
-              .build()
-      );
-    }
-
     List<CardDTO> miManoDTO = miMano.getCards().stream()
         .map(this::toCardDTO)
         .toList();
+
+    Play winningPlay = findWinningPlay(rondaActual.getCurrentTrick(), estadoJuego);
+
+    Integer winningPlayerIndex = winningPlay != null
+        ? winningPlay.getPlayerIndex()
+        : null;
+
+    CardDTO actualWinningCardDTO = winningPlay != null
+        ? toCardDTO(winningPlay.getPlayedCard())
+        : null;
+
+    String winningPlayerAlias = findAliasByPlayerIndex(
+        estadoJuego,
+        winningPlayerIndex
+    );
 
     return new TableStateDTO(
         gameId,
@@ -300,7 +302,10 @@ public class GameService {
         rondaActual.getTurn(),
         rondaActual.getLeader(),
         jugadores,
-        miManoDTO
+        miManoDTO,
+        actualWinningCardDTO,
+        winningPlayerAlias,
+        winningPlayerIndex
     );
   }
 
@@ -312,6 +317,32 @@ public class GameService {
     }
 
     throw new ResponseStatusException(HttpStatus.NOT_FOUND, "El jugador no pertenece a esta partida");
+  }
+
+  private Play findWinningPlay(Trick currentTrick, GameState estadoJuego) {
+    if (
+        currentTrick == null ||
+        currentTrick.getPlays() == null ||
+        currentTrick.getPlays().isEmpty()
+    ) {
+      return null;
+    }
+
+    return gameRules.determineTrickWinner(currentTrick);
+  }
+
+  private String findAliasByPlayerIndex(GameState estadoJuego, Integer playerIndex) {
+    if (
+        playerIndex == null ||
+        estadoJuego == null ||
+        estadoJuego.getPlayers() == null ||
+        playerIndex < 0 ||
+        playerIndex >= estadoJuego.getPlayers().size()
+    ) {
+      return null;
+    }
+
+    return estadoJuego.getPlayers().get(playerIndex).alias();
   }
 
   private List<PlayerTableStateDTO> buildPlayerTableStates(GameState estadoJuego,

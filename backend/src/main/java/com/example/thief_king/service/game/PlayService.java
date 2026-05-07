@@ -19,12 +19,14 @@ import com.example.thief_king.model.entity.rol.Player;
 import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.model.enums.CardCategory;
 import com.example.thief_king.model.enums.GataLadronaMode;
-import com.example.thief_king.model.enums.roundPhase;
+import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.service.GameEventPublisher;
 import com.example.thief_king.service.GameService;
 import com.example.thief_king.service.GameStateManager;
 import com.example.thief_king.service.GameStateValidator;
 import com.example.thief_king.service.PlayerService;
+import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
+
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -36,19 +38,22 @@ public class PlayService {
   private final GameStateManager gameStateManager;
   private final GameEventPublisher gameEventPublisher;
   private final GameStateValidator gameStateValidator;
+  private final GameRulesInterface gameRules;
 
   public PlayService(
       GameService gameService,
       PlayerService playerService,
       GameStateManager gameStateManager,
       GameEventPublisher gameEventPublisher,
-      GameStateValidator gameStateValidator
+      GameStateValidator gameStateValidator,
+      GameRulesInterface gameRules
   ) {
     this.gameService = gameService;
     this.playerService = playerService;
     this.gameStateManager = gameStateManager;
     this.gameEventPublisher = gameEventPublisher;
     this.gameStateValidator = gameStateValidator;
+    this.gameRules = gameRules;
   }
 
   @Transactional
@@ -92,7 +97,7 @@ public class PlayService {
   private void validateGataLadronaMode(Card card, GataLadronaMode gataLadronaMode) {
     boolean isGataLadrona = card.getCardType().getCategory() == CardCategory.GATA_LADRONA;
 
-    if (gataLadronaMode == null) {
+    if (isGataLadrona && gataLadronaMode == null) {
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST,
           "Debe especificar el modo de Gata Ladrona al jugar una carta de ese tipo"
@@ -172,7 +177,7 @@ public class PlayService {
   }
 
   private void finishTrick(Round currentRound, Trick currentTrick, GameState gameState) {
-    Integer winnerIndex = calculateTrickWinner(currentTrick);
+    Integer winnerIndex = gameRules.determineTrickWinner(currentTrick).getPlayerIndex();
 
     incrementTricksWon(currentRound, winnerIndex);
 
@@ -198,33 +203,6 @@ public class PlayService {
             .plays(new ArrayList<>())
             .build()
     );
-  }
-
-  private Integer calculateTrickWinner(Trick trick) {
-    List<Play> plays = trick.getPlays();
-
-    if (plays.isEmpty()) {
-      throw new ResponseStatusException(
-          HttpStatus.INTERNAL_SERVER_ERROR,
-          "No se puede calcular el ganador de una baza sin jugadas"
-      );
-    }
-
-    return plays.stream()
-        .max(Comparator.comparingInt(play -> getCardValue(play.getPlayedCard())))
-        .map(Play::getPlayerIndex)
-        .orElseThrow(() -> new ResponseStatusException(
-            HttpStatus.INTERNAL_SERVER_ERROR,
-            "No se pudo calcular el ganador de la baza"
-        ));
-  }
-
-  private int getCardValue(Card card) {
-    if (card.getCardType().getNumber() == null) {
-      return 0;
-    }
-
-    return card.getCardType().getNumber();
   }
 
   private void incrementTricksWon(Round currentRound, Integer winnerIndex) {

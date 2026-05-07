@@ -25,6 +25,7 @@ import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.model.enums.Suit;
 import com.example.thief_king.repository.PartidaRepository;
 import com.example.thief_king.repository.TipoCartaRepository;
+import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -68,6 +69,9 @@ class PartidaServiceTest {
 
   @Mock
   private TipoCartaRepository tipoCartaRepository;
+
+  @Mock
+  private GameRulesInterface gameRules;
 
   @Spy
   private PartidaMapper partidaMapper;
@@ -1170,6 +1174,7 @@ class PartidaServiceTest {
     when(partidaRepository.findById(gameId)).thenReturn(Optional.of(game));
     when(jugadorService.getJugadorByEmail(HOST_EMAIL)).thenReturn(Optional.of(host));
     when(gameStateManager.getGame(gameId)).thenReturn(gameState);
+    when(gameRules.determineTrickWinner(trick)).thenReturn(trick.getPlays().get(0));
 
     // WHEN
     TableStateDTO result = partidaService.getTableState(HOST_EMAIL, gameId);
@@ -1186,6 +1191,11 @@ class PartidaServiceTest {
     assertEquals(2, result.miMano().size());
     assertEquals(201, result.miMano().get(0).id());
     assertEquals(202, result.miMano().get(1).id());
+
+    assertNotNull(result.winningCard());
+    assertEquals(301, result.winningCard().id());
+    assertEquals(1, result.winningPlayerIndex());
+    assertEquals("player2", result.winningPlayerAlias());
 
     assertEquals(2, result.jugadores().size());
 
@@ -1266,7 +1276,192 @@ class PartidaServiceTest {
     assertEquals("Error al obtener el estado del juego", ex.getReason());
   }
 
-    private CardType createCardType(String id, CardCategory category, Suit suit, Integer number, String description) {
+  // Tests de carta ganadora C1.10
+  @Test
+  void getTableStateReturnsNullWinningCardWhenNoCurrentTrick() {
+    Player host = createHost();
+    host.setAlias("host");
+
+    Game game = createGame(host, 4, false, GameStateEnum.EN_CURSO);
+    Long gameId = game.getId();
+
+    CardType cardType = createCardType("green-5", CardCategory.NUMERO, Suit.VERDE, 5, "Green five");
+
+    Round currentRound = Round.builder()
+        .roundNumber(1)
+        .roundPhase(RoundPhase.JUEGO)
+        .leader(0)
+        .turn(0)
+        .bets(Map.of(0, 0))
+        .currentTrick(null)
+        .hands(List.of(
+            Hand.builder()
+                .playerIndex(0)
+                .cards(List.of(createCard(101, cardType)))
+                .build()
+        ))
+        .build();
+
+    GameState gameState = GameState.builder()
+        .gameId(gameId)
+        .roundNumber(1)
+        .players(List.of(new PlayerOnGame(host.getId(), host.getAlias(), 0)))
+        .currentRound(currentRound)
+        .build();
+
+    when(partidaRepository.findById(gameId)).thenReturn(Optional.of(game));
+    when(jugadorService.getJugadorByEmail(HOST_EMAIL)).thenReturn(Optional.of(host));
+    when(gameStateManager.getGame(gameId)).thenReturn(gameState);
+
+    TableStateDTO result = partidaService.getTableState(HOST_EMAIL, gameId);
+
+    assertNull(result.winningCard());
+    assertNull(result.winningPlayerIndex());
+    assertNull(result.winningPlayerAlias());
+
+    verify(gameRules, never()).determineTrickWinner(any());
+  }
+
+  @Test
+  void getTableStateReturnsNullWinningCardWhenCurrentTrickHasNoPlays() {
+    Player host = createHost();
+    host.setAlias("host");
+
+    Game game = createGame(host, 4, false, GameStateEnum.EN_CURSO);
+    Long gameId = game.getId();
+
+    CardType cardType = createCardType("green-5", CardCategory.NUMERO, Suit.VERDE, 5, "Green five");
+
+    Trick trick = Trick.builder()
+        .turn(1)
+        .leader(0)
+        .isClosed(false)
+        .plays(List.of())
+        .build();
+
+    Round currentRound = Round.builder()
+        .roundNumber(1)
+        .roundPhase(RoundPhase.JUEGO)
+        .leader(0)
+        .turn(0)
+        .bets(Map.of(0, 0))
+        .currentTrick(trick)
+        .hands(List.of(
+            Hand.builder()
+                .playerIndex(0)
+                .cards(List.of(createCard(101, cardType)))
+                .build()
+        ))
+        .build();
+
+    GameState gameState = GameState.builder()
+        .gameId(gameId)
+        .roundNumber(1)
+        .players(List.of(new PlayerOnGame(host.getId(), host.getAlias(), 0)))
+        .currentRound(currentRound)
+        .build();
+
+    when(partidaRepository.findById(gameId)).thenReturn(Optional.of(game));
+    when(jugadorService.getJugadorByEmail(HOST_EMAIL)).thenReturn(Optional.of(host));
+    when(gameStateManager.getGame(gameId)).thenReturn(gameState);
+
+    TableStateDTO result = partidaService.getTableState(HOST_EMAIL, gameId);
+
+    assertNull(result.winningCard());
+    assertNull(result.winningPlayerIndex());
+    assertNull(result.winningPlayerAlias());
+
+    verify(gameRules, never()).determineTrickWinner(any());
+  }
+
+  @Test
+  void getTableStateReturnsCurrentWinningCardWhenTrickHasPlays() {
+    Player host = createHost();
+    host.setAlias("host");
+
+    Player player2 = createPlayer("player2@test.com", 2);
+    player2.setAlias("player2");
+
+    Game game = createGame(host, 4, false, GameStateEnum.EN_CURSO);
+    Long gameId = game.getId();
+
+    CardType greenFiveType = createCardType("green-5", CardCategory.NUMERO, Suit.VERDE, 5, "Green five");
+    CardType blackTwoType = createCardType("black-2", CardCategory.NUMERO, Suit.NEGRO, 2, "Black two");
+
+    Card hostCard = createCard(101, greenFiveType);
+    Card winningCard = createCard(202, blackTwoType);
+
+    Play hostPlay = Play.builder()
+        .order(0)
+        .playerIndex(0)
+        .playedCard(hostCard)
+        .build();
+
+    Play winningPlay = Play.builder()
+        .order(1)
+        .playerIndex(1)
+        .playedCard(winningCard)
+        .build();
+
+    Trick trick = Trick.builder()
+        .turn(1)
+        .leader(0)
+        .isClosed(false)
+        .plays(List.of(hostPlay, winningPlay))
+        .build();
+
+    Round currentRound = Round.builder()
+        .roundNumber(1)
+        .roundPhase(RoundPhase.JUEGO)
+        .leader(0)
+        .turn(1)
+        .bets(Map.of(0, 0, 1, 1))
+        .currentTrick(trick)
+        .hands(List.of(
+            Hand.builder()
+                .playerIndex(0)
+                .cards(List.of(createCard(301, greenFiveType)))
+                .build(),
+            Hand.builder()
+                .playerIndex(1)
+                .cards(List.of(createCard(302, greenFiveType)))
+                .build()
+        ))
+        .build();
+
+    GameState gameState = GameState.builder()
+        .gameId(gameId)
+        .roundNumber(1)
+        .players(List.of(
+            new PlayerOnGame(host.getId(), host.getAlias(), 0),
+            new PlayerOnGame(player2.getId(), player2.getAlias(), 0)
+        ))
+        .currentRound(currentRound)
+        .build();
+
+    when(partidaRepository.findById(gameId)).thenReturn(Optional.of(game));
+    when(jugadorService.getJugadorByEmail(HOST_EMAIL)).thenReturn(Optional.of(host));
+    when(gameStateManager.getGame(gameId)).thenReturn(gameState);
+    when(gameRules.determineTrickWinner(trick)).thenReturn(winningPlay);
+
+    TableStateDTO result = partidaService.getTableState(HOST_EMAIL, gameId);
+
+    assertNotNull(result.winningCard());
+    assertEquals(202, result.winningCard().id());
+    assertEquals("black-2", result.winningCard().tipoId());
+    assertEquals("NUMERO", result.winningCard().categoria());
+    assertEquals("NEGRO", result.winningCard().palo());
+    assertEquals(2, result.winningCard().numero());
+
+    assertEquals(1, result.winningPlayerIndex());
+    assertEquals("player2", result.winningPlayerAlias());
+
+    verify(gameRules).determineTrickWinner(trick);
+  }
+
+  // End tests carta ganadora C1.10
+
+  private CardType createCardType(String id, CardCategory category, Suit suit, Integer number, String description) {
     return CardType.builder()
         .id(id)
         .category(category)

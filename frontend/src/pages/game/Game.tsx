@@ -77,6 +77,8 @@ export default function Game() {
   const showHandPreviewOverlay = uiPhase === "HAND_PREVIEW";
   const showBettingModal = isBettingPhase && uiPhase === "BETTING";
 
+  const [showWinningPanel, setShowWinningPanel] = useState(false);
+
   const {
     selectedCard,
     playError,
@@ -172,6 +174,26 @@ export default function Game() {
       <div className="round-info">
         <span className="round-badge">Ronda {tableState.ronda}</span>
       </div>
+
+      <button
+        className="winning-panel-toggle"
+        onClick={() => setShowWinningPanel(prev => !prev)}
+      >
+        {showWinningPanel ? "Ocultar" : "Ver carta ganadora"}
+      </button>
+
+      {showWinningPanel && tableState.winningCard && (
+        <div className="winning-card-drawer">
+          <h3>Ganando</h3>
+
+          <img
+            src={`/cards/${tableState.winningCard.tipoId}.png`}
+            alt="Carta ganadora"
+          />
+
+          <span>{tableState.winningPlayerAlias ?? "Jugador"}</span>
+        </div>
+      )}
 
       <div className="table">
         <div
