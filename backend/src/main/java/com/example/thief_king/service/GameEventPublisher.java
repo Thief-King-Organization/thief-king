@@ -4,10 +4,12 @@ import com.example.thief_king.model.dto.LobbyDTO;
 import com.example.thief_king.model.dto.PublicGameDTO;
 import com.example.thief_king.model.dto.game.BetUpdateEventDTO;
 import com.example.thief_king.model.dto.game.RoundEventDTO;
+import com.example.thief_king.model.dto.game.RoundScoreDTO;
 
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -57,5 +59,9 @@ public class GameEventPublisher {
   public void publishTableStateChanged(Long gameId) {
     Object payload = Map.of("gameId", gameId);
     messaging.convertAndSend("/topic/table/" + gameId, payload);
+  }
+
+  public void roundScore(Long gameId, List<RoundScoreDTO> scores) {
+    messaging.convertAndSend("/topic/game/" + gameId + "/score", scores);
   }
 }

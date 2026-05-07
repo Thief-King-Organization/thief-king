@@ -19,6 +19,7 @@ public class Round {
   private Integer turn;
   private Map<Integer, Integer> bets;
   private Trick currentTrick;
+  private List<Trick> completedTricks;
   private List<Hand> hands;
   private List<RoundResult> results;
   private Map<Integer, Integer> wonTricks;

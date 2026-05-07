@@ -4,10 +4,12 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import com.example.thief_king.model.dto.game.RoundScoreDTO;
 import com.example.thief_king.model.entity.partida.Card;
 import com.example.thief_king.model.entity.partida.CardType;
 import com.example.thief_king.model.entity.partida.Game;
@@ -24,6 +26,7 @@ import com.example.thief_king.service.GameService;
 import com.example.thief_king.service.GameStateManager;
 import com.example.thief_king.service.GameStateValidator;
 import com.example.thief_king.service.PlayerService;
+import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -35,19 +38,37 @@ public class PlayService {
   private final GameStateManager gameStateManager;
   private final GameEventPublisher gameEventPublisher;
   private final GameStateValidator gameStateValidator;
+  private final ScoreService scoreService;
+  private final Map<String, GameRulesInterface> strategies;
 
   public PlayService(
       GameService gameService,
       PlayerService playerService,
       GameStateManager gameStateManager,
       GameEventPublisher gameEventPublisher,
-      GameStateValidator gameStateValidator
+      GameStateValidator gameStateValidator,
+      ScoreService scoreService,
+      Map<String, GameRulesInterface> strategies
   ) {
     this.gameService = gameService;
     this.playerService = playerService;
     this.gameStateManager = gameStateManager;
     this.gameEventPublisher = gameEventPublisher;
     this.gameStateValidator = gameStateValidator;
+    this.scoreService = scoreService;
+    this.strategies = strategies;
+  }
+
+  private GameRulesInterface getRulesForGame(Game game) {
+    if (game == null || game.getScoringMethod() == null) {
+      throw new IllegalStateException("Game or scoringMethod cannot be null");
+    }
+    String strategyKey = game.getScoringMethod().name().toLowerCase() + "Rules";
+    GameRulesInterface rules = strategies.get(strategyKey);
+    if (rules == null) {
+      throw new IllegalStateException("No scoring strategy found for: " + game.getScoringMethod());
+    }
+    return rules;
   }
 
   @Transactional
@@ -80,7 +101,7 @@ public class PlayService {
     removeCardFromPlayerHand(currentRound, playerIndex, cardId);
 
     if (isTrickComplete(currentTrick, gameState)) {
-      finishTrick(currentRound, currentTrick, gameState);
+      finishTrick(currentRound, currentTrick, gameState, gameId, game);
     } else {
       advanceTurnAfterPlay(currentRound, gameState, playerIndex);
     }
@@ -91,14 +112,14 @@ public class PlayService {
   private void validateGataLadronaMode(Card card, GataLadronaMode gataLadronaMode) {
     boolean isGataLadrona = card.getCardType().getCategory() == CardCategory.GATA_LADRONA;
 
-    if (gataLadronaMode == null) {
+    if (isGataLadrona && gataLadronaMode == null) {
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST,
           "Debe especificar el modo de Gata Ladrona al jugar una carta de ese tipo"
       );
     }
 
-    if (!isGataLadrona) {
+    if (!isGataLadrona && gataLadronaMode != null) {
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST,
           "Solo puedes elegir modo para la Gata Ladrona"
@@ -170,12 +191,15 @@ public class PlayService {
     currentRound.setTurn(nextPlayerIndex);
   }
 
-  private void finishTrick(Round currentRound, Trick currentTrick, GameState gameState) {
-    Integer winnerIndex = calculateTrickWinner(currentTrick);
+  private void finishTrick(Round currentRound, Trick currentTrick, GameState gameState, Long gameId, Game game) {
+    GameRulesInterface rules = getRulesForGame(game);
+    Integer winnerIndex = rules.determineTrickWinner(currentTrick).getPlayerIndex();
 
     incrementTricksWon(currentRound, winnerIndex);
 
     currentTrick.setIsClosed(true);
+
+    addCompletedTrick(currentRound, currentTrick);
 
     currentRound.setLeader(winnerIndex);
     currentRound.setTurn(winnerIndex);
@@ -186,6 +210,10 @@ public class PlayService {
         currentRound.setCurrentTrick(null);
         currentRound.setTurn(null);
         currentRound.setRoundPhase(RoundPhase.PUNTUACION);
+
+        List<RoundScoreDTO> roundScores = scoreService.calculateAllPlayersRoundPoints(gameState, game, currentRound);
+        gameEventPublisher.roundScore(gameId, roundScores);
+
         return;
     }
 
@@ -199,15 +227,7 @@ public class PlayService {
     );
   }
 
-  private Integer calculateTrickWinner(Trick trick) {
-    List<Play> plays = trick.getPlays();
 
-    if (plays.isEmpty()) {
-      throw new ResponseStatusException(
-          HttpStatus.INTERNAL_SERVER_ERROR,
-          "No se puede calcular el ganador de una baza sin jugadas"
-      );
-    }
 
     return plays.stream()
         .max(Comparator.comparingInt(play -> getCardValue(play.getPlayedCard())))
@@ -218,6 +238,11 @@ public class PlayService {
         ));
   }
 
+  /**
+   * @deprecated Used only by deprecated calculateTrickWinner method.
+   *             Does not handle Triumph, special cards, or Tigress correctly.
+   */
+  @Deprecated
   private int getCardValue(Card card) {
     if (card.getCardType().getNumber() == null) {
       return 0;
@@ -233,6 +258,28 @@ public class PlayService {
 
     Integer currentWins = currentRound.getWonTricks().getOrDefault(winnerIndex, 0);
         currentRound.getWonTricks().put(winnerIndex, currentWins + 1);
+  }
+
+  private void addCompletedTrick(Round currentRound, Trick trick) {
+    if (currentRound.getCompletedTricks() == null) {
+      currentRound.setCompletedTricks(new ArrayList<>());
+    }
+    currentRound.getCompletedTricks().add(trick);
+  }
+
+  private GameRulesInterface getRulesForGame(Game game) {
+    if (game == null || game.getScoringMethod() == null) {
+      throw new IllegalStateException("Game or scoringMethod cannot be null");
+    }
+
+    String strategyKey = game.getScoringMethod().name().toLowerCase() + "Rules";
+    GameRulesInterface rules = strategies.get(strategyKey);
+
+    if (rules == null) {
+      throw new IllegalStateException("No scoring strategy found for: " + game.getScoringMethod());
+    }
+
+    return rules;
   }
 
   /* private boolean roundHasFinished(Round currentRound) {

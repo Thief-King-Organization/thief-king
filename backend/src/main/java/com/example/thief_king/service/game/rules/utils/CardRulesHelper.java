@@ -6,6 +6,7 @@ import com.example.thief_king.model.entity.partida.Card;
 import com.example.thief_king.model.entity.partida.Play;
 import com.example.thief_king.model.entity.partida.Trick;
 import com.example.thief_king.model.enums.CardCategory;
+import com.example.thief_king.model.enums.GataLadronaMode;
 import com.example.thief_king.model.enums.Suit;
 
 @Component
@@ -53,8 +54,12 @@ public class CardRulesHelper {
   public Integer countThieves(Trick trick) {
     return (int) trick.getPlays()
         .stream()
-        .filter(play -> isThief(play.getPlayedCard()))
+        .filter(play -> isThief(play.getPlayedCard()) && !isGataLadronaAsEscape(play))
         .count();
+  }
+
+  private boolean isGataLadronaAsEscape(Play play) {
+    return play.getGataLadronaMode() == GataLadronaMode.HUIDA;
   }
 
   public Integer countBlackWidows(Trick trick) {

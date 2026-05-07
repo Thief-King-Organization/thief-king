@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createStompClient } from "../../realtime/stompClient";
-import { makeBet, getTableState, type RoundEventDTO, type TableStateDTO, type BetUpdateEventDTO, playCard, type GataLadronaMode } from "../../services/game";
+import { makeBet, getTableState, type RoundEventDTO, type TableStateDTO, type BetUpdateEventDTO, playCard, type GataLadronaMode, type RoundScoreDTO } from "../../services/game";
 
-type UiPhase = "IDLE" | "SHUFFLING" | "HAND_PREVIEW" | "BETTING" | "GAMEPLAY";
+type UiPhase = "IDLE" | "SHUFFLING" | "HAND_PREVIEW" | "BETTING" | "GAMEPLAY" | "SCORE_SUMMARY";
 
 export function useGame(gameId: number) {
   const [tableState, setTableState] = useState<TableStateDTO | null>(null);
@@ -11,16 +11,11 @@ export function useGame(gameId: number) {
   const [submittingBet, setSubmittingBet] = useState(false);
   const [betEvent, setBetEvent] = useState<BetUpdateEventDTO | null>(null);
   const [uiPhase, setUiPhase] = useState<UiPhase>("IDLE");
+  const [roundScores, setRoundScores] = useState<RoundScoreDTO[] | null>(null);
 
   const previewTimeoutRef = useRef<number | null>(null);
+  const scoreSummaryTimeoutRef = useRef<number | null>(null);
   const [submittingPlayCard, setSubmittingPlayCard] = useState(false);
-
-  const clearTimers = () => {
-    if (previewTimeoutRef.current) {
-      window.clearTimeout(previewTimeoutRef.current);
-      previewTimeoutRef.current = null;
-    }
-  };
 
   const loadState = useCallback(async () => {
     try {
@@ -30,6 +25,27 @@ export function useGame(gameId: number) {
       setLoading(false);
     }
   }, [gameId]);
+
+  const dismissScoreSummary = useCallback(() => {
+    if (scoreSummaryTimeoutRef.current) {
+      window.clearTimeout(scoreSummaryTimeoutRef.current);
+      scoreSummaryTimeoutRef.current = null;
+    }
+    setUiPhase("BETTING");
+    setRoundScores(null);
+    loadState();
+  }, [loadState]);
+
+  const clearTimers = () => {
+    if (previewTimeoutRef.current) {
+      window.clearTimeout(previewTimeoutRef.current);
+      previewTimeoutRef.current = null;
+    }
+    if (scoreSummaryTimeoutRef.current) {
+      window.clearTimeout(scoreSummaryTimeoutRef.current);
+      scoreSummaryTimeoutRef.current = null;
+    }
+  };
 
   const makeBetAction = useCallback(
     async (bet: number) => {
@@ -110,7 +126,27 @@ export function useGame(gameId: number) {
           return;
         }
 
+        if (event.fase === "PUNTUACION") {
+          // PUNTUACION phase signals end of round, will receive score via /score topic
+          return;
+        }
+
         await loadState();
+      });
+
+      client.subscribe(`/topic/game/${gameId}/score`, async (msg) => {
+        const scores: RoundScoreDTO[] = JSON.parse(msg.body);
+        setRoundScores(scores);
+
+        // Transition to SCORE_SUMMARY phase
+        setUiPhase("SCORE_SUMMARY");
+
+        // Auto-dismiss after 10 seconds
+        scoreSummaryTimeoutRef.current = window.setTimeout(() => {
+          setUiPhase("BETTING");
+          setRoundScores(null);
+          loadState();
+        }, 10000);
       });
 
       client.subscribe(`/topic/game/${gameId}/bets`, async (msg) => {
@@ -138,10 +174,12 @@ export function useGame(gameId: number) {
     roundEvent,
     betEvent,
     uiPhase,
+    roundScores,
     submittingBet,
     makeBetAction,
     submittingPlayCard,
     playCardAction,
     reload: loadState,
+    dismissScoreSummary,
   };
 }

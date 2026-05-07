@@ -10,5 +10,6 @@ public record TableStateDTO(
     Integer turnoJugadorIndex,
     Integer liderJugadorIndex,
     List<PlayerTableStateDTO> jugadores,
-    List<CardDTO> miMano
+    List<CardDTO> miMano,
+    List<RoundScoreDTO> roundResults
 ) {}

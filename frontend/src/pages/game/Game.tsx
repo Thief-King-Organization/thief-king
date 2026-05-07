@@ -4,6 +4,7 @@ import { useGame } from "../../hooks/game/useGame";
 import "../../styles/game.css";
 import { getPolygonSeatPositions } from "../../utils/game";
 import { BettingModal } from "../game/BettingModal";
+import { RoundScoreSummary } from "../game/RoundScoreSummary";
 import { useBetting } from "../../hooks/game/useBetting";
 import { Rival } from "./Rival";
 import { useTurnBanner } from "../../hooks/game/useTurnBunner";
@@ -18,6 +19,8 @@ export default function Game() {
     tableState,
     loading,
     uiPhase,
+    roundScores,
+    dismissScoreSummary,
     submittingBet,
     makeBetAction,
     betEvent,
@@ -76,6 +79,7 @@ export default function Game() {
   const showShuffleOverlay = uiPhase === "SHUFFLING";
   const showHandPreviewOverlay = uiPhase === "HAND_PREVIEW";
   const showBettingModal = isBettingPhase && uiPhase === "BETTING";
+  const showScoreSummary = uiPhase === "SCORE_SUMMARY" && roundScores && roundScores.length > 0;
 
   const {
     selectedCard,
@@ -321,6 +325,14 @@ export default function Game() {
           previousBet={previousBet}
           nonValidBet={nonValidBet}
           allPlayers={orderedPlayers}
+        />
+      )}
+
+      {showScoreSummary && (
+        <RoundScoreSummary
+          roundScores={roundScores}
+          roundNumber={tableState.ronda}
+          onDismiss={dismissScoreSummary}
         />
       )}
 

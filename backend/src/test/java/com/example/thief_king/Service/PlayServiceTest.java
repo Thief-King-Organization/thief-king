@@ -5,12 +5,15 @@ import com.example.thief_king.model.entity.records.PlayerOnGame;
 import com.example.thief_king.model.entity.rol.Player;
 import com.example.thief_king.model.enums.GameStateEnum;
 import com.example.thief_king.model.enums.RoundPhase;
+import com.example.thief_king.model.enums.ScoringMethod;
 import com.example.thief_king.repository.PartidaRepository;
 import com.example.thief_king.service.game.PlayService;
+import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
+import com.example.thief_king.service.game.rules.services.ClassicThiefKingRulesService;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
+import org.junit.jupiter.api.BeforeEach;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
@@ -20,6 +23,7 @@ import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.any;
 
 @ExtendWith(MockitoExtension.class)
 class PlayServiceTest {
@@ -30,13 +34,30 @@ class PlayServiceTest {
   @Mock private GameEventPublisher gameEventPublisher;
   @Mock private GameStateValidator gameStateValidator;
   @Mock private PartidaRepository partidaRepository;
+  @Mock private com.example.thief_king.service.game.ScoreService scoreService;
+  @Mock private ClassicThiefKingRulesService classicRules;
 
-  @InjectMocks
   private PlayService playService;
+  private Map<String, GameRulesInterface> strategies;
 
   private static final String PLAYER_EMAIL = "player@test.com";
   private static final Long GAME_ID = 100L;
   private static final int PLAYER_ID = 2;
+
+  @BeforeEach
+  void init() {
+    strategies = new HashMap<>();
+    strategies.put("classicRules", classicRules);
+    playService = new PlayService(
+        gameService,
+        playerService,
+        gameStateManager,
+        gameEventPublisher,
+        gameStateValidator,
+        scoreService,
+        strategies
+    );
+  }
 
   // ─────────────────────────────────────────────
   // playCard - 404 / 409 / 500
@@ -222,19 +243,22 @@ class PlayServiceTest {
     when(gameService.findPlayerIndex(state, PLAYER_ID)).thenReturn(1);
 
     doNothing().when(gameStateValidator).validateGameInProgress(game);
-    doNothing().when(gameStateValidator).validateRoundInPlayingPhase(round);
-    doNothing().when(gameStateValidator).validatePlayerTurn(round, 1);
-    when(gameStateValidator.getCurrentRoundOrThrow(state)).thenReturn(round);
+     doNothing().when(gameStateValidator).validateRoundInPlayingPhase(round);
+     doNothing().when(gameStateValidator).validatePlayerTurn(round, 1);
+     when(gameStateValidator.getCurrentRoundOrThrow(state)).thenReturn(round);
+     when(classicRules.determineTrickWinner(any(Trick.class))).thenReturn(
+         Play.builder().playerIndex(0).build()
+     );
 
-    playService.playCard(PLAYER_EMAIL, GAME_ID, 10, null);
+     playService.playCard(PLAYER_EMAIL, GAME_ID, 10, null);
 
-    assertNotNull(round.getCurrentTrick());
-    assertEquals(2, round.getCurrentTrick().getTurn());
-    assertEquals(RoundPhase.JUEGO, round.getRoundPhase());
-  }
+     assertNotNull(round.getCurrentTrick());
+     assertEquals(2, round.getCurrentTrick().getTurn());
+     assertEquals(RoundPhase.JUEGO, round.getRoundPhase());
+   }
 
-  @Test
-  void playCardEndsRoundAfterLastTrick() {
+   @Test
+   void playCardEndsRoundAfterLastTrick() {
     Game game = createGame();
     Player player = createPlayer();
 
@@ -267,11 +291,14 @@ class PlayServiceTest {
     doNothing().when(gameStateValidator).validateGameInProgress(game);
     doNothing().when(gameStateValidator).validateRoundInPlayingPhase(round);
     doNothing().when(gameStateValidator).validatePlayerTurn(round, 1);
-    when(gameStateValidator.getCurrentRoundOrThrow(state)).thenReturn(round);
+     when(gameStateValidator.getCurrentRoundOrThrow(state)).thenReturn(round);
+     when(classicRules.determineTrickWinner(any(Trick.class))).thenReturn(
+         Play.builder().playerIndex(0).build()
+     );
 
-    playService.playCard(PLAYER_EMAIL, GAME_ID, 10, null);
+     playService.playCard(PLAYER_EMAIL, GAME_ID, 10, null);
 
-    assertEquals(RoundPhase.PUNTUACION, round.getRoundPhase());
+     assertEquals(RoundPhase.PUNTUACION, round.getRoundPhase());
     assertNull(round.getCurrentTrick());
     assertNull(round.getTurn());
   }
@@ -281,10 +308,11 @@ class PlayServiceTest {
   // ─────────────────────────────────────────────
 
   private Game createGame() {
-    return Game.builder()
-        .id(GAME_ID)
-        .estado(GameStateEnum.EN_CURSO)
-        .build();
+    Game game = mock(Game.class);
+    when(game.getScoringMethod()).thenReturn(ScoringMethod.CLASSIC);
+    when(game.getId()).thenReturn(GAME_ID);
+    when(game.getEstado()).thenReturn(GameStateEnum.EN_CURSO);
+    return game;
   }
 
   private Player createPlayer() {

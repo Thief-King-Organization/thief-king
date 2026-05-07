@@ -135,6 +135,10 @@ class ClassicThiefKingRulesServiceTest {
   }
 
   private Play createPlay(Integer playerIndex, Card card) {
+    return createPlay(playerIndex, card, null);
+  }
+
+  private Play createPlay(Integer playerIndex, Card card, GataLadronaMode mode) {
     return Play.builder()
         .playerIndex(playerIndex)
         .playedCard(card)

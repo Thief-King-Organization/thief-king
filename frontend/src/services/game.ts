@@ -54,6 +54,16 @@ export type TableStateDTO = {
   liderJugadorIndex: number | null;
   jugadores: PlayerTableStateDTO[];
   miMano: CardDTO[];
+  roundResults: RoundScoreDTO[] | null;
+};
+
+export type RoundScoreDTO = {
+  alias: string;
+  bet: number;
+  wonTricks: number;
+  roundPoints: number;
+  trickBonusPoints: number;
+  accumulatedScore: number;
 };
 
 export type GataLadronaMode = "HUIDA" | "LADRON";
