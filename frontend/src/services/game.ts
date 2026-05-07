@@ -54,6 +54,9 @@ export type TableStateDTO = {
   liderJugadorIndex: number | null;
   jugadores: PlayerTableStateDTO[];
   miMano: CardDTO[];
+  winningCard: CardDTO | null;
+  winningPlayerAlias: string | null;
+  winningPlayerIndex: number | null;
 };
 
 export type GataLadronaMode = "HUIDA" | "LADRON";

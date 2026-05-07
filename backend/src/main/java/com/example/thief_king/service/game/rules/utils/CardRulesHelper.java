@@ -6,12 +6,19 @@ import com.example.thief_king.model.entity.partida.Card;
 import com.example.thief_king.model.entity.partida.Play;
 import com.example.thief_king.model.entity.partida.Trick;
 import com.example.thief_king.model.enums.CardCategory;
+import com.example.thief_king.model.enums.GataLadronaMode;
 import com.example.thief_king.model.enums.Suit;
 
 @Component
 public class CardRulesHelper {
   public boolean isEscape(Card card) {
     return card.getCardType().getCategory() == CardCategory.HUIDA;
+  }
+
+  public boolean isEscapePlay(Play play) {
+    Card card = play.getPlayedCard();
+
+    return isEscape(card) || (isGataLadrona(card) && play.getGataLadronaMode() == GataLadronaMode.HUIDA);
   }
 
   public boolean isBlackWidow(Card card) {
@@ -26,8 +33,18 @@ public class CardRulesHelper {
     return card.getCardType().getCategory() == CardCategory.LADRON;
   }
 
+  public boolean isThiefPlay(Play play) {
+    Card card = play.getPlayedCard();
+
+    return isThief(card) || (isGataLadrona(card) && play.getGataLadronaMode() == GataLadronaMode.LADRON);
+  }
+
   public boolean isNumberCard(Card card) {
     return card.getCardType().getCategory() == CardCategory.NUMERO;
+  }
+
+  public boolean isGataLadrona(Card card) {
+    return card.getCardType().getCategory() == CardCategory.GATA_LADRONA;
   }
 
   public Suit getLeadSuit(Trick trick) {
