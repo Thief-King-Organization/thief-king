@@ -24,8 +24,19 @@
   height: 620px;
   border-radius: 50%;
   background: radial-gradient(circle at center, #1e1e22 0%, #0a0a0c 100%);
-  border: 4px solid var(--tk-gold-muted); 
+  border: 4px solid var(--table-border-color, var(--tk-gold-muted));
   box-shadow: 0 0 40px rgba(200, 169, 81, 0.15), inset 0 0 60px rgba(0, 0, 0, 0.9);
+  transition: border-color 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: tableGlow 2s ease-in-out infinite;
+}
+
+@keyframes tableGlow {
+  0%, 100% {
+    box-shadow: 0 0 40px rgba(200, 169, 81, 0.15), inset 0 0 60px rgba(0, 0, 0, 0.9);
+  }
+  50% {
+    box-shadow: 0 0 50px rgba(200, 169, 81, 0.25), inset 0 0 60px rgba(0, 0, 0, 0.9);
+  }
 }
 
 .play-area {
