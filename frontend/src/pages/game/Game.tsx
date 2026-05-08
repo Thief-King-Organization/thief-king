@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useGame } from "../../hooks/game/useGame";
 import "../../styles/game.css";
 import { getPolygonSeatPositions } from "../../utils/game";
+import { getWinningCardBorderColor } from "../../utils/cardColors";
 import { BettingModal } from "../game/BettingModal";
 import { useBetting } from "../../hooks/game/useBetting";
 import { Rival } from "./Rival";
@@ -195,7 +196,14 @@ export default function Game() {
         </div>
       )}
 
-      <div className="table">
+      <div
+        className="table"
+        style={{
+          "--table-border-color": tableState?.winningCard
+            ? getWinningCardBorderColor(tableState.winningCard)
+            : "var(--tk-gold-muted)",
+        } as React.CSSProperties}
+      >
         <div
           className={`play-area ${isDraggingOverPlayArea ? "play-area--drag-over" : ""}`}
           onDragOver={handlePlayAreaDragOver}
