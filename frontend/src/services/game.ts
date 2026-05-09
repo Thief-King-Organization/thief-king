@@ -73,6 +73,7 @@ export type RoundScoreDTO = {
   roundPoints: number;
   trickBonusPoints: number;
   accumulatedScore: number;
+  isWinner: boolean;
 };
 
 export async function getMyHand(gameId: number): Promise<HandDTO> {
