@@ -1,6 +1,7 @@
 package com.example.thief_king.service.game;
 
 import java.util.List;
+import java.util.Map;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -8,6 +9,7 @@ import java.util.HashMap;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import com.example.thief_king.model.dto.game.RoundScoreDTO;
 import com.example.thief_king.model.entity.partida.Card;
 import com.example.thief_king.model.entity.partida.CardType;
 import com.example.thief_king.model.entity.partida.Game;
@@ -38,22 +40,19 @@ public class PlayService {
   private final GameStateManager gameStateManager;
   private final GameEventPublisher gameEventPublisher;
   private final GameStateValidator gameStateValidator;
-  private final GameRulesInterface gameRules;
+  private final ScoreService scoreService;
+  private final Map<String, GameRulesInterface> strategies;
 
-  public PlayService(
-      GameService gameService,
-      PlayerService playerService,
-      GameStateManager gameStateManager,
-      GameEventPublisher gameEventPublisher,
-      GameStateValidator gameStateValidator,
-      GameRulesInterface gameRules
-  ) {
-    this.gameService = gameService;
-    this.playerService = playerService;
-    this.gameStateManager = gameStateManager;
-    this.gameEventPublisher = gameEventPublisher;
-    this.gameStateValidator = gameStateValidator;
-    this.gameRules = gameRules;
+  public PlayService(GameService gameService, PlayerService playerService, GameStateManager gameStateManager,
+     GameEventPublisher gameEventPublisher, GameStateValidator gameStateValidator, ScoreService scoreService, Map<String, GameRulesInterface> strategies) {
+
+      this.gameService = gameService;
+      this.playerService = playerService;
+      this.gameStateManager = gameStateManager;
+      this.gameEventPublisher = gameEventPublisher;
+      this.gameStateValidator = gameStateValidator;
+      this.scoreService = scoreService;
+      this.strategies = strategies;
   }
 
   @Transactional
@@ -86,7 +85,7 @@ public class PlayService {
     removeCardFromPlayerHand(currentRound, playerIndex, cardId);
 
     if (isTrickComplete(currentTrick, gameState)) {
-      finishTrick(currentRound, currentTrick, gameState);
+      finishTrick(currentRound, currentTrick, gameState, gameId, game);
     } else {
       advanceTurnAfterPlay(currentRound, gameState, playerIndex);
     }
@@ -176,12 +175,15 @@ public class PlayService {
     currentRound.setTurn(nextPlayerIndex);
   }
 
-  private void finishTrick(Round currentRound, Trick currentTrick, GameState gameState) {
-    Integer winnerIndex = gameRules.determineTrickWinner(currentTrick).getPlayerIndex();
+  private void finishTrick(Round currentRound, Trick currentTrick, GameState gameState, Long gameId, Game game) {
+    GameRulesInterface rules = getRulesForGame(game);
+    Integer winnerIndex = rules.determineTrickWinner(currentTrick).getPlayerIndex();
 
     incrementTricksWon(currentRound, winnerIndex);
 
     currentTrick.setIsClosed(true);
+
+    addCompletedTrick(currentRound, currentTrick);
 
     currentRound.setLeader(winnerIndex);
     currentRound.setTurn(winnerIndex);
@@ -189,9 +191,10 @@ public class PlayService {
     boolean lastTrickOfRound = currentTrick.getTurn() >= currentRound.getRoundNumber();
 
     if (lastTrickOfRound) {
-        currentRound.setCurrentTrick(null);
         currentRound.setTurn(null);
         currentRound.setRoundPhase(RoundPhase.PUNTUACION);
+        List<RoundScoreDTO> roundScores = scoreService.calculateAllPlayersRoundPoints(gameState, game, currentRound);
+        gameEventPublisher.roundScore(gameId, roundScores);
         return;
     }
 
@@ -214,22 +217,25 @@ public class PlayService {
         currentRound.getWonTricks().put(winnerIndex, currentWins + 1);
   }
 
-  /* private boolean roundHasFinished(Round currentRound) {
-    return currentRound.getHands()
-        .stream()
-        .allMatch(hand -> hand.getCards().isEmpty());
+  private void addCompletedTrick(Round currentRound, Trick trick) {
+    if (currentRound.getCompletedTricks() == null) {
+      currentRound.setCompletedTricks(new ArrayList<>());
+    }
+    currentRound.getCompletedTricks().add(trick);
   }
 
-  private void finishRound(Round currentRound, GameState gameState) {
-    currentRound.setCurrentTrick(null);
-    currentRound.setTurn(null);
+  private GameRulesInterface getRulesForGame(Game game) {
+    if (game == null || game.getScoringMethod() == null) {
+      throw new IllegalStateException("Game or scoringMethod cannot be null");
+    }
 
-    // Aquí deberías cambiar la fase, calcular puntuaciones
-    // y preparar la siguiente ronda si procede.
-    //
-    // Ejemplo:
-    // currentRound.setPhase(RoundPhase.FINISHED);
-    // scoreService.calculateRoundScore(currentRound);
-    // roundService.startNextRoundIfNeeded(gameState);
-  } */
+    String strategyKey = game.getScoringMethod().name().toLowerCase() + "Rules";
+    GameRulesInterface rules = strategies.get(strategyKey);
+
+    if (rules == null) {
+      throw new IllegalStateException("No scoring strategy found for: " + game.getScoringMethod());
+    }
+
+    return rules;
+  }
 }

@@ -7,6 +7,7 @@ import com.example.thief_king.model.dto.PublicGameDTO;
 import com.example.thief_king.model.dto.game.CardDTO;
 import com.example.thief_king.model.dto.game.HandDTO;
 import com.example.thief_king.model.dto.game.PlayerTableStateDTO;
+import com.example.thief_king.model.dto.game.RoundScoreDTO;
 import com.example.thief_king.model.dto.game.TableStateDTO;
 import com.example.thief_king.model.entity.lobby.Participation;
 import com.example.thief_king.model.entity.lobby.ParticipationId;
@@ -23,6 +24,7 @@ import com.example.thief_king.model.entity.rol.Player;
 import com.example.thief_king.model.enums.GameStateEnum;
 import com.example.thief_king.model.enums.ScoringMethod;
 import com.example.thief_king.repository.*;
+import com.example.thief_king.service.game.ScoreService;
 import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
 
 import org.springframework.http.HttpStatus;
@@ -52,11 +54,12 @@ public class GameService {
   private final TipoCartaRepository tipoCartaRepository;
   private final ScheduledExecutorService roundEventsScheduler = Executors.newSingleThreadScheduledExecutor();
   private final GameRulesInterface gameRules;
+  private final ScoreService scoreService;
 
   public GameService(PartidaRepository partidaRepository, PlayerService jugadorService,
       ParticipacionService participacionService, GameEventPublisher gameEventPublisher,
       PartidaMapper partidaMapper, GameStateManager gameStateManager,
-      TipoCartaRepository tipoCartaRepository, GameRulesInterface gameRules) {
+      TipoCartaRepository tipoCartaRepository, GameRulesInterface gameRules, ScoreService scoreService) {
     this.partidaRepository = partidaRepository;
     this.jugadorService = jugadorService;
     this.participacionService = participacionService;
@@ -65,6 +68,7 @@ public class GameService {
     this.gameStateManager = gameStateManager;
     this.tipoCartaRepository = tipoCartaRepository;
     this.gameRules = gameRules;
+    this.scoreService = scoreService;
   }
 
   public Game findById(Long id) {
@@ -294,6 +298,8 @@ public class GameService {
         winningPlayerIndex
     );
 
+    List<RoundScoreDTO> roundResults = scoreService.calculateAllPlayersRoundPoints(estadoJuego, partida, rondaActual);
+
     return new TableStateDTO(
         gameId,
         estadoJuego.getRoundNumber(),
@@ -305,7 +311,8 @@ public class GameService {
         miManoDTO,
         actualWinningCardDTO,
         winningPlayerAlias,
-        winningPlayerIndex
+        winningPlayerIndex,
+        roundResults
     );
   }
 

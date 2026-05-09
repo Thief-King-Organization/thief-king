@@ -13,5 +13,6 @@ public record TableStateDTO(
     List<CardDTO> miMano,
     CardDTO winningCard,
     String winningPlayerAlias,
-    Integer winningPlayerIndex
+    Integer winningPlayerIndex,
+    List<RoundScoreDTO> roundResults
 ) {}

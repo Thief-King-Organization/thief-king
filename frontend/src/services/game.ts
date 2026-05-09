@@ -16,7 +16,7 @@ export type HandDTO = {
 export type RoundEventDTO = {
     gameId: number;
     ronda: number;
-    fase: "SHUFFLING" | "DEALT" | "BETS" | "GAMEPLAY";
+    fase: "SHUFFLING" | "DEALT" | "BETS" | "GAMEPLAY" | "SCORE_SUMMARY";
 };
 
 export type BetDTO = {
@@ -64,6 +64,15 @@ export type GataLadronaMode = "HUIDA" | "LADRON";
 export type PlayCardDTO = {
   cardId: number;
   gataLadronaMode?: GataLadronaMode;
+};
+
+export type RoundScoreDTO = {
+  alias: string;
+  bet: number;
+  wonTricks: number;
+  roundPoints: number;
+  trickBonusPoints: number;
+  accumulatedScore: number;
 };
 
 export async function getMyHand(gameId: number): Promise<HandDTO> {

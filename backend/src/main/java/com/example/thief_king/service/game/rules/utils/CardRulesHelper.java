@@ -70,8 +70,12 @@ public class CardRulesHelper {
   public Integer countThieves(Trick trick) {
     return (int) trick.getPlays()
         .stream()
-        .filter(play -> isThief(play.getPlayedCard()))
+        .filter(play -> isThief(play.getPlayedCard()) && !isGataLadronaAsEscape(play))
         .count();
+  }
+
+  private boolean isGataLadronaAsEscape(Play play) {
+    return play.getGataLadronaMode() == GataLadronaMode.HUIDA;
   }
 
   public Integer countBlackWidows(Trick trick) {
