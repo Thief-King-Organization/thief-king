@@ -5,6 +5,7 @@ import "../../styles/game.css";
 import { getPolygonSeatPositions } from "../../utils/game";
 import { getWinningCardBorderColor } from "../../utils/cardColors";
 import { BettingModal } from "../game/BettingModal";
+import { RoundScoreSummary } from "./RoundScoreSummary";
 import { useBetting } from "../../hooks/game/useBetting";
 import { Rival } from "./Rival";
 import { useTurnBanner } from "../../hooks/game/useTurnBunner";
@@ -19,11 +20,13 @@ export default function Game() {
     tableState,
     loading,
     uiPhase,
+    roundScores,
     submittingBet,
     makeBetAction,
     betEvent,
     submittingPlayCard,
     playCardAction,
+    dismissScoreSummary,
   } = useGame(numericGameId);
 
   const orderedPlayers = useMemo(() => {
@@ -77,6 +80,7 @@ export default function Game() {
   const showShuffleOverlay = uiPhase === "SHUFFLING";
   const showHandPreviewOverlay = uiPhase === "HAND_PREVIEW";
   const showBettingModal = isBettingPhase && uiPhase === "BETTING";
+  const showScoreSummary = uiPhase === "SCORE_SUMMARY" && roundScores && roundScores.length > 0;
 
   const [showWinningPanel, setShowWinningPanel] = useState(false);
 
@@ -351,6 +355,14 @@ export default function Game() {
           previousBet={previousBet}
           nonValidBet={nonValidBet}
           allPlayers={orderedPlayers}
+        />
+      )}
+
+       {showScoreSummary && (
+        <RoundScoreSummary
+          roundScores={roundScores}
+          roundNumber={tableState.ronda}
+          onDismiss={dismissScoreSummary}
         />
       )}
 

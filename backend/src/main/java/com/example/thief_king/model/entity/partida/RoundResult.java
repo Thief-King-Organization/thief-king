@@ -10,9 +10,13 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class RoundResult {
+  private String alias;
+  private Integer bet;
   private Integer wonTricks;
   private Integer wonPoints;
   private Integer bonus;
+  private Integer roundPoints;
+  private Integer accumulatedScore;
 
   private Participation participation;
 }

@@ -5,6 +5,7 @@ import com.example.thief_king.model.entity.partida.CardType;
 import com.example.thief_king.model.entity.partida.Play;
 import com.example.thief_king.model.entity.partida.Trick;
 import com.example.thief_king.model.enums.CardCategory;
+import com.example.thief_king.model.enums.GataLadronaMode;
 import com.example.thief_king.model.enums.Suit;
 import com.example.thief_king.service.game.rules.utils.CardRulesHelper;
 import org.junit.jupiter.api.Test;
@@ -135,9 +136,14 @@ class ClassicThiefKingRulesServiceTest {
   }
 
   private Play createPlay(Integer playerIndex, Card card) {
+    return createPlay(playerIndex, card, null);
+  }
+
+  private Play createPlay(Integer playerIndex, Card card, GataLadronaMode mode) {
     return Play.builder()
         .playerIndex(playerIndex)
         .playedCard(card)
+        .gataLadronaMode(mode)
         .build();
   }
 
