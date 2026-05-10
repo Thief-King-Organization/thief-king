@@ -20,6 +20,7 @@ export function useGame(gameId: number) {
   const [submittingPlayCard, setSubmittingPlayCard] = useState(false);
   
   const SCORE_SUMMARY_DURATION = 30000;
+  const PREVIEW_DURATION = 2500;
 
   const loadState = useCallback(async () => {
     try {
@@ -106,7 +107,7 @@ export function useGame(gameId: number) {
 
           previewTimeoutRef.current = window.setTimeout(() => {
             setUiPhase((current) => (current === "HAND_PREVIEW" ? "BETTING" : current));
-          }, 2800);
+          }, PREVIEW_DURATION);
 
           return;
         }
@@ -123,7 +124,7 @@ export function useGame(gameId: number) {
 
           previewTimeoutRef.current = window.setTimeout(() => {
             setUiPhase("BETTING");
-          }, 2800);
+          }, PREVIEW_DURATION);
 
           return;
         }
@@ -152,7 +153,7 @@ export function useGame(gameId: number) {
           setRoundScores(null);
           loadState();
         }, SCORE_SUMMARY_DURATION);
-      }, 2500);
+      }, PREVIEW_DURATION);
       });
 
       client.subscribe(`/topic/game/${gameId}/bets`, async (msg) => {
