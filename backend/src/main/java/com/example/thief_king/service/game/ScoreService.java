@@ -128,7 +128,7 @@ public class ScoreService {
         continue;
       }
 
-      Integer winnerIndex = findTrickWinner(trick);
+      Integer winnerIndex = findTrickWinner(game, trick);
       if (winnerIndex != null && winnerIndex.equals(playerIndex)) {
         totalBonus += calculateTrickBonusPoints(game, playerIndex, trick);
       }
@@ -137,16 +137,13 @@ public class ScoreService {
     return totalBonus;
   }
 
-  private Integer findTrickWinner(Trick trick) {
+  private Integer findTrickWinner(Game game, Trick trick) {
     if (trick.getPlays() == null || trick.getPlays().isEmpty()) {
       return null;
     }
 
-    return trick.getPlays().stream()
-        .filter(play -> play.getPlayedCard() != null)
-        .map(Play::getPlayerIndex)
-        .findFirst()
-        .orElse(null);
+    GameRulesInterface rules = getRulesForGame(game);
+    return rules.determineTrickWinner(trick).getPlayerIndex();
   }
 
   public Integer calculateRoundPoints(Game game, Integer bet, Integer wonTricks, Integer roundNumber) {

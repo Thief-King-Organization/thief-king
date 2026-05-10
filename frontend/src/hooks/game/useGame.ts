@@ -19,7 +19,7 @@ export function useGame(gameId: number) {
   const scoreDelayTimeoutRef = useRef<number | null>(null);
   const [submittingPlayCard, setSubmittingPlayCard] = useState(false);
   
-  const SCORE_SUMMARY_DURATION = 30000;
+  const SCORE_SUMMARY_DURATION = 3000000;
   const PREVIEW_DURATION = 2500;
 
   const loadState = useCallback(async () => {
