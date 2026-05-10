@@ -61,7 +61,7 @@ export function RoundScoreSummary({
                 key={playerScore.alias}
                className={`
                 score-summary-row
-                ${playerScore.isWinner ? "score-summary-row--winner" : "score-summary-row--loser"}
+                ${playerScore.isWinner ? "score-summary-row--winner" : playerScore.roundPoints < 0 ? "score-summary-row--loser" : ""}
                 
               `}
                 role="row"
