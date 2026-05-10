@@ -2,7 +2,7 @@
   "name": "electron",
   "version": "1.0.0",
   "description": "Electron wrapper for Thief King frontend",
-  "main": "dist/main.js",
+  "main": "build/main.js",
   "type": "commonjs",
   "scripts": {
     "build": "tsc",
@@ -14,5 +14,23 @@
     "electron": "^40.0.0",
     "electron-builder": "^26.4.0",
     "typescript": "^5.9.3"
+  },
+  "build": {
+  "appId": "com.thiefking.app",
+  "productName": "Thief King",
+  "files": [
+    "build/**/*",
+    "package.json"
+  ],
+  "extraResources": [
+    {
+      "from": "../frontend/dist",
+      "to": "frontend"
+    }
+  ],
+  "win": {
+    "target": "portable",
+    "signAndEditExecutable": false
   }
+}
 }

@@ -22,4 +22,4 @@ jwt:
   expiration: ${JWT_EXPIRATION:86400}
 
 cors:
-  allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+  allowed-origins: http://localhost:5173,http://192.168.5.122:5173,app://thiefking
