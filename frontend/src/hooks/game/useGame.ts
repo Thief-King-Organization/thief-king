@@ -18,6 +18,8 @@ export function useGame(gameId: number) {
   const scoreSummaryTimeoutRef = useRef<number | null>(null);
   const scoreDelayTimeoutRef = useRef<number | null>(null);
   const [submittingPlayCard, setSubmittingPlayCard] = useState(false);
+  
+  const SCORE_SUMMARY_DURATION = 30000;
 
   const loadState = useCallback(async () => {
     try {
@@ -149,7 +151,7 @@ export function useGame(gameId: number) {
           setUiPhase("BETTING");
           setRoundScores(null);
           loadState();
-        }, 10000);
+        }, SCORE_SUMMARY_DURATION);
       }, 2500);
       });
 
@@ -185,5 +187,6 @@ export function useGame(gameId: number) {
     playCardAction,
     reload: loadState,
     dismissScoreSummary,
+    scoreSummaryDuration: SCORE_SUMMARY_DURATION,
   };
 }

@@ -27,6 +27,7 @@ export default function Game() {
     submittingPlayCard,
     playCardAction,
     dismissScoreSummary,
+    scoreSummaryDuration,
   } = useGame(numericGameId);
 
   const orderedPlayers = useMemo(() => {
@@ -363,6 +364,7 @@ export default function Game() {
           roundScores={roundScores}
           roundNumber={tableState.ronda}
           onDismiss={dismissScoreSummary}
+          duration={scoreSummaryDuration}
         />
       )}
 

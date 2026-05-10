@@ -3,14 +3,18 @@ import type { RoundScoreDTO } from "../../services/game";
 interface RoundScoreSummaryProps {
   roundScores: RoundScoreDTO[];
   roundNumber: number;
+  duration: number;
   onDismiss: () => void;
 }
 
 export function RoundScoreSummary({
   roundScores,
   roundNumber,
+  duration,
   onDismiss,
 }: RoundScoreSummaryProps) {
+  const roundWinners = roundScores.filter((score) => score.isWinner);
+  const roundWinnerNames = roundWinners.map((score) => score.alias).join(", ");
   return (
     <div className="score-summary-overlay" onClick={onDismiss}>
       <div
@@ -33,6 +37,13 @@ export function RoundScoreSummary({
           </button>
         </header>
 
+        {roundWinners.length > 0 && (
+          <section className="score-summary-winners">
+            <span className="score-summary-winners-label">Ganadores de la ronda:</span>
+            <strong>{roundWinnerNames}</strong>
+          </section>
+        )}
+
         <div className="score-summary-table" role="table" aria-label="Tabla de puntuación de ronda">
           <div className="score-summary-header" role="row">
             <span className="score-summary-cell" role="columnheader">Jugador</span>
@@ -46,7 +57,11 @@ export function RoundScoreSummary({
           {roundScores.map((playerScore) => {
             const isPositive = playerScore.roundPoints >= 0;
             return (
-              <div key={playerScore.alias} className="score-summary-row" role="row">
+              <div
+                key={playerScore.alias}
+                className={`score-summary-row ${playerScore.isWinner ? "score-summary-row--winner" : ""}`}
+                role="row"
+              >
                 <span
                   className="score-summary-cell score-summary-cell--alias"
                   role="cell"
@@ -86,6 +101,12 @@ export function RoundScoreSummary({
           >
             Continuar
           </button>
+          <div className="score-summary-timer-wrapper">
+            <div
+              className="score-summary-timer-bar"
+              style={{ animationDuration: `${duration}ms` }}
+            />
+          </div>
         </footer>
       </div>
     </div>

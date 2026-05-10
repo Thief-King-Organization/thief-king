@@ -30,40 +30,91 @@ public class ScoreService {
     List<PlayerOnGame> players = gameState.getPlayers();
     Map<Integer, Integer> bets = round.getBets();
     Map<Integer, Integer> wonTricksMap = round.getWonTricks();
-    List<Trick> completedTricks = round.getCompletedTricks() != null ? round.getCompletedTricks() : List.of();
 
     if (players == null || bets == null || wonTricksMap == null) {
       return new ArrayList<>();
     }
 
+    List<RoundScoreDTO> provisionalResults = buildRoundScores(gameState, game, round);
+
+    if (provisionalResults.isEmpty()) {
+      return provisionalResults;
+    }
+
+    return markRoundWinners(provisionalResults);
+  }
+
+  private List<RoundScoreDTO> buildRoundScores(GameState gameState, Game game, Round round) {
+    List<PlayerOnGame> players = gameState.getPlayers();
+    Map<Integer, Integer> bets = round.getBets();
+    Map<Integer, Integer> wonTricksMap = round.getWonTricks();
+    List<Trick> completedTricks = round.getCompletedTricks() != null ? round.getCompletedTricks() : List.of();
+
     List<RoundScoreDTO> results = new ArrayList<>();
 
     for (int i = 0; i < players.size(); i++) {
-      PlayerOnGame player = players.get(i);
-      Integer bet = bets.get(i);
-      Integer wonTricks = wonTricksMap.getOrDefault(i, 0);
-
-      if (bet == null) {
-        continue;
-      }
-
-      Integer trickBonus = calculateTrickBonusForPlayer(game, i, completedTricks);
-      Integer baseRoundPoints = calculateRoundPoints(game, bet, wonTricks, round.getRoundNumber());
-      Integer roundPoints = baseRoundPoints + trickBonus;
-      Integer accumulatedScore = (player.puntosTotales() != null ? player.puntosTotales() : 0) + roundPoints;
-
-      RoundScoreDTO dto = new RoundScoreDTO(
-          player.alias(),
-          bet,
-          wonTricks,
-          roundPoints,
-          trickBonus,
-          accumulatedScore
+      RoundScoreDTO score = buildPlayerRoundScore(
+          players.get(i),
+          i,
+          bets,
+          wonTricksMap,
+          completedTricks,
+          game,
+          round
       );
-      results.add(dto);
+
+      if (score != null) {
+        results.add(score);
+      }
     }
 
     return results;
+  }
+
+  private RoundScoreDTO buildPlayerRoundScore(PlayerOnGame player, Integer playerIndex, Map<Integer, Integer> bets,
+     Map<Integer, Integer> wonTricksMap, List<Trick> completedTricks, Game game, Round round) {
+    
+    Integer bet = bets.get(playerIndex);
+    if (bet == null) {
+      return null;
+    }
+
+    Integer wonTricks = wonTricksMap.getOrDefault(playerIndex, 0);
+    Integer trickBonus = calculateTrickBonusForPlayer(game, playerIndex, completedTricks);
+    Integer baseRoundPoints = calculateRoundPoints(game, bet, wonTricks, round.getRoundNumber());
+    Integer roundPoints = baseRoundPoints + trickBonus;
+    Integer accumulatedScore =
+        (player.puntosTotales() != null ? player.puntosTotales() : 0)
+        + roundPoints;
+
+    return new RoundScoreDTO(
+        player.alias(),
+        bet,
+        wonTricks,
+        roundPoints,
+        trickBonus,
+        accumulatedScore,
+        false
+    );
+  }
+
+  private List<RoundScoreDTO> markRoundWinners(List<RoundScoreDTO> scores) {
+    Integer maxRoundPoints = scores.stream()
+        .map(RoundScoreDTO::roundPoints)
+        .max(Integer::compareTo)
+        .orElse(0);
+
+    return scores.stream()
+        .map(score -> new RoundScoreDTO(
+            score.alias(),
+            score.bet(),
+            score.wonTricks(),
+            score.roundPoints(),
+            score.trickBonusPoints(),
+            score.accumulatedScore(),
+            score.roundPoints().equals(maxRoundPoints)
+        ))
+        .toList();
   }
 
   private Integer calculateTrickBonusForPlayer(Game game, Integer playerIndex, List<Trick> completedTricks) {
