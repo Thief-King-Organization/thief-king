@@ -35,8 +35,7 @@ public class ScoreService {
       return new ArrayList<>();
     }
 
-    List<RoundScoreDTO> provisionalResults =
-        buildRoundScores(gameState, game, round);
+    List<RoundScoreDTO> provisionalResults = buildRoundScores(gameState, game, round);
 
     if (provisionalResults.isEmpty()) {
       return provisionalResults;
@@ -49,8 +48,7 @@ public class ScoreService {
     List<PlayerOnGame> players = gameState.getPlayers();
     Map<Integer, Integer> bets = round.getBets();
     Map<Integer, Integer> wonTricksMap = round.getWonTricks();
-    List<Trick> completedTricks =
-        round.getCompletedTricks() != null ? round.getCompletedTricks() : List.of();
+    List<Trick> completedTricks = round.getCompletedTricks() != null ? round.getCompletedTricks() : List.of();
 
     List<RoundScoreDTO> results = new ArrayList<>();
 
