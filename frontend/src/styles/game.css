@@ -1388,3 +1388,13 @@
   animation-timing-function: linear;
   animation-fill-mode: forwards;
 }
+
+.score-summary-row--loser {
+  border-color: rgba(160, 70, 70, 0.55);
+  background: linear-gradient(
+    90deg,
+    rgba(90, 18, 18, 0.18),
+    rgba(35, 12, 12, 0.1)
+  );
+  box-shadow: 0 0 14px rgba(120, 25, 25, 0.14);
+}
