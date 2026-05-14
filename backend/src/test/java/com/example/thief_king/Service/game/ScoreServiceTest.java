@@ -103,14 +103,14 @@ class ScoreServiceTest {
         .filter(r -> r.alias().equals("Player0"))
         .findFirst()
         .orElseThrow();
-    assertEquals(60, player0Result.roundPoints());
+    assertEquals(60, player0Result.roundBasePoints());
     assertEquals(60, player0Result.accumulatedScore());
 
     RoundScoreDTO player1Result = results.stream()
         .filter(r -> r.alias().equals("Player1"))
         .findFirst()
         .orElseThrow();
-    assertEquals(80, player1Result.roundPoints());
+    assertEquals(80, player1Result.roundBasePoints());
     assertEquals(80, player1Result.accumulatedScore());
   }
 
@@ -135,14 +135,14 @@ class ScoreServiceTest {
         .filter(r -> r.alias().equals("Player0"))
         .findFirst()
         .orElseThrow();
-    assertEquals(0, player0Result.roundPoints());
+    assertEquals(0, player0Result.roundBasePoints());
     assertEquals(0, player0Result.accumulatedScore());
 
     RoundScoreDTO player1Result = results.stream()
         .filter(r -> r.alias().equals("Player1"))
         .findFirst()
         .orElseThrow();
-    assertEquals(0, player1Result.roundPoints());
+    assertEquals(0, player1Result.roundBasePoints());
     assertEquals(0, player1Result.accumulatedScore());
   }
 

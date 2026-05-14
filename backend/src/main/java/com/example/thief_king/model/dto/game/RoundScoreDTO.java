@@ -4,8 +4,9 @@ public record RoundScoreDTO(
         String alias,
         Integer bet,
         Integer wonTricks,
-        Integer roundPoints,
+        Integer roundBasePoints,
         Integer trickBonusPoints,
+        Integer roundTotalPoints,
         Integer accumulatedScore,
         Boolean isWinner
 ) {
