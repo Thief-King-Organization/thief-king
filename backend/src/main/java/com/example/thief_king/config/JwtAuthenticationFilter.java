@@ -38,6 +38,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             HttpServletRequest request,
             HttpServletResponse response,
             FilterChain filterChain) throws ServletException, IOException {
+        
+        String path = request.getServletPath();
+
+        if (path.equals("/ws") || path.startsWith("/ws/")) {
+          filterChain.doFilter(request, response);
+          return;
+        }
 
         final String authHeader = request.getHeader("Authorization");
         final String jwt;

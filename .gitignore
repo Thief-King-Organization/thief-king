@@ -5,3 +5,11 @@ node_modules/
 **/.env
 **/.env.*
 **/.DS_Store
+electron/build
+electron/dist
+electron/node_modules
+
+frontend/dist
+frontend/node_modules
+
+backend/target
