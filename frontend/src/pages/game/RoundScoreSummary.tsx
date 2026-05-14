@@ -51,17 +51,18 @@ export function RoundScoreSummary({
             <span className="score-summary-cell" role="columnheader">Bazas ganadas</span>
             <span className="score-summary-cell" role="columnheader">Puntos</span>
             <span className="score-summary-cell" role="columnheader">Bonus</span>
-            <span className="score-summary-cell score-summary-cell--total" role="columnheader">Total</span>
+            <span className="score-summary-cell" role="columnheader">Total ronda</span>
+            <span className="score-summary-cell score-summary-cell--total" role="columnheader">Total partida</span>
           </div>
 
           {roundScores.map((playerScore) => {
-            const isPositive = playerScore.roundPoints >= 0;
+            const isPositive = playerScore.roundBasePoints >= 0;
             return (
               <div
                 key={playerScore.alias}
                className={`
                 score-summary-row
-                ${playerScore.isWinner ? "score-summary-row--winner" : playerScore.roundPoints < 0 ? "score-summary-row--loser" : ""}
+                ${playerScore.isWinner ? "score-summary-row--winner" : playerScore.roundTotalPoints < 0 ? "score-summary-row--loser" : ""}
                 
               `}
                 role="row"
@@ -78,7 +79,7 @@ export function RoundScoreSummary({
                   className={`score-summary-cell ${isPositive ? "score-summary-cell--positive" : "score-summary-cell--negative"}`}
                   role="cell"
                 >
-                  {playerScore.roundPoints >= 0 ? "+" : ""}{playerScore.roundPoints}
+                  {playerScore.roundBasePoints >= 0 ? "+" : ""}{playerScore.roundBasePoints}
                 </span>
                 <span
                   className={`score-summary-cell ${playerScore.trickBonusPoints > 0 ? "score-summary-cell--positive" : ""}`}
@@ -86,10 +87,11 @@ export function RoundScoreSummary({
                 >
                   {playerScore.trickBonusPoints > 0 ? `+${playerScore.trickBonusPoints}` : "—"}
                 </span>
-                <span
-                  className={`score-summary-cell score-summary-cell--total ${playerScore.accumulatedScore >= 0 ? "" : "score-summary-cell--negative"}`}
-                  role="cell"
-                >
+                <span className="score-summary-cell" role="cell">
+                  {playerScore.roundTotalPoints >= 0 ? "+" : ""}{playerScore.roundTotalPoints}
+                </span>
+
+                <span className="score-summary-cell score-summary-cell--total" role="cell">
                   {playerScore.accumulatedScore >= 0 ? "+" : ""}{playerScore.accumulatedScore}
                 </span>
               </div>

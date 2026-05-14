@@ -67,15 +67,11 @@ public class CardRulesHelper {
         .anyMatch(play -> isThiefKing(play.getPlayedCard()));
   }
 
-  public Integer countThieves(Trick trick) {
+  public Integer countThiefPlays(Trick trick) {
     return (int) trick.getPlays()
         .stream()
-        .filter(play -> isThief(play.getPlayedCard()) && !isGataLadronaAsEscape(play))
+        .filter(this::isThiefPlay)
         .count();
-  }
-
-  private boolean isGataLadronaAsEscape(Play play) {
-    return play.getGataLadronaMode() == GataLadronaMode.HUIDA;
   }
 
   public Integer countBlackWidows(Trick trick) {

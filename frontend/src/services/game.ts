@@ -70,8 +70,9 @@ export type RoundScoreDTO = {
   alias: string;
   bet: number;
   wonTricks: number;
-  roundPoints: number;
+  roundBasePoints: number;
   trickBonusPoints: number;
+  roundTotalPoints: number;
   accumulatedScore: number;
   isWinner: boolean;
 };

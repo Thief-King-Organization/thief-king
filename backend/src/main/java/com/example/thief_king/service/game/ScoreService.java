@@ -80,8 +80,11 @@ public class ScoreService {
     }
 
     Integer wonTricks = wonTricksMap.getOrDefault(playerIndex, 0);
-    Integer trickBonus = calculateTrickBonusForPlayer(game, playerIndex, completedTricks);
     Integer baseRoundPoints = calculateRoundPoints(game, bet, wonTricks, round.getRoundNumber());
+    boolean successfulBet = bet.equals(wonTricks);
+    Integer trickBonus = successfulBet
+    ? calculateTrickBonusForPlayer(game, playerIndex, completedTricks)
+    : 0;
     Integer roundPoints = baseRoundPoints + trickBonus;
     Integer accumulatedScore =
         (player.puntosTotales() != null ? player.puntosTotales() : 0)
@@ -91,28 +94,32 @@ public class ScoreService {
         player.alias(),
         bet,
         wonTricks,
-        roundPoints,
+        baseRoundPoints,
         trickBonus,
+        roundPoints,
         accumulatedScore,
         false
     );
   }
 
   private List<RoundScoreDTO> markRoundWinners(List<RoundScoreDTO> scores) {
-    Integer maxRoundPoints = scores.stream()
-        .map(RoundScoreDTO::roundPoints)
+    Integer maxRoundTotalPoints = scores.stream()
+        .map(RoundScoreDTO::roundTotalPoints)
         .max(Integer::compareTo)
         .orElse(0);
+
+    boolean hasPositiveWinner = maxRoundTotalPoints > 0;
 
     return scores.stream()
         .map(score -> new RoundScoreDTO(
             score.alias(),
             score.bet(),
             score.wonTricks(),
-            score.roundPoints(),
+            score.roundBasePoints(),
             score.trickBonusPoints(),
+            score.roundTotalPoints(),
             score.accumulatedScore(),
-            score.roundPoints().equals(maxRoundPoints)
+            hasPositiveWinner && score.roundTotalPoints().equals(maxRoundTotalPoints)
         ))
         .toList();
   }
