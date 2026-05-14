@@ -279,54 +279,6 @@ public class GameService {
         miJugadorIndex
     );
 
-    if (miJugadorIndex == 0 && miMano.getCards() != null && !miMano.getCards().isEmpty()) {
-      CardType gata = tipoCartaRepository.findById("GATA_LADRONA")
-          .orElseThrow(() -> new ResponseStatusException(
-              HttpStatus.INTERNAL_SERVER_ERROR,
-              "No existe el tipo de carta NEGRO_14"
-          ));
-
-      miMano.getCards().set(
-          0,
-          Card.builder()
-              .id(-999)
-              .cardType(gata)
-              .build()
-      );
-    }
-
-    if (miJugadorIndex == 1 && miMano.getCards() != null && !miMano.getCards().isEmpty()) {
-      CardType widow1 = tipoCartaRepository.findById("VIUDA_NEGRA_1")
-          .orElseThrow(() -> new ResponseStatusException(
-              HttpStatus.INTERNAL_SERVER_ERROR,
-              "No existe el tipo de carta VIUDA_NEGRA_1"
-          ));
-
-      miMano.getCards().set(
-          0,
-          Card.builder()
-              .id(-999)
-              .cardType(widow1)
-              .build()
-      );
-    }
-
-    if (miJugadorIndex == 2 && miMano.getCards() != null && !miMano.getCards().isEmpty()) {
-      CardType gata = tipoCartaRepository.findById("VIUDA_NEGRA_2")
-          .orElseThrow(() -> new ResponseStatusException(
-              HttpStatus.INTERNAL_SERVER_ERROR,
-              "No existe el tipo de carta NEGRO_14"
-          ));
-
-      miMano.getCards().set(
-          0,
-          Card.builder()
-              .id(-999)
-              .cardType(gata)
-              .build()
-      );
-    }
-
     List<CardDTO> miManoDTO = miMano.getCards().stream()
         .map(this::toCardDTO)
         .toList();
