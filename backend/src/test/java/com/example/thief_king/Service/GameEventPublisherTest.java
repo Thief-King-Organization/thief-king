@@ -1,6 +1,8 @@
 package com.example.thief_king.service;
 
 import com.example.thief_king.model.dto.PublicGameDTO;
+import com.example.thief_king.service.game.GameEventPublisher;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

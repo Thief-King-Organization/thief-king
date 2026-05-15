@@ -11,9 +11,9 @@ import com.example.thief_king.model.dto.game.PlayCardDTO;
 import com.example.thief_king.model.dto.game.TableStateDTO;
 import com.example.thief_king.model.entity.partida.Game;
 import com.example.thief_king.model.entity.partida.Play;
-import com.example.thief_king.service.BetService;
-import com.example.thief_king.service.GameService;
-import com.example.thief_king.service.game.PlayService;
+import com.example.thief_king.service.game.GameService;
+import com.example.thief_king.service.game.bet.BetService;
+import com.example.thief_king.service.game.play.PlayService;
 
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;

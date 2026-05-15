@@ -7,9 +7,14 @@ import com.example.thief_king.model.enums.GameStateEnum;
 import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.model.enums.ScoringMethod;
 import com.example.thief_king.repository.PartidaRepository;
-import com.example.thief_king.service.game.PlayService;
+import com.example.thief_king.service.game.GameEventPublisher;
+import com.example.thief_king.service.game.GameService;
+import com.example.thief_king.service.game.GameStateManager;
+import com.example.thief_king.service.game.GameStateValidator;
+import com.example.thief_king.service.game.play.PlayService;
 import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
 import com.example.thief_king.service.game.rules.services.ClassicThiefKingRulesService;
+import com.example.thief_king.service.player.PlayerService;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,7 +40,7 @@ class PlayServiceTest {
   @Mock private GameEventPublisher gameEventPublisher;
   @Mock private GameStateValidator gameStateValidator;
   @Mock private PartidaRepository partidaRepository;
-  @Mock private com.example.thief_king.service.game.ScoreService scoreService;
+  @Mock private com.example.thief_king.service.game.score.ScoreService scoreService;
   @Mock private ClassicThiefKingRulesService classicRules;
 
   private PlayService playService;

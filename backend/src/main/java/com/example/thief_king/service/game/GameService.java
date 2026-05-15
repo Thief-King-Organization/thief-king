@@ -1,4 +1,4 @@
-package com.example.thief_king.service;
+package com.example.thief_king.service.game;
 
 import com.example.thief_king.mapper.PartidaMapper;
 import com.example.thief_king.model.dto.CrearPartidaDTO;
@@ -24,8 +24,10 @@ import com.example.thief_king.model.entity.rol.Player;
 import com.example.thief_king.model.enums.GameStateEnum;
 import com.example.thief_king.model.enums.ScoringMethod;
 import com.example.thief_king.repository.*;
-import com.example.thief_king.service.game.ScoreService;
 import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
+import com.example.thief_king.service.game.score.ScoreService;
+import com.example.thief_king.service.participation.ParticipacionService;
+import com.example.thief_king.service.player.PlayerService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -213,7 +215,7 @@ public class GameService {
         .toList();
 
     List<CardType> tipoCartas = tipoCartaRepository.findAll();
-    gameStateManager.crearJuego(gameId, jugadoresEnPartida, tipoCartas);
+    gameStateManager.createGame(gameId, jugadoresEnPartida, tipoCartas);
 
     if (!Boolean.TRUE.equals(partida.getEsPrivada())) {
       gameEventPublisher.gameRemoved(partida.getId());

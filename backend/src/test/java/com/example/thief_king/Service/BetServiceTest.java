@@ -9,6 +9,12 @@ import com.example.thief_king.model.entity.records.PlayerOnGame;
 import com.example.thief_king.model.entity.rol.Player;
 import com.example.thief_king.model.enums.GameStateEnum;
 import com.example.thief_king.model.enums.RoundPhase;
+import com.example.thief_king.service.game.GameEventPublisher;
+import com.example.thief_king.service.game.GameService;
+import com.example.thief_king.service.game.GameStateManager;
+import com.example.thief_king.service.game.GameStateValidator;
+import com.example.thief_king.service.game.bet.BetService;
+import com.example.thief_king.service.player.PlayerService;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -264,8 +270,8 @@ class BetServiceTest {
     when(gameStateManager.getGame(GAME_ID)).thenReturn(gameState);
     when(gameStateValidator.getCurrentRoundOrThrow(gameState)).thenReturn(currentRound);
     when(gameService.findPlayerIndex(gameState, player.getId())).thenReturn(2);
-    when(gameStateManager.isLastPlayerToBet(currentRound, 3)).thenReturn(true);
-    when(gameStateManager.getPreviousBetsTotal(currentRound)).thenReturn(2);
+    when(betService.isLastPlayerToBet(currentRound, 3)).thenReturn(true);
+    when(betService.getPreviousBetsTotal(currentRound)).thenReturn(2);
 
     ResponseStatusException ex = assertThrows(
         ResponseStatusException.class,
@@ -300,7 +306,7 @@ class BetServiceTest {
     when(gameStateManager.getGame(GAME_ID)).thenReturn(gameState);
     when(gameStateValidator.getCurrentRoundOrThrow(gameState)).thenReturn(currentRound);
     when(gameService.findPlayerIndex(gameState, player.getId())).thenReturn(1);
-    when(gameStateManager.areAllBetsDone(currentRound, 3)).thenReturn(true);
+    when(betService.areAllBetsDone(currentRound, 3)).thenReturn(true);
 
     betService.makeBet(PLAYER_EMAIL, GAME_ID, dto);
 

@@ -1,4 +1,4 @@
-package com.example.thief_king.service;
+package com.example.thief_king.service.auth;
 
 import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 
@@ -11,6 +11,7 @@ import com.example.thief_king.model.dto.LoginRequestDTO;
 import com.example.thief_king.model.dto.ProfileResponseDTO;
 import com.example.thief_king.model.dto.RegisterRequestDTO;
 import com.example.thief_king.model.entity.rol.Player;
+import com.example.thief_king.service.player.PlayerService;
 
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;

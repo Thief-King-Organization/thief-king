@@ -11,6 +11,9 @@ import org.springframework.http.HttpStatus;
 
 import com.example.thief_king.model.dto.*;
 import com.example.thief_king.model.entity.rol.Player;
+import com.example.thief_king.service.auth.AuthService;
+import com.example.thief_king.service.auth.JwtService;
+import com.example.thief_king.service.player.PlayerService;
 import com.example.thief_king.mapper.JugadorMapper;
 import org.junit.jupiter.api.Test;
 

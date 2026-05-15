@@ -1,4 +1,4 @@
-package com.example.thief_king.service;
+package com.example.thief_king.service.participation;
 
 import org.springframework.stereotype.Service;
 

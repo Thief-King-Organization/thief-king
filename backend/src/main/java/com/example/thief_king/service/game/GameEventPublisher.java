@@ -1,4 +1,4 @@
-package com.example.thief_king.service;
+package com.example.thief_king.service.game;
 
 import com.example.thief_king.model.dto.LobbyDTO;
 import com.example.thief_king.model.dto.PublicGameDTO;

@@ -25,7 +25,12 @@ import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.model.enums.Suit;
 import com.example.thief_king.repository.PartidaRepository;
 import com.example.thief_king.repository.TipoCartaRepository;
+import com.example.thief_king.service.game.GameEventPublisher;
+import com.example.thief_king.service.game.GameService;
+import com.example.thief_king.service.game.GameStateManager;
 import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
+import com.example.thief_king.service.participation.ParticipacionService;
+import com.example.thief_king.service.player.PlayerService;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -722,7 +727,7 @@ class PartidaServiceTest {
     assertEquals("Partida no encontrada", ex.getReason());
 
     verify(partidaRepository, never()).save(any());
-    verify(gameStateManager, never()).crearJuego(anyLong(), any(), any());
+    verify(gameStateManager, never()).createGame(anyLong(), any(), any());
     verify(publicGamesEvents, never()).gameStarted(anyLong());
   }
 
@@ -743,7 +748,7 @@ class PartidaServiceTest {
 
     verify(jugadorService, never()).getJugadorByEmail(anyString());
     verify(partidaRepository, never()).save(any());
-    verify(gameStateManager, never()).crearJuego(anyLong(), any(), any());
+    verify(gameStateManager, never()).createGame(anyLong(), any(), any());
   }
 
   @Test
@@ -763,7 +768,7 @@ class PartidaServiceTest {
     assertEquals("Usuario no encontrado", ex.getReason());
 
     verify(partidaRepository, never()).save(any());
-    verify(gameStateManager, never()).crearJuego(anyLong(), any(), any());
+    verify(gameStateManager, never()).createGame(anyLong(), any(), any());
   }
 
   @Test
@@ -785,7 +790,7 @@ class PartidaServiceTest {
 
     verify(participacionService, never()).findAllByPartidaId(anyLong());
     verify(partidaRepository, never()).save(any());
-    verify(gameStateManager, never()).crearJuego(anyLong(), any(), any());
+    verify(gameStateManager, never()).createGame(anyLong(), any(), any());
   }
 
   @Test
@@ -810,7 +815,7 @@ class PartidaServiceTest {
     assertEquals("Se necesitan al menos 3 jugadores", ex.getReason());
 
     verify(partidaRepository, never()).save(any());
-    verify(gameStateManager, never()).crearJuego(anyLong(), any(), any());
+    verify(gameStateManager, never()).createGame(anyLong(), any(), any());
     verify(publicGamesEvents, never()).gameStarted(anyLong());
   }
 
@@ -857,7 +862,7 @@ class PartidaServiceTest {
     @SuppressWarnings("unchecked")
     ArgumentCaptor<List<CardType>> cardTypesCaptor = ArgumentCaptor.forClass(List.class);
 
-    verify(gameStateManager).crearJuego(eq(gameId), playersCaptor.capture(), cardTypesCaptor.capture());
+    verify(gameStateManager).createGame(eq(gameId), playersCaptor.capture(), cardTypesCaptor.capture());
 
     List<PlayerOnGame> playersInGame = playersCaptor.getValue();
     assertEquals(3, playersInGame.size());
@@ -909,7 +914,7 @@ class PartidaServiceTest {
     partidaService.startGame(HOST_EMAIL, gameId);
 
     // THEN
-    verify(gameStateManager).crearJuego(eq(gameId), anyList(), eq(cardTypes));
+    verify(gameStateManager).createGame(eq(gameId), anyList(), eq(cardTypes));
     verify(publicGamesEvents, never()).gameRemoved(anyLong());
     verify(publicGamesEvents).gameStarted(gameId);
     verify(publicGamesEvents).roundPhase(gameId, 1, "SHUFFLING");

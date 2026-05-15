@@ -1,4 +1,4 @@
-package com.example.thief_king.service.game;
+package com.example.thief_king.service.game.play;
 
 import java.util.List;
 import java.util.Map;
@@ -22,12 +22,13 @@ import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.model.enums.CardCategory;
 import com.example.thief_king.model.enums.GataLadronaMode;
 import com.example.thief_king.model.enums.RoundPhase;
-import com.example.thief_king.service.GameEventPublisher;
-import com.example.thief_king.service.GameService;
-import com.example.thief_king.service.GameStateManager;
-import com.example.thief_king.service.GameStateValidator;
-import com.example.thief_king.service.PlayerService;
+import com.example.thief_king.service.game.GameEventPublisher;
+import com.example.thief_king.service.game.GameService;
+import com.example.thief_king.service.game.GameStateManager;
+import com.example.thief_king.service.game.GameStateValidator;
 import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
+import com.example.thief_king.service.game.score.ScoreService;
+import com.example.thief_king.service.player.PlayerService;
 
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;

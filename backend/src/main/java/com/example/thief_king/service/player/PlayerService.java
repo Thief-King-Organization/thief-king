@@ -1,4 +1,4 @@
-package com.example.thief_king.service;
+package com.example.thief_king.service.player;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

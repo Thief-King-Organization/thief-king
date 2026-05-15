@@ -1,4 +1,4 @@
-package com.example.thief_king.service;
+package com.example.thief_king.service.game;
 
 import com.example.thief_king.model.entity.partida.*;
 import com.example.thief_king.model.entity.records.PlayerOnGame;
@@ -16,7 +16,7 @@ public class GameStateManager {
 
   private final ConcurrentHashMap<Long, GameState> activeGames = new ConcurrentHashMap<>();
 
-  public GameState crearJuego(Long partidaId, List<PlayerOnGame> jugadores, List<CardType> tipoCartas) {
+  public GameState createGame(Long partidaId, List<PlayerOnGame> jugadores, List<CardType> tipoCartas) {
     Deck mazo = Deck.crearMazoCompleto(tipoCartas);
 
     int numeroRonda = 1;
@@ -96,30 +96,5 @@ public class GameStateManager {
     estadoJuego.setCurrentRound(nuevaRonda);
 
     return estadoJuego;
-  }
-
-  public boolean areAllBetsDone(Round round, int numPlayers) {
-    return round.getBets() != null && round.getBets().size() == numPlayers;
-  }
-
-  public Integer nextPlayerWithoutBet(Round round, int numPlayers, int fromIndex) {
-    for (int i = 1; i <= numPlayers; i++) {
-      int next = (fromIndex + i) % numPlayers;
-      if (!round.getBets().containsKey(next)) {
-        return next;
-      }
-    }
-    return null;
-  }
-
-  public boolean isLastPlayerToBet(Round round, int numPlayers) {
-    return round.getBets() != null && round.getBets().size() == numPlayers - 1;
-  }
-
-  public int getPreviousBetsTotal(Round round) {
-    if (round.getBets() == null || round.getBets().isEmpty()) {
-      return 0;
-    }
-    return round.getBets().values().stream().mapToInt(Integer::intValue).sum();
   }
 }
