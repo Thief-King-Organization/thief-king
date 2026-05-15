@@ -9,11 +9,11 @@ import jakarta.validation.constraints.Size;
 public record UpdateProfileRequestDTO(
     @Size(max = 60, message = "El nombre no puede superar los 60 caracteres.")
     @Pattern(regexp = ValidationConstants.REGEX_NAME, message = ValidationConstants.MSG_NAME_FORMAT)
-    String nombre,
+    String name,
 
     @Size(max = 120, message = "Los apellidos no pueden superar los 120 caracteres.")
     @Pattern(regexp = ValidationConstants.REGEX_NAME, message = ValidationConstants.MSG_NAME_FORMAT)
-    String apellidos,
+    String surname,
 
     @Email(message = "El correo electrónico no es válido.")
     @Size(max = 120, message = "El email no puede tener más de 120 caracteres.")

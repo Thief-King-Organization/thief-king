@@ -134,8 +134,8 @@ export default function Games() {
 
               <ul className="games-list">
                 {games.map((g) => {
-                  const percent = Math.min(100, Math.round((g.jugadoresActuales / g.maxJugadores) * 100));
-                  const isFull = g.jugadoresActuales >= g.maxJugadores;
+                  const percent = Math.min(100, Math.round((g.currentPlayers / g.maxPlayers) * 100));
+                  const isFull = g.currentPlayers >= g.maxPlayers;
 
                   let barClass = "low";
                   if (percent > 50) barClass = "med";
@@ -150,12 +150,12 @@ export default function Games() {
                       
                       <div className="game-meta">
                         <div className="game-header-row">
-                            <span className="game-id">Sala de {g.anfitrion}</span>
+                            <span className="game-id">Sala de {g.host}</span>
                         </div>
 
                         <div className="game-capacity">
                             <span className="capacity-text">
-                                {g.jugadoresActuales} / {g.maxJugadores} Ladrones
+                                {g.currentPlayers} / {g.maxPlayers} Ladrones
                             </span>
                             <div className="capacity-bar-bg">
                                 <div 

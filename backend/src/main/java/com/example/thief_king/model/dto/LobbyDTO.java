@@ -4,10 +4,10 @@ import java.util.List;
 
 public record LobbyDTO(
     Long id,
-    int maxJugadores,
-    boolean esPrivada,
-    String codigo,
-    String estado,
-    String anfitrion,
-    List<PlayerInLobbyDTO> jugadores) {
+    int maxPlayers,
+    boolean isPrivate,
+    String code,
+    String state,
+    String host,
+    List<PlayerInLobbyDTO> players) {
 }

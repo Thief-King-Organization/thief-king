@@ -1,71 +1,71 @@
 import { apiFetch } from "./api";
 import { API_ENDPOINTS } from "./endpoints";
 
-export type RegisterRequest = {
-  nombre: string;
-  apellidos: string;
+export type RegisterRequestDTO = {
+  name: string;
+  surname: string;
   email: string;
   password: string;
   alias: string;
 };
 
-export type LoginRequest = {
-  identificador: string;
+export type LoginRequestDTO = {
+  id: string;
   password: string;
 };
 
-export type ProfileResponse = {
+export type ProfileResponseDTO = {
   id: number;
-  nombre: string;
-  apellidos: string;
+  name: string;
+  surname: string;
   email: string;
   alias: string;
 };
 
-export type AuthResponse = {
+export type AuthResponseDTO = {
   token: string;
-  user: ProfileResponse;
+  user: ProfileResponseDTO;
 };
 
-export type UpdateProfileRequest = {
-  nombre?: string;
-  apellidos?: string;
+export type UpdateProfileRequestDTO = {
+  name?: string;
+  surname?: string;
   email?: string;
   alias?: string;
 };
 
-export type ChangePasswordRequest = {
+export type ChangePasswordRequestDTO = {
   oldPassword: string;
   newPassword: string;
   confirmPassword: string;
 };
 
-export function register(req: RegisterRequest) {
-  return apiFetch<ProfileResponse>(API_ENDPOINTS.AUTH.REGISTER, {
+export function register(req: RegisterRequestDTO) {
+  return apiFetch<ProfileResponseDTO>(API_ENDPOINTS.AUTH.REGISTER, {
     method: "POST",
     body: JSON.stringify(req),
   });
 }
 
-export function login(req: LoginRequest) {
-  return apiFetch<AuthResponse>(API_ENDPOINTS.AUTH.LOGIN, {
+export function login(req: LoginRequestDTO) {
+  return apiFetch<AuthResponseDTO>(API_ENDPOINTS.AUTH.LOGIN, {
     method: "POST",
     body: JSON.stringify(req),
   });
 }
 
 export function getProfile() {
-  return apiFetch<ProfileResponse>(API_ENDPOINTS.PLAYER.GET_PROFILE);
+  return apiFetch<ProfileResponseDTO>(API_ENDPOINTS.PLAYER.GET_PROFILE);
 }
 
-export function updateProfile(req: UpdateProfileRequest) {
-  return apiFetch<ProfileResponse>(API_ENDPOINTS.PLAYER.UPDATE_PROFILE, {
+export function updateProfile(req: UpdateProfileRequestDTO) {
+  return apiFetch<ProfileResponseDTO>(API_ENDPOINTS.PLAYER.UPDATE_PROFILE, {
     method: "PUT",
     body: JSON.stringify(req),
   });
 }
 
-export function changePassword(req: ChangePasswordRequest) {
+export function changePassword(req: ChangePasswordRequestDTO) {
   return apiFetch<void>(API_ENDPOINTS.PLAYER.CHANGE_PASSWORD, {
     method: "PUT",
     body: JSON.stringify(req),

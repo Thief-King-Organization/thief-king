@@ -220,8 +220,8 @@ class PartidaServiceTest {
 
     PublicGameDTO payload = payloadCaptor.getValue();
     assertEquals(expectedPartidaId, payload.id());
-    assertEquals(4, payload.maxJugadores());
-    assertEquals(1, payload.jugadoresActuales());
+    assertEquals(4, payload.maxPlayers());
+    assertEquals(1, payload.currentPlayers());
   }
 
   @Test
@@ -621,9 +621,9 @@ class PartidaServiceTest {
     assertEquals(1, result.size());
     PublicGameDTO dto = result.get(0);
     assertEquals(42L, dto.id());
-    assertEquals(4, dto.maxJugadores());
-    assertEquals(2, dto.jugadoresActuales());
-    assertEquals("kingThief", dto.anfitrion());
+    assertEquals(4, dto.maxPlayers());
+    assertEquals(2, dto.currentPlayers());
+    assertEquals("kingThief", dto.host());
   }
 
   // ──────────────────────────────────────────────────
@@ -649,11 +649,11 @@ class PartidaServiceTest {
     // THEN
     assertNotNull(result);
     assertEquals(gameId, result.id());
-    assertEquals(4, result.maxJugadores());
-    assertFalse(result.esPrivada());
-    assertEquals("lobbyHost", result.anfitrion());
-    assertEquals(1, result.jugadores().size());
-    assertTrue(result.jugadores().get(0).esAnfitrion());
+    assertEquals(4, result.maxPlayers());
+    assertFalse(result.isPrivate());
+    assertEquals("lobbyHost", result.host());
+    assertEquals(1, result.players().size());
+    assertTrue(result.players().get(0).isHost());
   }
 
   @Test
@@ -946,22 +946,22 @@ class PartidaServiceTest {
     // THEN
     assertNotNull(result);
     assertEquals(gameId, result.gameId());
-    assertEquals(2, result.ronda());
-    assertEquals(2, result.cartas().size());
+    assertEquals(2, result.round());
+    assertEquals(2, result.cards().size());
 
-    assertEquals(101, result.cartas().get(0).id());
-    assertEquals("gold-7", result.cartas().get(0).tipoId());
-    assertEquals("NUMERO", result.cartas().get(0).categoria());
-    assertEquals("AMARILLO", result.cartas().get(0).palo());
-    assertEquals(7, result.cartas().get(0).numero());
-    assertEquals("Gold seven", result.cartas().get(0).descripcion());
+    assertEquals(101, result.cards().get(0).id());
+    assertEquals("gold-7", result.cards().get(0).typeId());
+    assertEquals("NUMERO", result.cards().get(0).category());
+    assertEquals("AMARILLO", result.cards().get(0).suit());
+    assertEquals(7, result.cards().get(0).number());
+    assertEquals("Gold seven", result.cards().get(0).description());
 
-    assertEquals(102, result.cartas().get(1).id());
-    assertEquals("thief", result.cartas().get(1).tipoId());
-    assertEquals("LADRON", result.cartas().get(1).categoria());
-    assertEquals("NEGRO", result.cartas().get(1).palo());
-    assertNull(result.cartas().get(1).numero());
-    assertEquals("Thief", result.cartas().get(1).descripcion());
+    assertEquals(102, result.cards().get(1).id());
+    assertEquals("thief", result.cards().get(1).typeId());
+    assertEquals("LADRON", result.cards().get(1).category());
+    assertEquals("NEGRO", result.cards().get(1).suit());
+    assertNull(result.cards().get(1).number());
+    assertEquals("Thief", result.cards().get(1).description());
   }
 
   @Test
@@ -1182,44 +1182,44 @@ class PartidaServiceTest {
     // THEN
     assertNotNull(result);
     assertEquals(gameId, result.gameId());
-    assertEquals(2, result.ronda());
-    assertEquals("JUEGO", result.faseRonda());
-    assertEquals(1, result.bazaActual());
-    assertEquals(1, result.turnoJugadorIndex());
-    assertEquals(0, result.liderJugadorIndex());
+    assertEquals(2, result.round());
+    assertEquals("JUEGO", result.roundPhase());
+    assertEquals(1, result.currentTrick());
+    assertEquals(1, result.playerTurnIndex());
+    assertEquals(0, result.playerLeaderIndex());
 
-    assertEquals(2, result.miMano().size());
-    assertEquals(201, result.miMano().get(0).id());
-    assertEquals(202, result.miMano().get(1).id());
+    assertEquals(2, result.myHand().size());
+    assertEquals(201, result.myHand().get(0).id());
+    assertEquals(202, result.myHand().get(1).id());
 
     assertNotNull(result.winningCard());
     assertEquals(301, result.winningCard().id());
     assertEquals(1, result.winningPlayerIndex());
     assertEquals("player2", result.winningPlayerAlias());
 
-    assertEquals(2, result.jugadores().size());
+    assertEquals(2, result.players().size());
 
-    PlayerTableStateDTO me = result.jugadores().get(0);
-    assertEquals(host.getId(), me.jugadorId());
+    PlayerTableStateDTO me = result.players().get(0);
+    assertEquals(host.getId(), me.playerId());
     assertEquals("host", me.alias());
-    assertEquals(0, me.jugadorIndex());
-    assertEquals(2, me.cartasRestantes());
-    assertEquals(1, me.apuesta());
-    assertTrue(me.esYo());
-    assertFalse(me.esTurno());
-    assertNull(me.cartaEnMesa());
+    assertEquals(0, me.playerIndex());
+    assertEquals(2, me.cardsLeft());
+    assertEquals(1, me.bet());
+    assertTrue(me.isMe());
+    assertFalse(me.isTurn());
+    assertNull(me.cardOnTable());
 
-    PlayerTableStateDTO other = result.jugadores().get(1);
-    assertEquals(player2.getId(), other.jugadorId());
+    PlayerTableStateDTO other = result.players().get(1);
+    assertEquals(player2.getId(), other.playerId());
     assertEquals("player2", other.alias());
-    assertEquals(1, other.jugadorIndex());
-    assertEquals(1, other.cartasRestantes());
-    assertEquals(0, other.apuesta());
-    assertFalse(other.esYo());
-    assertTrue(other.esTurno());
-    assertNotNull(other.cartaEnMesa());
-    assertEquals(301, other.cartaEnMesa().id());
-    assertEquals("purple-9", other.cartaEnMesa().tipoId());
+    assertEquals(1, other.playerIndex());
+    assertEquals(1, other.cardsLeft());
+    assertEquals(0, other.bet());
+    assertFalse(other.isMe());
+    assertTrue(other.isTurn());
+    assertNotNull(other.cardOnTable());
+    assertEquals(301, other.cardOnTable().id());
+    assertEquals("purple-9", other.cardOnTable().typeId());
   }
 
   @Test
@@ -1448,10 +1448,10 @@ class PartidaServiceTest {
 
     assertNotNull(result.winningCard());
     assertEquals(202, result.winningCard().id());
-    assertEquals("black-2", result.winningCard().tipoId());
-    assertEquals("NUMERO", result.winningCard().categoria());
-    assertEquals("NEGRO", result.winningCard().palo());
-    assertEquals(2, result.winningCard().numero());
+    assertEquals("black-2", result.winningCard().typeId());
+    assertEquals("NUMERO", result.winningCard().category());
+    assertEquals("NEGRO", result.winningCard().suit());
+    assertEquals(2, result.winningCard().number());
 
     assertEquals(1, result.winningPlayerIndex());
     assertEquals("player2", result.winningPlayerAlias());

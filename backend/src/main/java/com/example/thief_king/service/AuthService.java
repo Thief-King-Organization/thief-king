@@ -47,8 +47,8 @@ public class AuthService {
 
     Player jugador = new Player(
         null,
-        req.nombre().trim(),
-        req.apellidos().trim(),
+        req.name().trim(),
+        req.surname().trim(),
         email,
         hash,
         alias);
@@ -59,7 +59,7 @@ public class AuthService {
   }
 
   public AuthResponseDTO login(LoginRequestDTO req) {
-    String identificador = req.identificador().trim();
+    String identificador = req.id().trim();
     String password = req.password();
 
     Player jugador = (identificador.contains("@"))

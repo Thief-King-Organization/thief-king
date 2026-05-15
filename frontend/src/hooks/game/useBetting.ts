@@ -32,21 +32,21 @@ export function useBetting({
     }
 
     const playersWithoutBet = orderedPlayers.filter(
-      (player) => player.apuesta === null
+      (player) => player.bet === null
     );
 
     if (
       playersWithoutBet.length !== 1 ||
-      playersWithoutBet[0].jugadorIndex !== me.jugadorIndex
+      playersWithoutBet[0].playerIndex !== me.playerIndex
     ) {
       return null;
     }
 
     const totalPreviousBets = orderedPlayers.reduce((sum, player) => {
-      return sum + (player.apuesta ?? 0);
+      return sum + (player.bet ?? 0);
     }, 0);
 
-    return tableState.ronda - totalPreviousBets;
+    return tableState.round - totalPreviousBets;
   }, [tableState, isBettingPhase, me, isMyTurn, orderedPlayers]);
 
   const isLastPlayer = nonValidBet !== null;
@@ -60,7 +60,7 @@ export function useBetting({
     }
 
     const player = orderedPlayers.find(
-      (p) => p.jugadorIndex === betEvent.lastPlayerIndex
+      (p) => p.playerIndex === betEvent.lastPlayerIndex
     );
 
     return player
@@ -73,7 +73,7 @@ export function useBetting({
       return true;
     }
 
-    if (bet < 0 || bet > tableState.ronda) {
+    if (bet < 0 || bet > tableState.round) {
       return true;
     }
 

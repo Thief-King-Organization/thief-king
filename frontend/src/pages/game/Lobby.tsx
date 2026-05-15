@@ -18,7 +18,7 @@ export default function Lobby() {
     const [showStartModal, setShowStartModal] = useState(false);
     const [copied, setCopied] = useState(false);
 
-    const isHost = user?.alias === lobby?.anfitrion;
+    const isHost = user?.alias === lobby?.host;
 
     useEffect(() => {
         if (kicked) nav(PATHS.HOME, { replace: true });
@@ -36,7 +36,7 @@ export default function Lobby() {
     };
 
     const handleStart = () => {
-        if (lobby && lobby.jugadores.length < lobby.maxJugadores) {
+        if (lobby && lobby.players.length < lobby.maxPlayers) {
             setShowStartModal(true);
         } else {
             start();
@@ -44,8 +44,8 @@ export default function Lobby() {
     };
 
     const handleCopyCode = () => {
-        if (lobby?.codigo) {
-            navigator.clipboard.writeText(lobby.codigo);
+        if (lobby?.code) {
+            navigator.clipboard.writeText(lobby.code);
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
         }
@@ -78,8 +78,8 @@ export default function Lobby() {
         );
     }
 
-    const emptySlots = Math.max(0, lobby.maxJugadores - lobby.jugadores.length);
-    const fillPercent = (lobby.jugadores.length / lobby.maxJugadores) * 100;
+    const emptySlots = Math.max(0, lobby.maxPlayers - lobby.players.length);
+    const fillPercent = (lobby.players.length / lobby.maxPlayers) * 100;
 
     return (
         <div className="lobby-container">
@@ -104,7 +104,7 @@ export default function Lobby() {
                 confirmText="Iniciar igualmente"
                 cancelText="Esperar"
             >
-                <p>Aún quedan {lobby ? lobby.maxJugadores - lobby.jugadores.length : 0} hueco/s vacío/s. ¿Seguro que quieres iniciar el golpe?</p>
+                <p>Aún quedan {lobby ? lobby.maxPlayers - lobby.players.length : 0} hueco/s vacío/s. ¿Seguro que quieres iniciar el golpe?</p>
             </Modal>
 
             <div className="lobby-shell">
@@ -112,11 +112,11 @@ export default function Lobby() {
                     <header className="lobby-header">
                         <h1 className="lobby-title">Sala de Planificación</h1>
                         <div className="lobby-meta">
-                            <span>Misión de  {lobby.anfitrion} {lobby.esPrivada ? "(Privada)" : "(Pública)"}</span>
+                            <span>Misión de  {lobby.host} {lobby.isPrivate ? "(Privada)" : "(Pública)"}</span>
                             
                             <div className="capacity-wrapper">
                                 <span className="capacity-text">
-                                    Ladrones: {lobby.jugadores.length} / {lobby.maxJugadores}
+                                    Ladrones: {lobby.players.length} / {lobby.maxPlayers}
                                 </span>
                                 <div className="capacity-bar-bg">
                                     <div 
@@ -127,12 +127,12 @@ export default function Lobby() {
                             </div>
                         </div>
 
-                        {lobby.esPrivada && lobby.codigo && (
+                        {lobby.isPrivate && lobby.code && (
                             <div className="invite-code-section">
                                 <span className="invite-code-label">Contraseña de acceso:</span>
                                 <div className="invite-code-pill" title="Pasa el ratón para revelar">
                                     <span className="invite-code-text censored">
-                                        {lobby.codigo}
+                                        {lobby.code}
                                     </span>
                                     <button className="copy-btn" onClick={handleCopyCode}>
                                         {copied ? "¡Copiado!" : "Copiar"}
@@ -144,12 +144,12 @@ export default function Lobby() {
 
                     <section className="lobby-players-section">
                         <div className="lobby-players">
-                            {lobby.jugadores.map((p) => (
+                            {lobby.players.map((p) => (
                                 <div 
                                     key={p.alias} 
-                                    className={`player-card ${p.esAnfitrion ? 'is-host' : ''}`}
+                                    className={`player-card ${p.isHost ? 'is-host' : ''}`}
                                 >
-                                    {p.esAnfitrion && <span className="host-badge" title="Jefe de la banda">LÍDER</span>}
+                                    {p.isHost && <span className="host-badge" title="Jefe de la banda">LÍDER</span>}
                                     <div className="player-avatar">
                                         {p.alias.charAt(0).toUpperCase()}
                                     </div>
@@ -160,7 +160,7 @@ export default function Lobby() {
                             ))}
 
                             {Array.from({ length: emptySlots }).map((_, i) => (
-                                <div key={`empty-seat-${lobby.jugadores.length + i + 1}`} className="player-card empty">
+                                <div key={`empty-seat-${lobby.players.length + i + 1}`} className="player-card empty">
                                     <div className="player-avatar empty-avatar">?</div>
                                     <span className="player-name empty-name">Esperando...</span>
                                 </div>
@@ -180,8 +180,8 @@ export default function Lobby() {
                         {isHost && (
                             <button
                                 className="lobby-btn primary"
-                                disabled={lobby.jugadores.length < 3}
-                                title={lobby.jugadores.length < 3 ? "Falta equipo para el golpe" : "Iniciar la partida"}
+                                disabled={lobby.players.length < 3}
+                                title={lobby.players.length < 3 ? "Falta equipo para el golpe" : "Iniciar la partida"}
                                 onClick={handleStart}
                             >
                                 Iniciar Golpe

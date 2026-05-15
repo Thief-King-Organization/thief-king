@@ -7,5 +7,7 @@ public record BetUpdateEventDTO(
     Integer roundNumber,
     String phase,
     Integer currentTurn,
+    Integer lastPlayerIndex,
+    Integer lastBetAmount,
     Map<Integer, Integer> bets
 ) {}

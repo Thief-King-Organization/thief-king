@@ -1,22 +1,22 @@
 export type CardDTO = {
     id: number;
-    tipoId: string;
-    categoria: string | null;
-    palo: string | null;
-    numero: number | null;
-    descripcion: string | null;
+    typeId: string;
+    category: string | null;
+    suit: string | null;
+    number: number | null;
+    description: string | null;
 };
 
 export type HandDTO = {
     gameId: number;
-    ronda: number;
-    cartas: CardDTO[];
+    round: number;
+    cards: CardDTO[];
 };
 
 export type RoundEventDTO = {
     gameId: number;
-    ronda: number;
-    fase: "SHUFFLING" | "DEALT" | "BETS" | "GAMEPLAY" | "SCORE_SUMMARY";
+    round: number;
+    phase: "SHUFFLING" | "DEALT" | "BETS" | "GAMEPLAY" | "SCORE_SUMMARY";
 };
 
 export type BetDTO = {
@@ -34,29 +34,30 @@ export type BetUpdateEventDTO = {
 };
 
 export type PlayerTableStateDTO = {
-  jugadorId: number;
+  playerId: number;
   alias: string;
-  jugadorIndex: number;
-  cartasRestantes: number;
-  bazasGanadas: number;
-  apuesta: number | null;
-  esYo: boolean;
-  esTurno: boolean;
-  cartaEnMesa: CardDTO | null;
+  playerIndex: number;
+  cardsLeft: number;
+  wonTricks: number;
+  bet: number | null;
+  isMe: boolean;
+  isTurn: boolean;
+  cardOnTable: CardDTO | null;
 };
 
 export type TableStateDTO = {
   gameId: number;
-  ronda: number;
-  faseRonda: string | null;
-  bazaActual: number | null;
-  turnoJugadorIndex: number | null;
-  liderJugadorIndex: number | null;
-  jugadores: PlayerTableStateDTO[];
-  miMano: CardDTO[];
+  round: number;
+  roundPhase: string | null;
+  currentTrick: number | null;
+  playerTurnIndex: number | null;
+  playerLeaderIndex: number | null;
+  players: PlayerTableStateDTO[];
+  myHand: CardDTO[];
   winningCard: CardDTO | null;
   winningPlayerAlias: string | null;
   winningPlayerIndex: number | null;
+  roundResults: RoundScoreDTO[] | null;
 };
 
 export type GataLadronaMode = "HUIDA" | "LADRON";

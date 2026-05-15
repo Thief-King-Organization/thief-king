@@ -1,14 +1,14 @@
 import React, { useMemo, useState, useEffect, useCallback } from "react";
 import { AuthContext, type AuthContextValue } from "./AuthContext";
-import { login as apiLogin, type LoginRequest, type ProfileResponse } from "../services/auth";
+import { login as apiLogin, type LoginRequestDTO, type ProfileResponseDTO } from "../services/auth";
 import { LS_TOKEN, LS_USER, loadToken, loadUser } from "./authStorage";
 import { getActiveLobby, leaveLobby } from "../services/lobby";
 
 export function AuthProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   const [token, setToken] = useState<string | null>(() => loadToken());
-  const [user, setUser] = useState<ProfileResponse | null>(() => loadUser<ProfileResponse>());
+  const [user, setUser] = useState<ProfileResponseDTO | null>(() => loadUser<ProfileResponseDTO>());
 
-  async function login(req: LoginRequest) {
+  async function login(req: LoginRequestDTO) {
     const res = await apiLogin(req); 
     localStorage.setItem(LS_TOKEN, res.token);
     localStorage.setItem(LS_USER, JSON.stringify(res.user));
@@ -34,7 +34,7 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
   }
 }, []);
 
-  const updateUser = (updatedUser: ProfileResponse) => {
+  const updateUser = (updatedUser: ProfileResponseDTO) => {
     localStorage.setItem(LS_USER, JSON.stringify(updatedUser));
     setUser(updatedUser);
   };

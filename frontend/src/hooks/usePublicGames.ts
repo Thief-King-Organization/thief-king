@@ -2,42 +2,42 @@ import { useEffect, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { Client } from "@stomp/stompjs";
 import { createStompClient } from "../realtime/stompClient";
-import type { PublicGame } from "../services/games";
+import type { PublicGameDTO } from "../services/games";
 import { getPublicGames } from "../services/games";
 
 type Status = "idle" | "loading" | "ready" | "error";
 
-function addGame(created: PublicGame, prev: PublicGame[]): PublicGame[] {
+function addGame(created: PublicGameDTO, prev: PublicGameDTO[]): PublicGameDTO[] {
   return prev.some((g) => g.id === created.id) ? prev : [created, ...prev];
 }
 
-function replaceGame(updated: PublicGame, prev: PublicGame[]): PublicGame[] {
+function replaceGame(updated: PublicGameDTO, prev: PublicGameDTO[]): PublicGameDTO[] {
   return prev.map((g) => (g.id === updated.id ? updated : g));
 }
 
 function handleCreated(
   msg: { body: string },
-  setGames: Dispatch<SetStateAction<PublicGame[]>>,
+  setGames: Dispatch<SetStateAction<PublicGameDTO[]>>,
 ) {
-  const created: PublicGame = JSON.parse(msg.body);
+  const created: PublicGameDTO = JSON.parse(msg.body);
   setGames((prev) => addGame(created, prev));
 }
 
 function handleUpdated(
   msg: { body: string },
-  setGames: Dispatch<SetStateAction<PublicGame[]>>,
+  setGames: Dispatch<SetStateAction<PublicGameDTO[]>>,
 ) {
-  const updated: PublicGame = JSON.parse(msg.body);
+  const updated: PublicGameDTO = JSON.parse(msg.body);
   setGames((prev) => replaceGame(updated, prev));
 }
 
-function removeGame(id: number, prev: PublicGame[]): PublicGame[] {
+function removeGame(id: number, prev: PublicGameDTO[]): PublicGameDTO[] {
   return prev.filter((g) => g.id !== id);
 }
 
 function handleRemoved(
   msg: { body: string },
-  setGames: Dispatch<SetStateAction<PublicGame[]>>,
+  setGames: Dispatch<SetStateAction<PublicGameDTO[]>>,
 ) {
   const payload = JSON.parse(msg.body) as { id: number };
   setGames((prev) => removeGame(payload.id, prev));
@@ -51,7 +51,7 @@ function deactivateQuietly(client: Client) {
 
 
 export function usePublicGames() {
-  const [games, setGames] = useState<PublicGame[]>([]);
+  const [games, setGames] = useState<PublicGameDTO[]>([]);
   const [status, setStatus] = useState<Status>("idle");
   const [wsConnected, setWsConnected] = useState(false);
 

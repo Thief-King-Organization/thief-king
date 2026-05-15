@@ -22,7 +22,7 @@ export function useTurnBanner({
       return;
     }
 
-    const currentPlayerIndex = activePlayer.jugadorIndex;
+    const currentPlayerIndex = activePlayer.playerIndex;
 
     if (previousPlayerIndexRef.current === currentPlayerIndex) {
       return;
@@ -36,7 +36,7 @@ export function useTurnBanner({
     }, 2000);
 
     return () => window.clearTimeout(timeoutId);
-  }, [activePlayer?.jugadorIndex, isGameplayPhase]);
+  }, [activePlayer?.playerIndex, isGameplayPhase]);
 
   return bannerPlayer;
 }

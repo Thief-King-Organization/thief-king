@@ -231,8 +231,8 @@ class JugadorServiceTest {
 
     // THEN
     assertEquals(1, res.id());
-    assertEquals("Juan", res.nombre());
-    assertEquals("Pérez", res.apellidos());
+    assertEquals("Juan", res.name());
+    assertEquals("Pérez", res.surname());
     assertEquals(email, res.email());
     assertEquals("juanito", res.alias());
     verify(jugadorRepository).findByEmail(email);
@@ -272,7 +272,7 @@ class JugadorServiceTest {
     ProfileResponseDTO actualResponse = jugadorService.updateProfile(email, request);
 
     // THEN
-    assertEquals("NuevoNombre", actualResponse.nombre());
+    assertEquals("NuevoNombre", actualResponse.name());
     verify(jugadorRepository).save(jugador);
     verify(jugadorMapper).toProfileResponse(jugador);
   }

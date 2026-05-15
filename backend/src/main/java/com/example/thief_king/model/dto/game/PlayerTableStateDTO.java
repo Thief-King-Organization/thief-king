@@ -1,13 +1,13 @@
 package com.example.thief_king.model.dto.game;
 
 public record PlayerTableStateDTO(
-    Integer jugadorId,
+    Integer playerId,
     String alias,
-    Integer jugadorIndex,
-    Integer cartasRestantes,
-    Integer bazasGanadas,
-    Integer apuesta,
-    Boolean esYo,
-    Boolean esTurno,
-    CardDTO cartaEnMesa
+    Integer playerIndex,
+    Integer cardsLeft,
+    Integer wonTricks,
+    Integer bet,
+    Boolean isMe,
+    Boolean isTurn,
+    CardDTO cardOnTable
 ) {}

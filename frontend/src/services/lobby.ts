@@ -3,17 +3,17 @@ import { API_ENDPOINTS } from "./endpoints";
 
 export type PlayerInLobby = {
     alias: string;
-    esAnfitrion: boolean;
+    isHost: boolean;
 };
 
 export type LobbyData = {
     id: number;
-    maxJugadores: number;
-    esPrivada: boolean;
-    codigo: string | null;
-    estado: string;
-    anfitrion: string;
-    jugadores: PlayerInLobby[];
+    maxPlayers: number;
+    isPrivate: boolean;
+    code: string | null;
+    state: string;
+    host: string;
+    players: PlayerInLobby[];
 };
 
 export function getLobby(id: number) {

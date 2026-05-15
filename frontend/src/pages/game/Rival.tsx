@@ -20,15 +20,15 @@ export function Rival({ jugador, position, isActive }: RivalProps) {
       }}
     >
       <div className="cards-back">
-        {Array.from({ length: jugador.cartasRestantes }).map((_, i) => (
-          <div key={`${jugador.jugadorIndex}-card-${i}`} className="card-back" />
+        {Array.from({ length: jugador.cardsLeft }).map((_, i) => (
+          <div key={`${jugador.playerIndex}-card-${i}`} className="card-back" />
         ))}
       </div>
 
       <div className="player-name">
         <span>{jugador.alias}</span>
-        {jugador.apuesta !== null && (
-          <span className="player-bet-badge">{jugador.apuesta}</span>
+        {jugador.bet !== null && (
+          <span className="player-bet-badge">{jugador.bet}</span>
         )}
       </div>
 

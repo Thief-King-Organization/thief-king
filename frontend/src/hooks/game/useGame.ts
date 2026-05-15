@@ -96,12 +96,12 @@ export function useGame(gameId: number) {
 
         clearTimers();
 
-        if (event.fase === "SHUFFLING") {
+        if (event.phase === "SHUFFLING") {
           setUiPhase("SHUFFLING");
           return;
         }
 
-        if (event.fase === "DEALT") {
+        if (event.phase === "DEALT") {
           await loadState();
           setUiPhase("HAND_PREVIEW");
 
@@ -112,7 +112,7 @@ export function useGame(gameId: number) {
           return;
         }
 
-        if (event.fase === "BETS") {
+        if (event.phase === "BETS") {
           await loadState();
 
           setUiPhase((current) => {
@@ -129,13 +129,13 @@ export function useGame(gameId: number) {
           return;
         }
 
-        if (event.fase === "GAMEPLAY") {
+        if (event.phase === "GAMEPLAY") {
           await loadState();
           setUiPhase("GAMEPLAY");
           return;
         }
 
-        if (event.fase === "SCORE_SUMMARY") {
+        if (event.phase === "SCORE_SUMMARY") {
           return;
         }
 

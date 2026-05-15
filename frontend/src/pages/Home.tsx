@@ -13,9 +13,9 @@ export default function Home() {
   
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [esPrivada, setEsPrivada] = useState(false);
+  const [isPrivate, setIsPrivate] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [maxJugadores, setMaxJugadores] = useState(4);
+  const [maxPlayers, setMaxPlayers] = useState(4);
   const [creating, setCreating] = useState(false);
 
   const handleLogout = () => {
@@ -28,8 +28,8 @@ export default function Home() {
       setCreating(true);
       try {
           const response = await createGame({
-              maxJugadores: maxJugadores,
-              esPrivada: esPrivada 
+              maxPlayers: maxPlayers,
+              isPrivate: isPrivate 
           });
           
           setShowCreateModal(false);
@@ -106,8 +106,8 @@ export default function Home() {
                     {[3, 4, 5, 6, 7, 8].map(num => (
                         <button
                             key={num}
-                            className={`player-count-btn ${maxJugadores === num ? 'selected' : ''}`}
-                            onClick={() => setMaxJugadores(num)}
+                            className={`player-count-btn ${maxPlayers === num ? 'selected' : ''}`}
+                            onClick={() => setMaxPlayers(num)}
                             type="button"
                         >
                             {num}
@@ -118,15 +118,15 @@ export default function Home() {
 
             <div className="game-type-selector">
                 <button 
-                    className={`type-btn ${esPrivada ? '' : 'selected'}`}
-                    onClick={() => setEsPrivada(false)}
+                    className={`type-btn ${isPrivate ? '' : 'selected'}`}
+                    onClick={() => setIsPrivate(false)}
                     type="button"
                 >
                     Pública
                 </button>
                 <button 
-                    className={`type-btn ${esPrivada ? 'selected' : ''}`}
-                    onClick={() => setEsPrivada(true)}
+                    className={`type-btn ${isPrivate ? 'selected' : ''}`}
+                    onClick={() => setIsPrivate(true)}
                     type="button"
                 >
                     Privada
@@ -134,7 +134,7 @@ export default function Home() {
             </div>
 
             <p className="game-mode-hint">
-                {esPrivada 
+                {isPrivate 
                     ? "Solo visible para quien tenga la clave." 
                     : "Visible para todos los miembros del gremio."}
             </p>

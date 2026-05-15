@@ -41,8 +41,8 @@ export default function Register() {
       setLoading(true);
       try {
           await register({
-              nombre: form.nombre,
-              apellidos: form.apellidos,
+              name: form.nombre,
+              surname: form.apellidos,
               email: form.email,
               password: form.password,
               alias: form.alias,

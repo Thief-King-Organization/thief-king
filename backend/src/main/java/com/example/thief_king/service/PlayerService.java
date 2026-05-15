@@ -137,8 +137,8 @@ public class PlayerService {
             jugador.setAlias(request.alias());
         }
 
-        if (request.nombre() != null) jugador.setNombre(request.nombre());
-        if (request.apellidos() != null) jugador.setApellidos(request.apellidos());
+        if (request.name() != null) jugador.setNombre(request.name());
+        if (request.surname() != null) jugador.setApellidos(request.surname());
 
         playerRepository.save(jugador);
         

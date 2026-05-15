@@ -23,7 +23,7 @@ export function usePlayingCard({
   const canPlayCard =
     Boolean(tableState) &&
     isGameplayPhase &&
-    Boolean(me?.esTurno) &&
+    Boolean(me?.isTurn) &&
     !submittingPlayCard;
 
   function selectCard(card: CardDTO) {
@@ -46,7 +46,7 @@ export function usePlayingCard({
     }
 
     if (
-      selectedCard.categoria === "GATA_LADRONA" &&
+      selectedCard.category === "GATA_LADRONA" &&
       !gataLadronaMode
     ) {
       setPlayCardError(
@@ -59,7 +59,7 @@ export function usePlayingCard({
       setPlayCardError(null);
       await playCardAction(
         selectedCard.id,
-        selectedCard.categoria === "GATA_LADRONA" 
+        selectedCard.category === "GATA_LADRONA" 
           ? gataLadronaMode ?? undefined 
           : undefined
       );

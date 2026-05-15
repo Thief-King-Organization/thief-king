@@ -41,14 +41,14 @@ export function BettingModal({
         <div className="player-roster">
           {allPlayers.map((player) => (
             <div
-              key={player.jugadorIndex}
-              className={`player-chip ${player.esTurno ? "player-chip--active" : ""} ${player.esYo ? "player-chip--me" : ""} ${player.apuesta === null ? "" : "player-chip--done"}`}
+              key={player.playerIndex}
+              className={`player-chip ${player.isTurn ? "player-chip--active" : ""} ${player.isMe ? "player-chip--me" : ""} ${player.bet === null ? "" : "player-chip--done"}`}
             >
               <span className="player-chip-alias">
-                {player.esYo ? "Tú" : player.alias}
+                {player.isMe ? "Tú" : player.alias}
               </span>
               <span className="player-chip-bet">
-                {player.apuesta ?? "—"}
+                {player.bet ?? "—"}
               </span>
             </div>
           ))}
@@ -99,10 +99,10 @@ export function BettingModal({
         <div className="betting-options">
           {Array.from({ length: roundNumber + 1 }).map((_, bet) => {
             const disabled = submittingBet || isBetDisabled(bet);
-            const isPreselected = selectedBet === bet && !isMyTurn && me?.apuesta === null;
-            const hasAlreadyBet = me?.apuesta !== null;
-            const isMyBet = hasAlreadyBet && me?.apuesta === bet;
-            const effectiveSelectedBet = hasAlreadyBet ? me?.apuesta : selectedBet;
+            const isPreselected = selectedBet === bet && !isMyTurn && me?.bet === null;
+            const hasAlreadyBet = me?.bet !== null;
+            const isMyBet = hasAlreadyBet && me?.bet === bet;
+            const effectiveSelectedBet = hasAlreadyBet ? me?.bet : selectedBet;
 
             return (
               <button
@@ -122,7 +122,7 @@ export function BettingModal({
         </div>
 
         <div className="betting-modal-footer">
-          {isMyTurn && me?.apuesta === null && (
+          {isMyTurn && me?.bet === null && (
             <button
               type="button"
               className="bet-confirm-button"

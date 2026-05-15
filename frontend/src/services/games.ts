@@ -2,19 +2,20 @@ import { apiFetch } from "./api";
 import { API_ENDPOINTS } from "./endpoints";
 
 export type CreateGameRequest = {
-    maxJugadores: number;
-    esPrivada: boolean;
+    maxPlayers: number;
+    isPrivate: boolean;
 };
 
 export type CreateGameResponse = {
     id: number;
 };
 
-export type PublicGame = {
+export type PublicGameDTO = {
     id: number;
-    maxJugadores: number;
-    jugadoresActuales: number;
-    anfitrion: string;
+    maxPlayers: number;
+    currentPlayers: number;
+    host: string;
+    scoringMethod: string;
 };
 
 export function createGame(req: CreateGameRequest) {
@@ -25,7 +26,7 @@ export function createGame(req: CreateGameRequest) {
 }
 
 export function getPublicGames() {
-    return apiFetch<PublicGame[]>(API_ENDPOINTS.GAMES.PUBLIC);
+    return apiFetch<PublicGameDTO[]>(API_ENDPOINTS.GAMES.PUBLIC);
 }
 
 export function joinGame(id: number) {
@@ -34,9 +35,9 @@ export function joinGame(id: number) {
     });
 }
 
-export function joinGameByCode(codigo: string) {
+export function joinGameByCode(code: string) {
     return apiFetch<{ gameId: number}>(API_ENDPOINTS.GAMES.JOIN_BY_CODE, {
         method: "POST",
-        body: JSON.stringify({ codigo }),
+        body: JSON.stringify({ code: code }),
     });
 }

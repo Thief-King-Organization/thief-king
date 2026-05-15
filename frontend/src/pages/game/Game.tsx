@@ -35,15 +35,15 @@ export default function Game() {
       return [];
     }
 
-    return [...tableState.jugadores].sort((a, b) => a.jugadorIndex - b.jugadorIndex);
+    return [...tableState.players].sort((a, b) => a.playerIndex - b.playerIndex);
   }, [tableState]);
 
-  const me = orderedPlayers.find((player) => player.esYo) ?? null;
-  const currentPlayer = orderedPlayers.find((player) => player.esTurno) ?? null;
-  const myIndex = orderedPlayers.findIndex((player) => player.esYo);
-  const activePlayerIndex = tableState?.turnoJugadorIndex ?? null;
-  const activePlayer = orderedPlayers.find(player => player.jugadorIndex === activePlayerIndex) || null;
-  const isGameplayPhase = tableState?.faseRonda === "JUEGO";
+  const me = orderedPlayers.find((player) => player.isMe) ?? null;
+  const currentPlayer = orderedPlayers.find((player) => player.isTurn) ?? null;
+  const myIndex = orderedPlayers.findIndex((player) => player.isMe);
+  const activePlayerIndex = tableState?.playerTurnIndex ?? null;
+  const activePlayer = orderedPlayers.find(player => player.playerIndex === activePlayerIndex) || null;
+  const isGameplayPhase = tableState?.roundPhase === "JUEGO";
   const turnBannerPlayer = useTurnBanner({ activePlayer, isGameplayPhase });
   const rotatedPlayers =
     myIndex >= 0
@@ -56,8 +56,8 @@ export default function Game() {
   const rivals = rotatedPlayers.slice(1);
   const positions = getPolygonSeatPositions(rivals.length);
 
-  const isBettingPhase = tableState?.faseRonda === "APUESTAS";
-  const isMyTurn = Boolean(isBettingPhase && me?.esTurno && me.apuesta === null);
+  const isBettingPhase = tableState?.roundPhase === "APUESTAS";
+  const isMyTurn = Boolean(isBettingPhase && me?.isTurn && me.bet === null);
 
   const {
     selectedBet,
@@ -128,7 +128,7 @@ export default function Game() {
     if (!canPlayCard || !tableState) return;
 
     const cardId = Number(event.dataTransfer.getData("cardId"));
-    const droppedCard = tableState.miMano.find((card) => card.id === cardId);
+    const droppedCard = tableState.myHand.find((card) => card.id === cardId);
 
     if (!droppedCard) return;
 
@@ -138,7 +138,7 @@ export default function Game() {
   const lastPlayerPlayed =
   [...orderedPlayers]
     .reverse()
-    .find((player) => player.cartaEnMesa) ?? null;
+    .find((player) => player.cardOnTable) ?? null;
 
   if (loading || !tableState) {
     return (
@@ -153,7 +153,7 @@ export default function Game() {
 
       {turnBannerPlayer && (
         <div className="turn-banner">
-          <strong>{turnBannerPlayer.esYo ? "Es tu turno ¡Adelante!" : "Es el turno de " + turnBannerPlayer.alias}</strong>
+          <strong>{turnBannerPlayer.isMe ? "Es tu turno ¡Adelante!" : "Es el turno de " + turnBannerPlayer.alias}</strong>
         </div>
       )}
 
@@ -178,7 +178,7 @@ export default function Game() {
       )}
 
       <div className="round-info">
-        <span className="round-badge">Ronda {tableState.ronda}</span>
+        <span className="round-badge">Ronda {tableState.round}</span>
       </div>
 
       <button
@@ -193,7 +193,7 @@ export default function Game() {
           <h3>Ganando</h3>
 
           <img
-            src={`/cards/${tableState.winningCard.tipoId}.png`}
+            src={`/cards/${tableState.winningCard.typeId}.png`}
             alt="Carta ganadora"
           />
 
@@ -219,12 +219,12 @@ export default function Game() {
             <div className="played-card-slot">
               <img
                 className="table-played-card"
-                src={`/cards/${lastPlayerPlayed.cartaEnMesa!.tipoId}.png`}
+                src={`/cards/${lastPlayerPlayed.cardOnTable!.typeId}.png`}
                 alt={`Carta jugada por ${lastPlayerPlayed.alias}`}
               />
 
               <span className="played-card-player">
-                {lastPlayerPlayed.esYo ? "Tú" : lastPlayerPlayed.alias}
+                {lastPlayerPlayed.isMe ? "Tú" : lastPlayerPlayed.alias}
               </span>
             </div>
           )}
@@ -232,15 +232,15 @@ export default function Game() {
 
         {rivals.map((player, index) => (
           <Rival
-            key={player.jugadorIndex}
+            key={player.playerIndex}
             jugador={player}
             position={positions[index]}
-            isActive={player.jugadorIndex === currentPlayer?.jugadorIndex}
+            isActive={player.playerIndex === currentPlayer?.playerIndex}
           />
         ))}
 
         <div className="my-hand">
-          {tableState.miMano.map((card) => (
+          {tableState.myHand.map((card) => (
             <button
               key={card.id}
               type="button"
@@ -254,14 +254,14 @@ export default function Game() {
             >
               <img
                 className="card"
-                src={`/cards/${card.tipoId}.png`}
-                alt={`Card ${card.tipoId}`}
+                src={`/cards/${card.typeId}.png`}
+                alt={`Card ${card.typeId}`}
               />
             </button>
           ))}
         </div>
         
-        {selectedCard?.categoria === "GATA_LADRONA" && !gataLadronaMode && (
+        {selectedCard?.category === "GATA_LADRONA" && !gataLadronaMode && (
           <div className="play-modal-overlay" onClick={cancelSelectedCard}>
             <div className="gata-mode-modal" onClick={(event) => event.stopPropagation()}>
               <span className="gata-mode-kicker">Gata Ladrona</span>
@@ -299,12 +299,12 @@ export default function Game() {
         )}
 
         {selectedCard && (
-          selectedCard.categoria !== "GATA_LADRONA" || gataLadronaMode
+          selectedCard.category !== "GATA_LADRONA" || gataLadronaMode
         ) && (
           <div className="play-modal-overlay" onClick={cancelSelectedCard}>
             <div className="play-card-confirm" onClick={(event) => event.stopPropagation()}>
               <span>
-                {selectedCard.categoria === "GATA_LADRONA"
+                {selectedCard.category === "GATA_LADRONA"
                   ? `¿Jugar esta carta como ${gataLadronaMode === "HUIDA" ? "Huida" : "Ladrón"}?`
                   : "¿Jugar esta carta?"}
               </span>
@@ -329,11 +329,11 @@ export default function Game() {
           </div>
         )}
         {me && (
-          <div className={`my-seat ${me.esTurno ? "my-seat--active" : ""}`}>
+          <div className={`my-seat ${me.isTurn ? "my-seat--active" : ""}`}>
             <div className="player-name">
               <span>{me.alias}</span>
-              {me.apuesta !== null && (
-                <span className="player-bet-badge">{me.apuesta}</span>
+              {me.bet !== null && (
+                <span className="player-bet-badge">{me.bet}</span>
               )}
             </div>
           </div>
@@ -342,7 +342,7 @@ export default function Game() {
 
       {showBettingModal && (
         <BettingModal
-          roundNumber={tableState.ronda}
+          roundNumber={tableState.round}
           currentPlayer={currentPlayer}
           me={me}
           isMyTurn={isMyTurn}
@@ -352,7 +352,7 @@ export default function Game() {
           onConfirmBet={handleConfirmBet}
           isBetDisabled={isBetDisabled}
           submittingBet={submittingBet}
-          myHand={tableState.miMano}
+          myHand={tableState.myHand}
           previousBet={previousBet}
           nonValidBet={nonValidBet}
           allPlayers={orderedPlayers}
@@ -362,7 +362,7 @@ export default function Game() {
        {showScoreSummary && (
         <RoundScoreSummary
           roundScores={roundScores}
-          roundNumber={tableState.ronda}
+          roundNumber={tableState.round}
           onDismiss={dismissScoreSummary}
           duration={scoreSummaryDuration}
         />

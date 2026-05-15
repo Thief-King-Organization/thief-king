@@ -9,12 +9,12 @@ public record RegisterRequestDTO(
         @NotBlank(message = "El nombre no puede estar vacío.")
         @Size(max = 60, message = "El nombre no puede tener más de 60 caracteres.")
         @Pattern(regexp = ValidationConstants.REGEX_NAME, message = ValidationConstants.MSG_NAME_FORMAT)
-        String nombre,
+        String name,
 
         @NotBlank(message = "Los apellidos no pueden estar vacíos.")
         @Size(max = 120, message = "Los apellidos no pueden tener más de 120 caracteres.")
         @Pattern(regexp = ValidationConstants.REGEX_NAME, message = ValidationConstants.MSG_NAME_FORMAT)
-        String apellidos,
+        String surname,
 
         @NotBlank(message = "El email no puede estar vacío.")
         @Email(message = "El correo electrónico no es válido.")

@@ -1,5 +1,5 @@
 import React from 'react';
-import type { UpdateProfileRequest, ChangePasswordRequest, ProfileResponse } from '../../services/auth';
+import type { UpdateProfileRequestDTO, ChangePasswordRequestDTO, ProfileResponseDTO } from '../../services/auth';
 import type { ProfileMode } from './useProfile';
 
 const RANK_LABELS: Record<ProfileMode, string> = {
@@ -26,14 +26,14 @@ export const ProfileHeaderInfo: React.FC<HeaderProps> = ({ alias, mode }) => (
 );
 
 interface ViewProps {
-    user: ProfileResponse | null;
+    user: ProfileResponseDTO | null;
 }
 
 export const ProfileViewMode: React.FC<ViewProps> = ({ user }) => (
     <div className="info-parchment">
         <div className="info-field">
             <span>Nombre Real</span>
-            <p>{user?.nombre} {user?.apellidos}</p>
+            <p>{user?.name} {user?.surname}</p>
         </div>
         <div className="info-field">
             <span>Contacto (Email)</span>
@@ -43,8 +43,8 @@ export const ProfileViewMode: React.FC<ViewProps> = ({ user }) => (
 );
 
 interface EditProps {
-    form: UpdateProfileRequest;
-    setForm: (f: UpdateProfileRequest) => void;
+    form: UpdateProfileRequestDTO;
+    setForm: (f: UpdateProfileRequestDTO) => void;
     errors: Record<string, string>;
 }
 
@@ -58,14 +58,14 @@ export const ProfileEditMode: React.FC<EditProps> = ({ form, setForm, errors }) 
         </div>
         <div className="info-field">
             <span>Nombre</span>
-            <input className="guild-input" value={form.nombre} 
-                    onChange={e => setForm({...form, nombre: e.target.value})} />
+            <input className="guild-input" value={form.name} 
+                    onChange={e => setForm({...form, name: e.target.value})} />
             {errors.nombre && <span className="error-text">{errors.nombre}</span>}
         </div>
         <div className="info-field">
             <span>Apellidos</span>
-            <input className="guild-input" value={form.apellidos} 
-                    onChange={e => setForm({...form, apellidos: e.target.value})} />
+            <input className="guild-input" value={form.surname} 
+                    onChange={e => setForm({...form, surname: e.target.value})} />
         </div>
         <div className="info-field">
             <span>Email</span>
@@ -77,8 +77,8 @@ export const ProfileEditMode: React.FC<EditProps> = ({ form, setForm, errors }) 
 );
 
 interface PassProps {
-    form: ChangePasswordRequest;
-    setForm: (f: ChangePasswordRequest) => void;
+    form: ChangePasswordRequestDTO;
+    setForm: (f: ChangePasswordRequestDTO) => void;
     errors: Record<string, string>;
 }
 

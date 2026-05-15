@@ -8,7 +8,7 @@ export default function Login() {
     const { login } = useAuth();
     const nav = useNavigate();
     const [form, setForm] = useState({
-        identificador: "",
+        id: "",
         password: ""
     });
     const [error, setError] = useState<string | null>(null);
@@ -30,7 +30,7 @@ export default function Login() {
 
         try {
             await login({
-                identificador: form.identificador,
+                id: form.id,
                 password: form.password,
             });
 
@@ -65,7 +65,7 @@ export default function Login() {
                     <input
                         type="text"
                         placeholder="Email o Alias del Ladrón"
-                        value={form.identificador}
+                        value={form.id}
                         onChange={(e) => update("identificador", e.target.value)}
                         required
                     />

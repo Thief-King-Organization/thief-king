@@ -4,8 +4,8 @@ import {
     updateProfile, 
     changePassword,
     deleteAccount, 
-    type UpdateProfileRequest, 
-    type ChangePasswordRequest 
+    type UpdateProfileRequestDTO, 
+    type ChangePasswordRequestDTO 
 } from "../../services/auth";
 
 export type ProfileMode = 'VIEW' | 'EDIT' | 'PASSWORD';
@@ -26,11 +26,11 @@ export function useProfile() {
     const [showDeleteWarning, setShowDeleteWarning] = useState(false);
     const [showEmailWarning, setShowEmailWarning] = useState(false);
 
-    const [profileForm, setProfileForm] = useState<UpdateProfileRequest>({
-        nombre: "", apellidos: "", email: "", alias: ""
+    const [profileForm, setProfileForm] = useState<UpdateProfileRequestDTO>({
+        name: "", surname: "", email: "", alias: ""
     });
 
-    const [passForm, setPassForm] = useState<ChangePasswordRequest>({
+    const [passForm, setPassForm] = useState<ChangePasswordRequestDTO>({
         oldPassword: "", newPassword: "", confirmPassword: ""
     });
 
@@ -48,8 +48,8 @@ export function useProfile() {
     useEffect(() => {
         if (user) {
             setProfileForm({
-                nombre: user.nombre,
-                apellidos: user.apellidos,
+                name: user.name,
+                surname: user.surname,
                 email: user.email,
                 alias: user.alias
             });
@@ -137,8 +137,8 @@ export function useProfile() {
 
         if (mode === 'EDIT') {
             return (
-                profileForm.nombre !== user.nombre ||
-                profileForm.apellidos !== user.apellidos ||
+                profileForm.name !== user.name ||
+                profileForm.surname !== user.surname ||
                 profileForm.email !== user.email ||
                 profileForm.alias !== user.alias
             );
