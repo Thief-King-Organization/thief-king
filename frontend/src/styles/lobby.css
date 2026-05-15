@@ -30,7 +30,7 @@
     max-width: 1000px;
     display: flex;
     justify-content: center;
-    animation: lobbyFadeIn 0.5s ease-out;
+    animation: fadeIn 0.5s ease-out;
 }
 
 /* --- LA MESA DE REUNIÓN (Tarjeta Principal) --- */
@@ -65,7 +65,7 @@
 .lobby-title {
     font-family: 'Pirata One', cursive;
     font-size: clamp(2rem, 3.5vw, 3.5rem);
-    color: #fff;
+    color: var(--tk-text-parchment);
     margin: 0;
     text-shadow: 0 0 20px rgba(200, 169, 81, 0.3);
     letter-spacing: 2px;
@@ -83,37 +83,6 @@
     align-items: center;
     gap: 0.8rem;
     width: 100%;
-}
-
-/* Barra de capacidad (adaptada a tu diseño minimalista) */
-.capacity-wrapper {
-    width: 100%;
-    max-width: 300px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.4rem;
-    margin-top: 0.5rem;
-}
-
-.capacity-text {
-    font-size: 0.8rem;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-}
-
-.capacity-bar-bg {
-    width: 100%;
-    height: 4px;
-    background: rgba(0, 0, 0, 0.8);
-    border-radius: 2px;
-    overflow: hidden;
-}
-
-.capacity-bar-fill {
-    height: 100%;
-    background: var(--tk-gold-muted);
-    transition: width 0.4s ease-in-out;
 }
 
 /* CÓDIGO DE INVITACIÓN SECRETO */
@@ -163,7 +132,7 @@
 
 .copy-btn {
     background: var(--tk-gold-muted);
-    color: #000;
+    color: var(--tk-text-dark);
     border: none;
     border-left: 1px dashed rgba(0,0,0,0.5);
     padding: 0.4rem 0.8rem;
@@ -186,11 +155,11 @@
     padding: 1rem 0;
     
     scrollbar-width: thin;
-    scrollbar-color: var(--tk-gold-muted) #0a0a0c;
+    scrollbar-color: var(--tk-gold-muted) var(--tk-bg-abyss);
 }
 
 .lobby-players-section::-webkit-scrollbar { width: 6px; }
-.lobby-players-section::-webkit-scrollbar-track { background: #0a0a0c; }
+.lobby-players-section::-webkit-scrollbar-track { background: var(--tk-bg-abyss); }
 .lobby-players-section::-webkit-scrollbar-thumb { background-color: var(--tk-gold-muted); border-radius: 10px; }
 
 .lobby-players {
@@ -234,14 +203,14 @@
     right: 50%;
     transform: translateX(50%);
     background: var(--tk-gold-muted);
-    color: #000;
+    color: var(--tk-text-dark);
     font-size: 0.65rem;
     font-weight: 800;
     padding: 1px 10px;
     border-radius: 10px;
     text-transform: uppercase;
-    border: 1px solid #fff;
-    z-index: 2;
+    border: 1px solid var(--tk-gold-bright);
+    z-index: var(--tk-z-base);
     white-space: nowrap;
 }
 
@@ -250,14 +219,14 @@
     width: 60px;
     height: 60px;
     margin-bottom: 0.8rem;
-    background: #222;
+    background: var(--tk-bg-card);
     border-radius: 50%;
     display: flex;
     justify-content: center;
     align-items: center;
     font-family: 'Pirata One', cursive;
     font-size: 2rem;
-    color: #fff;
+    color: var(--tk-text-parchment);
     border: 2px solid var(--tk-text-muted);
 }
 
@@ -270,7 +239,7 @@
 .player-name {
     font-size: 1rem;
     font-weight: bold;
-    color: #e0e0e0;
+    color: var(--tk-text-parchment);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -333,7 +302,7 @@
 /* Botón de Iniciar Partida */
 .lobby-btn.primary {
     background: var(--tk-gold-muted);
-    color: #000;
+    color: var(--tk-text-dark);
     border: none;
     padding: 0.7rem 2rem;
     font-family: 'Cinzel', serif;
@@ -353,18 +322,14 @@
 }
 
 .lobby-btn.primary:disabled {
-    background: #333;
-    color: #bbb;
+    background: var(--tk-text-muted);
+    color: var(--tk-text-muted);
     cursor: not-allowed;
     box-shadow: none;
     transform: none;
 }
 
 /* --- ANIMATIONS --- */
-@keyframes lobbyFadeIn {
-    from { opacity: 0; transform: translateY(15px); }
-    to { opacity: 1; transform: translateY(0); }
-}
 
 /* --- LOADING ESTADO --- */
 .lobby-loading {

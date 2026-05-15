@@ -10,7 +10,7 @@
 
 .card-container {
     background: var(--tk-bg-card);
-    background: linear-gradient(135deg, var(--tk-bg-card) 0%, #0a0a0c 100%);
+    background: linear-gradient(135deg, var(--tk-bg-card) 0%, var(--tk-bg-abyss) 100%);
     border: var(--tk-border-magical);
     box-shadow: var(--tk-shadow-heavy), inset 0 0 60px rgba(0, 0, 0, 0.8);
     width: 100%;
@@ -47,12 +47,12 @@
 .game-logo-text {
     font-size: 3.5rem;
     line-height: 1;
-    color: #bebebe; 
+    color: var(--tk-text-muted); 
     text-transform: uppercase;
     letter-spacing: 2px;
     margin-bottom: 0.5rem;
     text-shadow: 
-        0 4px 0 #000, 
+        0 4px 0 var(--tk-text-dark), 
         0 0 20px rgba(255, 215, 0, 0.6); 
     background: none;
     background-clip: border-box;
@@ -125,7 +125,7 @@
 .auth-btn {
     margin-top: 1.5rem;
     padding: 0.9rem;
-    background: linear-gradient(to bottom, #2a2a2e, #141418);
+    background: linear-gradient(to bottom, var(--tk-bg-card), var(--tk-bg-abyss));
     border: 1px solid var(--tk-gold-muted);
     color: var(--tk-gold-muted);
     font-size: 1.2rem;
@@ -138,7 +138,7 @@
 
 .auth-btn:hover:not(:disabled) {
     background: var(--tk-gold-muted);
-    color: #000;
+    color: var(--tk-text-dark);
     box-shadow: var(--tk-glow-gold);
     border-color: var(--tk-gold-bright);
 }
@@ -146,7 +146,7 @@
 .auth-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
-    border-color: #444;
+    border-color: var(--tk-text-muted);
 }
 
 .auth-switch {
@@ -176,7 +176,7 @@
 }
 
 .error-message {
-    color: #ffd6d6;
+    color: var(--tk-red-alert);
     background: rgba(60, 0, 0, 0.8);
     border: 1px solid rgba(138, 35, 35, 0.8);
     padding: 0.5rem;

@@ -4,7 +4,7 @@ export function getWinningCardBorderColor(winningCard: CardDTO | null): string {
   if (!winningCard) return "var(--tk-gold-muted)";
 
   // Special card categories
-  switch (winningCard.categoria) {
+  switch (winningCard.category) {
     case "LADRON":
       return "var(--tk-suit-gray, #808080)";
     case "VIUDA_NEGRA":
@@ -19,7 +19,7 @@ export function getWinningCardBorderColor(winningCard: CardDTO | null): string {
   }
 
   // Normal suit cards
-  switch (winningCard.palo) {
+  switch (winningCard.suit) {
     case "AMARILLO":
       return "var(--tk-suit-yellow, #FFD700)";
     case "MORADO":

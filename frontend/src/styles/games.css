@@ -7,7 +7,7 @@
     background-color: var(--tk-bg-abyss);
     background-image: 
         radial-gradient(circle at 50% 0%, rgba(200, 169, 81, 0.1) 0%, transparent 60%),
-        linear-gradient(to bottom, #0a0a0c 0%, #141418 100%);
+        linear-gradient(to bottom, var(--tk-bg-abyss) 0%, var(--tk-bg-card) 100%);
     color: var(--tk-text-parchment);
     display: flex;
     justify-content: center;
@@ -69,7 +69,7 @@
     font-family: 'Pirata One', cursive;
     font-size: 3rem;
     margin: 0;
-    color: #fff;
+    color: var(--tk-text-parchment);
     text-shadow: 0 0 20px rgba(200, 169, 81, 0.3);
     letter-spacing: 2px;
 }
@@ -92,14 +92,14 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #666;
+    background: var(--tk-text-muted);
     box-shadow: 0 0 5px rgba(255, 255, 255, 0.2);
 }
 
-.games-badge.success { border-color: rgba(40, 167, 69, 0.3); color: #aaffaa; }
-.games-badge.success .dot { background: #28a745; box-shadow: 0 0 8px #28a745; }
+.games-badge.success { border-color: rgba(40, 167, 69, 0.3); color: var(--tk-gold-bright); }
+.games-badge.success .dot { background: var(--tk-gold-muted); box-shadow: 0 0 8px var(--tk-gold-muted); }
 
-.games-badge.danger { border-color: rgba(138, 35, 35, 0.5); color: #ffaaaa; }
+.games-badge.danger { border-color: rgba(138, 35, 35, 0.5); color: var(--tk-red-alert); }
 .games-badge.danger .dot { background: var(--tk-red-blood); box-shadow: 0 0 8px var(--tk-red-blood); }
 
 .games-main-public,
@@ -197,7 +197,7 @@
     padding: 0.8rem 1.5rem;
     background: var(--tk-gold-muted); /* Botón sólido para que llame la atención */
     border: 1px solid var(--tk-gold-muted);
-    color: #000;
+    color: var(--tk-text-dark);
     font-family: 'Cinzel', serif;
     font-weight: 900;
     font-size: 0.9rem;
@@ -218,8 +218,8 @@
 
 .games-private-cta:disabled {
     background: transparent;
-    border-color: #444;
-    color: #666;
+    border-color: var(--tk-text-muted);
+    color: var(--tk-text-muted);
     cursor: not-allowed;
     box-shadow: none;
     transform: none;
@@ -314,7 +314,7 @@
 .game-id {
     font-family: 'Pirata One', cursive;
     font-size: 1.8rem;
-    color: #fff;
+    color: var(--tk-text-parchment);
 }
 
 /* Barra de Progreso Custom */
@@ -324,32 +324,6 @@
     gap: 1rem;
     margin-top: 0.5rem;
 }
-
-.capacity-text {
-    font-size: 0.85rem;
-    color: var(--tk-text-muted);
-    min-width: 60px;
-}
-
-.capacity-bar-bg {
-    width: 150px;
-    height: 6px;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 3px;
-    overflow: hidden;
-}
-
-.capacity-bar-fill {
-    height: 100%;
-    background: var(--tk-gold-muted);
-    box-shadow: 0 0 10px var(--tk-gold-muted);
-    transition: width 0.5s ease;
-}
-
-.capacity-bar-fill.low { background: #28a745; box-shadow: 0 0 5px #28a745; }
-.capacity-bar-fill.med { background: var(--tk-gold-bright); }
-.capacity-bar-fill.full { background: var(--tk-red-blood); box-shadow: 0 0 5px red; }
-
 
 /* BOTÓN UNIRSE */
 .join-btn {
@@ -367,13 +341,13 @@
 
 .join-btn:hover:not(:disabled) {
     background: var(--tk-gold-muted);
-    color: #000;
+    color: var(--tk-text-dark);
     box-shadow: 0 0 20px rgba(200, 169, 81, 0.4);
 }
 
 .join-btn:disabled {
-    border-color: #444;
-    color: #666;
+    border-color: var(--tk-text-muted);
+    color: var(--tk-text-muted);
     cursor: not-allowed;
     opacity: 0.6;
 }
@@ -465,7 +439,3 @@
     }
 }
 
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-}

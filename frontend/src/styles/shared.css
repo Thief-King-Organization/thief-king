@@ -1,0 +1,103 @@
+/* ================================================
+   SHARED STYLES — Thief King
+   Common tokens, keyframes, and utilities
+   ================================================ */
+
+/* --- SHARED KEYFRAMES --- */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fadeUpAndScale {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes toastOut {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* --- SHARED COMPONENTS --- */
+
+/* Capacity bar shared styles */
+.capacity-text {
+  font-size: 0.85rem;
+  color: var(--tk-text-muted);
+}
+
+.capacity-bar-bg {
+  width: 150px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.capacity-bar-fill {
+  height: 100%;
+  background: var(--tk-gold-muted);
+  box-shadow: 0 0 10px var(--tk-gold-muted);
+  transition: width 0.5s ease;
+}
+
+.capacity-bar-fill.low {
+  background: var(--tk-gold-muted);
+}
+
+.capacity-bar-fill.med {
+  background: var(--tk-gold-bright);
+}
+
+.capacity-bar-fill.full {
+  background: var(--tk-red-blood);
+}

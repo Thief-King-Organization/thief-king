@@ -10,6 +10,42 @@
   --tk-text-parchment: #e0d2b4; /* Color de texto principal (pergamino claro) */
   --tk-text-muted: #8f8f9d;     /* Texto secundario */
   --tk-red-alert: #ffaaaa;      /* Rojo claro para texto sobre fondo oscuro (High Contrast) */
+  --tk-text-dark: #1a1206;      /* Texto oscuro para botones dorados */
+  --tk-gold-accent: #d4af37;    /* Dorado metálico para highlights */
+  --tk-gold-gradient-start: #d9bb69;
+  --tk-gold-gradient-end: #b8923e;
+
+  /* --- RGB Channel Tokens for rgba() variants --- */
+  --tk-text-dark-rgb: 26, 18, 6;
+  --tk-text-parchment-rgb: 224, 210, 180;
+  --tk-gold-500-rgb: 255, 215, 0;
+  --tk-gold-700-rgb: 184, 134, 11;
+  --tk-accent-rgb: 200, 169, 81;
+  --tk-error-rgb: 220, 38, 38;
+
+  /* --- Z-indexes --- */
+  --tk-z-base: 2;
+  --tk-z-game: 50;
+  --tk-z-play-area: 5;
+  --tk-z-player: 10;
+  --tk-z-my-hand: 20;
+  --tk-z-my-seat: 25;
+  --tk-z-card-hover: 30;
+  --tk-z-play-area-hover: 35;
+  --tk-z-card-confirm: 70;
+  --tk-z-winner-panel: 65;
+  --tk-z-winner-toggle: 80;
+  --tk-z-winner-drawer: 70;
+  --tk-z-play-modal: 85;
+  --tk-z-phase-overlay: 80;
+  --tk-z-betting-modal: 90;
+  --tk-z-turn-banner: 95;
+  --tk-z-error-banner: 120;
+  --tk-z-score-overlay: 100;
+  --tk-z-modal: 9999;
+  --tk-z-modal-backdrop: 9998;
+  --tk-z-overlay: 100;
+  --tk-z-dropdown: 10000;
 
   /* --- Efectos --- */
   --tk-glow-gold: 0 0 20px rgba(200, 169, 81, 0.3);

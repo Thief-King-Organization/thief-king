@@ -14,7 +14,7 @@
   align-items: center;
   font-family: 'Cinzel', serif;
   overflow: hidden;
-  z-index: 50; 
+  z-index: var(--tk-z-game); 
   perspective: 1200px;
 }
 
@@ -23,7 +23,7 @@
   width: 1000px;
   height: 620px;
   border-radius: 50%;
-  background: radial-gradient(circle at center, #1e1e22 0%, #0a0a0c 100%);
+  background: radial-gradient(circle at center, var(--tk-bg-card) 0%, var(--tk-bg-abyss) 100%);
   border: 4px solid var(--table-border-color, var(--tk-gold-muted));
   box-shadow: 0 0 40px rgba(200, 169, 81, 0.15), inset 0 0 60px rgba(0, 0, 0, 0.9);
   transition: border-color 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1);
@@ -52,7 +52,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 5;
+  z-index: var(--tk-z-play-area);
   box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
 }
 
@@ -60,7 +60,24 @@
   position: absolute;
   top: 40px;
   left: 40px;
-  z-index: 10;
+  z-index: var(--tk-z-player);
+}
+
+.player {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: var(--tk-z-player);
+}
+
+.round-info {
+  position: absolute;
+  top: 40px;
+  left: 40px;
+  z-index: var(--tk-z-player);
 }
 
 .round-badge {
@@ -82,7 +99,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  z-index: 10;
+  z-index: var(--tk-z-player);
 }
 
 .player-name {
@@ -108,8 +125,8 @@
     45deg,
     var(--tk-red-blood),
     var(--tk-red-blood) 5px,
-    #4a1010 5px,
-    #4a1010 10px
+    var(--tk-red-blood) 5px,
+    var(--tk-red-blood) 10px
   );
   background-image: url('/cards/DORSO.png'); 
   background-size: cover;
@@ -134,7 +151,7 @@
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  z-index: 20;
+  z-index: var(--tk-z-my-hand);
 }
 
 /* Cartas jugables */
@@ -152,7 +169,7 @@
 .card:hover {
   transform: translateY(-40px) scale(1.15); 
   margin: 0 15px; 
-  z-index: 30; 
+  z-index: var(--tk-z-card-hover); 
   border: var(--tk-border-magical);
   box-shadow: var(--tk-glow-gold), -10px 15px 30px rgba(0, 0, 0, 0.9);
 }
@@ -160,7 +177,7 @@
 .phase-overlay {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: var(--tk-z-phase-overlay);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -235,7 +252,7 @@
   50% {
     transform: scale(1.03);
     box-shadow:
-      0 0 60px rga(255, 215, 120,b 0.5),
+      0 0 60px rgba(255, 215, 120, 0.5),
       0 0 120px rgba(0, 0, 0, 0.7);
   }
 }
@@ -267,7 +284,7 @@
 .player--active .player-name,
 .my-seat--active .player-name {
   border-color: var(--tk-glow-gold);
-  box-shadow: 0 0 24px rgb(200, 169, 81, 0.8);
+  box-shadow: 0 0 24px rgba(var(--tk-accent-rgb), 0.8);
 }
 
 .player-bet-badge {
@@ -280,7 +297,7 @@
   padding: 0 8px;
   border-radius: 999px;
   background: var(--tk-gold-bright);
-  color: #1a1206;
+  color: var(--tk-text-dark);
   font-size: 13px;
   font-weight: 700;
   line-height: 1;
@@ -291,13 +308,13 @@
   left: 50%;
   bottom: -85px;
   transform: translateX(-50%);
-  z-index: 25;
+  z-index: var(--tk-z-my-seat);
 }
 
 .betting-modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: var(--tk-z-betting-modal);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -426,7 +443,7 @@
   font-family: 'Cinzel', serif;
   line-height: 1.5;
   animation: fadeIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  color: #d4af37;
+  color: var(--tk-gold-accent);
 }
 
 .previous-bet-banner {
@@ -450,17 +467,6 @@
   font-size: 14px;
   color: var(--tk-text-parchment);
   font-family: 'Cinzel', serif;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 .betting-options {
@@ -498,7 +504,7 @@
 
 .bet-option--selected {
   background: var(--tk-gold-bright);
-  color: #1a1206;
+  color: var(--tk-text-dark);
   border-color: var(--tk-gold-bright);
   box-shadow: 0 0 22px rgba(200, 169, 81, 0.35);
 }
@@ -545,7 +551,7 @@
 .bet-option--locked {
   /* Mantener visualización de apuesta seleccionada */
   background: var(--tk-gold-bright);
-  color: #1a1206;
+  color: var(--tk-text-dark);
   border-color: var(--tk-gold-bright);
   box-shadow: 0 0 22px rgba(200, 169, 81, 0.35);
 }
@@ -578,8 +584,8 @@
   padding: 0 20px;
   border: 2px solid var(--tk-gold-muted);
   border-radius: 10px;
-  background: linear-gradient(180deg, #d9bb69 0%, #b8923e 100%);
-  color: #1a1206;
+  background: linear-gradient(180deg, var(--tk-gold-muted) 0%, var(--tk-red-blood) 100%);
+  color: var(--tk-text-dark);
   font-family: 'Pirata One', cursive;
   font-size: 16px;
   letter-spacing: 0.5px;
@@ -610,14 +616,14 @@
   left: 50%;
   bottom: 24px;
   transform: translateX(-50%);
-  z-index: 120;
+  z-index: var(--tk-z-error-banner);
   min-width: 320px;
   max-width: calc(100vw - 32px);
   padding: 14px 18px;
   border-radius: 12px;
   background: rgba(95, 18, 18, 0.95);
   border: 1px solid rgba(255, 140, 140, 0.45);
-  color: #ffe9e9;
+  color: var(--tk-red-alert);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
@@ -632,7 +638,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #d4af37;
+  color: var(--tk-gold-accent);
 }
 
 .betting-hand-cards {
@@ -659,7 +665,7 @@
   top: 34px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 95;
+  z-index: var(--tk-z-turn-banner);
 
   min-width: 280px;
   padding: 14px 26px;
@@ -767,7 +773,7 @@
   left: 50%;
   bottom: 150px;
   transform: translateX(-50%);
-  z-index: 70;
+  z-index: var(--tk-z-card-confirm);
 
   display: flex;
   align-items: center;
@@ -857,8 +863,8 @@
 
 .play-card-button--confirm {
   border: 2px solid var(--tk-gold-muted);
-  background: linear-gradient(180deg, #d9bb69 0%, #b8923e 100%);
-  color: #1a1206;
+  background: linear-gradient(180deg, var(--tk-gold-gradient-start), var(--tk-gold-gradient-end));
+  color: var(--tk-text-dark);
   box-shadow: var(--tk-glow-gold);
 }
 
@@ -897,7 +903,7 @@
 .gata-mode-button {
   border: 2px solid rgba(255,255,255,0.2);
   background: rgba(20,20,20,0.9);
-  color: #f5e7b7;
+  color: var(--tk-text-parchment);
   padding: 10px 14px;
   border-radius: 10px;
   font-weight: 700;
@@ -908,13 +914,13 @@
 
 .gata-mode-button:hover {
   transform: translateY(-2px);
-  border-color: #d4af37;
+  border-color: var(--tk-gold-accent);
 }
 
 .gata-mode-button--active {
-  background: linear-gradient(180deg, #d4af37, #8b6914);
-  color: #111;
-  border-color: #f3d36a;
+  background: linear-gradient(180deg, var(--tk-gold-accent), var(--tk-gold-700));
+  color: var(--tk-text-dark);
+  border-color: var(--tk-gold-bright);
   box-shadow: 0 0 12px rgba(212,175,55,0.45);
 }
 
@@ -922,7 +928,7 @@
 .play-modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 85;
+  z-index: var(--tk-z-play-modal);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -993,8 +999,8 @@
 
 .gata-mode-choice--thief {
   border: 2px solid var(--tk-gold-muted);
-  background: linear-gradient(180deg, #d9bb69 0%, #b8923e 100%);
-  color: #1a1206;
+  background: linear-gradient(180deg, var(--tk-gold-gradient-start), var(--tk-gold-gradient-end));
+  color: var(--tk-text-dark);
   box-shadow: var(--tk-glow-gold);
 }
 
@@ -1033,7 +1039,7 @@
   line-height: 1;
   color: white;
   font-weight: 700;
-  z-index: 2;
+  z-index: var(--tk-z-base);
 }
 
 .gata-mode-close:hover {
@@ -1045,7 +1051,7 @@
   position: absolute;
   top: 26px;
   right: 26px;
-  z-index: 65;
+  z-index: var(--tk-z-winner-panel);
 
   width: 132px;
   padding: 10px;
@@ -1089,7 +1095,7 @@
   position: absolute;
   top: 20px;
   right: 20px;
-  z-index: 80;
+  z-index: var(--tk-z-winner-toggle);
 
   padding: 8px 14px;
   border-radius: 10px;
@@ -1106,7 +1112,7 @@
   position: absolute;
   top: 70px;
   right: 20px;
-  z-index: 70;
+  z-index: var(--tk-z-winner-drawer);
 
   width: 160px;
   padding: 12px;
@@ -1144,7 +1150,7 @@
 .score-summary-overlay {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: var(--tk-z-score-overlay);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -1293,8 +1299,8 @@
   padding: 0 24px;
   border: 2px solid var(--tk-gold-muted);
   border-radius: 10px;
-  background: linear-gradient(180deg, #d9bb69 0%, #b8923e 100%);
-  color: #1a1206;
+  background: linear-gradient(180deg, var(--tk-gold-gradient-start), var(--tk-gold-gradient-end));
+  color: var(--tk-text-dark);
   font-family: 'Pirata One', cursive;
   font-size: 17px;
   letter-spacing: 0.5px;
