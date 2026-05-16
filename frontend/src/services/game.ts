@@ -38,7 +38,7 @@ export type PlayerTableStateDTO = {
   alias: string;
   jugadorIndex: number;
   cartasRestantes: number;
-  bazasGanadas: number;
+  bazasGanadas: number | null;
   apuesta: number | null;
   esYo: boolean;
   esTurno: boolean;

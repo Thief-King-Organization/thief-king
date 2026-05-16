@@ -403,9 +403,13 @@ public class GameService {
           rondaActual.getCurrentTrick(),
           jugadorIndex
       );
-      Integer wonTricks = rondaActual.getWonTricks() != null
-          ? rondaActual.getWonTricks().getOrDefault(jugadorIndex, 0)
-          : 0;
+      Integer wonTricks = null;
+
+      if (jugadorIndex.equals(miJugadorIndex)) {
+        wonTricks = rondaActual.getWonTricks() != null
+            ? rondaActual.getWonTricks().getOrDefault(jugadorIndex, 0)
+            : 0;
+      }
       jugadores.add(new PlayerTableStateDTO(
           jugador.jugadorId(),
           jugador.alias(),

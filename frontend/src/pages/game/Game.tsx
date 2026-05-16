@@ -8,7 +8,7 @@ import { BettingModal } from "../game/BettingModal";
 import { RoundScoreSummary } from "./RoundScoreSummary";
 import { useBetting } from "../../hooks/game/useBetting";
 import { Rival } from "./Rival";
-import { useTurnBanner } from "../../hooks/game/useTurnBunner";
+import { useTurnBanner } from "../../hooks/game/useTurnBanner";
 import { usePlayingCard } from "../../hooks/game/usePlayingCard";
 import type { CardDTO } from "../../services/game";
 
@@ -44,7 +44,12 @@ export default function Game() {
   const activePlayerIndex = tableState?.turnoJugadorIndex ?? null;
   const activePlayer = orderedPlayers.find(player => player.jugadorIndex === activePlayerIndex) || null;
   const isGameplayPhase = tableState?.faseRonda === "JUEGO";
-  const turnBannerPlayer = useTurnBanner({ activePlayer, isGameplayPhase });
+
+  const turnKey = tableState && activePlayerIndex !== null
+    ? `${tableState.ronda}-${tableState.bazaActual}-${activePlayerIndex}`
+    : null;
+
+  const turnBannerPlayer = useTurnBanner({ activePlayer, isGameplayPhase, turnKey });
   const rotatedPlayers =
     myIndex >= 0
       ? [
@@ -175,7 +180,15 @@ export default function Game() {
       )}
 
       <div className="round-info">
-        <span className="round-badge">Ronda {tableState.ronda}</span>
+        <div className="round-badge">
+          Ronda {tableState?.ronda} {tableState?.faseRonda === "JUEGO" &&
+            tableState?.bazaActual !== null &&
+            tableState?.bazaActual !== undefined && (
+              <span className="trick-badge-inline">
+                · Baza {tableState.bazaActual}/{tableState.ronda}
+              </span>
+            )}
+        </div>
       </div>
 
       <button
@@ -332,7 +345,15 @@ export default function Game() {
             <div className="player-name">
               <span>{me.alias}</span>
               {me.apuesta !== null && (
-                <span className="player-bet-badge">{me.apuesta}</span>
+                <span className="player-bet-badge" title="Apuesta">
+                  A: {me.apuesta}
+                </span>
+              )}
+
+              {me.bazasGanadas !== null && (
+                <span className="player-won-tricks-badge" title="Bazas ganadas">
+                  G: {me.bazasGanadas}
+                </span>
               )}
             </div>
           </div>

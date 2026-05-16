@@ -1,11 +1,13 @@
 package com.example.thief_king.service.game.trick;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -23,19 +25,22 @@ import com.example.thief_king.service.game.score.ScoreService;
 @Service
 public class TrickService {
   
+  private static final long TRICK_RESULT_DELAY = 1800;
+
   private final ScoreService scoreService;
   private final GameEventPublisher gameEventPublisher;
   private final Map<String, GameRulesInterface> strategies;
   private final RoundService roundService;
+  private final TaskScheduler taskScheduler;
 
-  public TrickService(ScoreService scoreService, GameEventPublisher gameEventPublisher,
-      Map<String, GameRulesInterface> strategies, RoundService roundService
-  ) {
-    this.scoreService = scoreService;
-    this.gameEventPublisher = gameEventPublisher;
-    this.strategies = strategies;
-    this.roundService = roundService;
-   }
+  public TrickService(ScoreService scoreService, GameEventPublisher gameEventPublisher, 
+    Map<String, GameRulesInterface> strategies, RoundService roundService, TaskScheduler taskScheduler) {
+      this.scoreService = scoreService;
+      this.gameEventPublisher = gameEventPublisher;
+      this.strategies = strategies;
+      this.roundService = roundService;
+      this.taskScheduler = taskScheduler;
+  }
    
   public Trick getCurrentTrick(Round currentRound) {
     Trick currentTrick = currentRound.getCurrentTrick();
@@ -74,36 +79,39 @@ public class TrickService {
     incrementTricksWon(currentRound, winnerIndex);
 
     currentTrick.setIsClosed(true);
-
     addCompletedTrick(currentRound, currentTrick);
-
     currentRound.setLeader(winnerIndex);
-    currentRound.setTurn(winnerIndex);
+    currentRound.setTurn(null);
 
     boolean lastTrickOfRound = currentTrick.getTurn() >= currentRound.getRoundNumber();
 
     if (lastTrickOfRound) {
-      currentRound.setTurn(null);
       currentRound.setRoundPhase(RoundPhase.PUNTUACION);
 
       List<RoundScoreDTO> roundScores = scoreService.calculateAllPlayersRoundPoints(gameState, game, currentRound);
 
       gameEventPublisher.roundScore(gameId, roundScores);
-      roundService.scheduleAutomaticAdvanceToNextRound(
-          gameId,
-          currentRound.getRoundNumber()
-      );
+      roundService.scheduleAutomaticAdvanceToNextRound(gameId, currentRound.getRoundNumber());
 
       return;
     }
 
-    currentRound.setCurrentTrick(
-        Trick.builder()
-            .leader(winnerIndex)
-            .turn(currentTrick.getTurn() + 1)
-            .isClosed(false)
-            .plays(new ArrayList<>())
-            .build()
+    taskScheduler.schedule(
+        () -> {
+          currentRound.setTurn(winnerIndex);
+
+          currentRound.setCurrentTrick(
+              Trick.builder()
+                  .leader(winnerIndex)
+                  .turn(currentTrick.getTurn() + 1)
+                  .isClosed(false)
+                  .plays(new ArrayList<>())
+                  .build()
+          );
+
+          gameEventPublisher.publishTableStateChanged(gameId);
+        },
+        Instant.now().plusMillis(TRICK_RESULT_DELAY)
     );
   }
 

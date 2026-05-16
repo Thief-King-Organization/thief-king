@@ -4,31 +4,30 @@ import type { PlayerTableStateDTO } from "../../services/game";
 type UseTurnBannerParams = {
   activePlayer: PlayerTableStateDTO | null;
   isGameplayPhase: boolean;
+  turnKey: string | null;
 };
 
 export function useTurnBanner({
   activePlayer,
   isGameplayPhase,
+  turnKey,
 }: UseTurnBannerParams) {
-  const [bannerPlayer, setBannerPlayer] =
-    useState<PlayerTableStateDTO | null>(null);
+  const [bannerPlayer, setBannerPlayer] = useState<PlayerTableStateDTO | null>(null);
 
-  const previousPlayerIndexRef = useRef<number | null>(null);
+  const previousTurnKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!isGameplayPhase || !activePlayer) {
-      previousPlayerIndexRef.current = null;
+    if (!isGameplayPhase || !activePlayer || !turnKey) {
+      previousTurnKeyRef.current = null;
       setBannerPlayer(null);
       return;
     }
 
-    const currentPlayerIndex = activePlayer.jugadorIndex;
-
-    if (previousPlayerIndexRef.current === currentPlayerIndex) {
+    if (previousTurnKeyRef.current === turnKey) {
       return;
     }
 
-    previousPlayerIndexRef.current = currentPlayerIndex;
+    previousTurnKeyRef.current = turnKey;
     setBannerPlayer(activePlayer);
 
     const timeoutId = window.setTimeout(() => {
@@ -36,7 +35,7 @@ export function useTurnBanner({
     }, 2000);
 
     return () => window.clearTimeout(timeoutId);
-  }, [activePlayer?.jugadorIndex, isGameplayPhase]);
+  }, [activePlayer, isGameplayPhase, turnKey]);
 
   return bannerPlayer;
 }

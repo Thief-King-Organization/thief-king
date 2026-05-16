@@ -75,6 +75,18 @@
   box-shadow: var(--tk-glow-gold);
 }
 
+.trick-badge-text {
+  font-family: 'Pirata One', cursive;
+  color: var(--tk-gold-bright);
+  font-size: 24px;
+  letter-spacing: 2px;
+  background: rgba(10, 10, 12, 0.85);
+  padding: 8px 20px;
+  border-radius: 8px;
+  border: 1px solid var(--tk-gold-muted);
+  box-shadow: var(--tk-glow-gold);
+}
+
 .player {
   position: absolute;
   left: 50%;
@@ -1398,3 +1410,21 @@
   );
   box-shadow: 0 0 14px rgba(120, 25, 25, 0.14);
 }
+
+.player-won-tricks-badge {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 24px;
+  height: 24px;
+  margin-left: 6px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(20, 20, 26, 0.95);
+  border: 1px solid var(--tk-gold-muted);
+  color: var(--tk-gold-bright);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
