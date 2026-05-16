@@ -6,14 +6,14 @@ import com.example.thief_king.model.dto.ProfileResponseDTO;
 import com.example.thief_king.model.entity.rol.Player;
 
 @Component
-public class JugadorMapper {
+public class PlayerMapper {
     
     public ProfileResponseDTO toProfileResponse(Player jugador) {
         if (jugador == null) return null;
         return new ProfileResponseDTO(
             jugador.getId(),
-            jugador.getNombre(),
-            jugador.getApellidos(),
+            jugador.getName(),
+            jugador.getSurname(),
             jugador.getEmail(),
             jugador.getAlias()
         );

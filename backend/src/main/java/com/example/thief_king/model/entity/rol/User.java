@@ -18,10 +18,10 @@ public abstract class User {
     private Integer id;
 
     @Column(nullable=false)
-    private String nombre;
+    private String name;
 
     @Column(nullable=false)
-    private String apellidos;
+    private String surname;
 
     @Column(nullable=false, unique=true)
     private String email;

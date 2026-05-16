@@ -9,20 +9,20 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class CustomUserDetailsService implements UserDetailsService {
-  private final PlayerRepository jugadorRepository;
+  private final PlayerRepository playerRepository;
 
-  public CustomUserDetailsService(PlayerRepository jugadorRepository) {
-    this.jugadorRepository = jugadorRepository;
+  public CustomUserDetailsService(PlayerRepository playerRepository) {
+    this.playerRepository = playerRepository;
   }
 
   @Override
   public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-    Player jugador = jugadorRepository.findByEmail(username)
+    Player player = playerRepository.findByEmail(username)
                     .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
 
             return org.springframework.security.core.userdetails.User
-                    .withUsername(jugador.getEmail())
-                    .password(jugador.getPassword())
+                    .withUsername(player.getEmail())
+                    .password(player.getPassword())
                     .roles("JUGADOR")
                     .build();
   }

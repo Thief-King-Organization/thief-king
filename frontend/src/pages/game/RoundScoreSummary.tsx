@@ -57,12 +57,20 @@ export function RoundScoreSummary({
 
           {roundScores.map((playerScore) => {
             const isPositive = playerScore.roundBasePoints >= 0;
+            let rowModifierClass = "";
+
+            if (playerScore.isWinner) {
+              rowModifierClass = "score-summary-row--winner";
+            } else if (playerScore.roundTotalPoints < 0) {
+              rowModifierClass = "score-summary-row--loser";
+            }
+
             return (
               <div
                 key={playerScore.alias}
-               className={`
+                className={`
                 score-summary-row
-                ${playerScore.isWinner ? "score-summary-row--winner" : playerScore.roundTotalPoints < 0 ? "score-summary-row--loser" : ""}
+                ${rowModifierClass}
                 
               `}
                 role="row"

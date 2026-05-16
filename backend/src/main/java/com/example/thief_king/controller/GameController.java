@@ -1,6 +1,6 @@
 package com.example.thief_king.controller;
 
-import com.example.thief_king.model.dto.CrearPartidaDTO;
+import com.example.thief_king.model.dto.CreateGameDTO;
 import com.example.thief_king.model.dto.JoinByCodeRequestDTO;
 import com.example.thief_king.model.dto.JoinGameResponse;
 import com.example.thief_king.model.dto.LobbyDTO;
@@ -41,9 +41,9 @@ public class GameController {
   @PostMapping
   public ResponseEntity<Map<String, Long>> crearPartida(
       Authentication authentication,
-      @RequestBody @Valid CrearPartidaDTO dto) {
+      @RequestBody @Valid CreateGameDTO dto) {
 
-    Long partidaId = gameService.crearPartida(authentication.getName(), dto);
+    Long partidaId = gameService.createGame(authentication.getName(), dto);
 
     return ResponseEntity
         .created(URI.create("/api/games/" + partidaId))
@@ -67,7 +67,7 @@ public class GameController {
   public ResponseEntity<JoinGameResponse> unirseAPartidaPrivada(
       Authentication authentication,
       @RequestBody @Valid JoinByCodeRequestDTO request) {
-    Game partida = gameService.unirseAPartidaPrivada(authentication.getName(), request.codigo());
+    Game partida = gameService.unirseAPartidaPrivada(authentication.getName(), request.code());
     return ResponseEntity.ok(new JoinGameResponse(partida.getId()));
   }
 

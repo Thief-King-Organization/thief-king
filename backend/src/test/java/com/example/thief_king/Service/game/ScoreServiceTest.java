@@ -247,11 +247,11 @@ class ScoreServiceTest {
 
     return Game.builder()
         .id(GAME_ID)
-        .anfitrion(host)
-        .maxJugadores(4)
-        .esPrivada(false)
-        .estado(GameStateEnum.EN_CURSO)
-        .fechaCreacion(LocalDateTime.now())
+        .host(host)
+        .maxPlayers(4)
+        .isPrivate(false)
+        .state(GameStateEnum.IN_PROGRESS)
+        .creationDate(LocalDateTime.now())
         .scoringMethod(scoringMethod)
         .build();
   }
@@ -294,7 +294,7 @@ class ScoreServiceTest {
   private Round createRound(int roundNumber, Map<Integer, Integer> bets, Map<Integer, Integer> wonTricks) {
     return Round.builder()
         .roundNumber(roundNumber)
-        .roundPhase(RoundPhase.PUNTUACION)
+        .roundPhase(RoundPhase.PUNCTUATION)
         .bets(bets)
         .wonTricks(wonTricks)
         .build();

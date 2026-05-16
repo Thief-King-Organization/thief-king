@@ -12,15 +12,15 @@ import com.example.thief_king.model.entity.partida.Game;
 import com.example.thief_king.model.enums.ScoringMethod;
 
 @Component
-public class PartidaMapper {
+public class GameMapper {
 
     public PublicGameDTO toPublicGameDTO(Game partida) {
         if (partida == null) return null;
         return new PublicGameDTO(
             partida.getId(),
-            partida.getMaxJugadores(),
+            partida.getMaxPlayers(),
             partida.getParticipations().size(),
-            partida.getAnfitrion().getAlias(),
+            partida.getHost().getAlias(),
             partida.getScoringMethod() != null ? partida.getScoringMethod() : ScoringMethod.CLASSIC
           );
     }
@@ -29,9 +29,9 @@ public class PartidaMapper {
         if (partida == null) return null;
         return new PublicGameDTO(
             partida.getId(),
-            partida.getMaxJugadores(),
+            partida.getMaxPlayers(),
             jugadoresActuales,
-            partida.getAnfitrion().getAlias(),
+            partida.getHost().getAlias(),
             partida.getScoringMethod() != null ? partida.getScoringMethod() : ScoringMethod.CLASSIC);
     }
 
@@ -49,11 +49,11 @@ public class PartidaMapper {
             .toList();
         return new LobbyDTO(
             partida.getId(),
-            partida.getMaxJugadores(),
-            Boolean.TRUE.equals(partida.getEsPrivada()),
-            partida.getCodigo(),
-            partida.getEstado().name(),
-            partida.getAnfitrion().getAlias(),
+            partida.getMaxPlayers(),
+            Boolean.TRUE.equals(partida.getIsPrivate()),
+            partida.getCode(),
+            partida.getState().name(),
+            partida.getHost().getAlias(),
             players);
     }
 }

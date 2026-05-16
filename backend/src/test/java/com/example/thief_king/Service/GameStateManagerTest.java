@@ -20,16 +20,16 @@ import static org.junit.jupiter.api.Assertions.*;
 class GameStateManagerTest {
 
   private GameStateManager gameStateManager;
-  private List<CardType> tipoCartas;
-  private List<PlayerOnGame> jugadores;
+  private List<CardType> cardTypes;
+  private List<PlayerOnGame> players;
 
   private static final Long PARTIDA_ID = 1L;
 
   @BeforeEach
   void setUp() {
     gameStateManager = new GameStateManager();
-    tipoCartas = crearTipoCartasCompletas();
-    jugadores = List.of(
+    cardTypes = crearTipoCartasCompletas();
+    players = List.of(
         new PlayerOnGame(1, "Player1", 0),
         new PlayerOnGame(2, "Player2", 0),
         new PlayerOnGame(3, "Player3", 0));
@@ -37,31 +37,31 @@ class GameStateManagerTest {
 
   @Test
   void crearJuegoCreaEstadoConJugadoresCorrectos() {
-    GameState estado = gameStateManager.crearJuego(PARTIDA_ID, jugadores, tipoCartas);
+    GameState state = gameStateManager.crearJuego(PARTIDA_ID, players, cardTypes);
 
-    assertNotNull(estado);
-    assertEquals(PARTIDA_ID, estado.getGameId());
-    assertEquals(3, estado.getPlayers().size());
-    assertEquals(1, estado.getRoundNumber());
+    assertNotNull(state);
+    assertEquals(PARTIDA_ID, state.getGameId());
+    assertEquals(3, state.getPlayers().size());
+    assertEquals(1, state.getRoundNumber());
   }
 
   @Test
   void crearJuegoRepartaUnaCartaPorJugadorEnRonda1() {
-    GameState estado = gameStateManager.crearJuego(PARTIDA_ID, jugadores, tipoCartas);
+    GameState state = gameStateManager.crearJuego(PARTIDA_ID, players, cardTypes);
 
-    assertEquals(3, estado.getCurrentRound().getHands().size());
-    for (var mano : estado.getCurrentRound().getHands()) {
-      assertEquals(1, mano.getCards().size(), "Round 1 should deal exactly 1 card per player");
+    assertEquals(3, state.getCurrentRound().getHands().size());
+    for (var hand : state.getCurrentRound().getHands()) {
+      assertEquals(1, hand.getCards().size(), "Round 1 should deal exactly 1 card per player");
     }
   }
 
   @Test
   void crearJuegoCartasRepartidasSonUnicas() {
-    GameState estado = gameStateManager.crearJuego(PARTIDA_ID, jugadores, tipoCartas);
+    GameState state = gameStateManager.crearJuego(PARTIDA_ID, players, cardTypes);
 
     Set<Integer> cartasRepartidas = new HashSet<>();
-    for (var mano : estado.getCurrentRound().getHands()) {
-      for (var carta : mano.getCards()) {
+    for (var hand : state.getCurrentRound().getHands()) {
+      for (var carta : hand.getCards()) {
         assertTrue(cartasRepartidas.add(carta.getId()),
             "Card should not appear in multiple hands: " + carta.getId());
       }
@@ -71,21 +71,21 @@ class GameStateManagerTest {
 
   @Test
   void crearJuegoMazoTieneCartasRestantesCorrectas() {
-    GameState estado = gameStateManager.crearJuego(PARTIDA_ID, jugadores, tipoCartas);
+    GameState state = gameStateManager.crearJuego(PARTIDA_ID, players, cardTypes);
 
-    assertEquals(67, estado.getDeck().cartasRestantes());
+    assertEquals(67, state.getDeck().cartasRestantes());
   }
 
   @Test
   void crearJuegoFaseEsApuestas() {
-    GameState estado = gameStateManager.crearJuego(PARTIDA_ID, jugadores, tipoCartas);
+    GameState state = gameStateManager.crearJuego(PARTIDA_ID, players, cardTypes);
 
-    assertEquals(RoundPhase.APUESTAS, estado.getCurrentRound().getRoundPhase());
+    assertEquals(RoundPhase.BETS, state.getCurrentRound().getRoundPhase());
   }
 
   @Test
   void obtenerJuegoDevuelveEstadoCreado() {
-    gameStateManager.crearJuego(PARTIDA_ID, jugadores, tipoCartas);
+    gameStateManager.crearJuego(PARTIDA_ID, players, cardTypes);
 
     GameState retrieved = gameStateManager.getGame(PARTIDA_ID);
     assertNotNull(retrieved);
@@ -99,7 +99,7 @@ class GameStateManagerTest {
 
   @Test
   void eliminarJuegoEliminaElEstado() {
-    gameStateManager.crearJuego(PARTIDA_ID, jugadores, tipoCartas);
+    gameStateManager.crearJuego(PARTIDA_ID, players, cardTypes);
     assertNotNull(gameStateManager.getGame(PARTIDA_ID));
 
     gameStateManager.eliminarJuego(PARTIDA_ID);
@@ -109,22 +109,22 @@ class GameStateManagerTest {
   private List<CardType> crearTipoCartasCompletas() {
     List<CardType> tipos = new ArrayList<>();
 
-    for (Suit palo : Suit.values()) {
-      for (int numero = 1; numero <= 14; numero++) {
-        CardType tipo = new CardType();
-        tipo.setId(palo.name() + "_" + numero);
-        tipo.setCategory(CardCategory.NUMERO);
-        tipo.setSuit(palo);
-        tipo.setNumber(numero);
-        tipos.add(tipo);
+    for (Suit suit : Suit.values()) {
+      for (int number = 1; number <= 14; number++) {
+        CardType type = new CardType();
+        type.setId(suit.name() + "_" + number);
+        type.setCategory(CardCategory.NUMERO);
+        type.setSuit(suit);
+        type.setNumber(number);
+        tipos.add(type);
       }
     }
 
     for (int i = 1; i <= 5; i++) {
-      CardType tipo = new CardType();
-      tipo.setId("HUIDA_" + i);
-      tipo.setCategory(CardCategory.HUIDA);
-      tipos.add(tipo);
+      CardType type = new CardType();
+      type.setId("HUIDA_" + i);
+      type.setCategory(CardCategory.HUIDA);
+      tipos.add(type);
     }
 
     CardType amanteBandido = new CardType();
@@ -152,10 +152,10 @@ class GameStateManagerTest {
     tipos.add(rosaDelAnio);
 
     for (int i = 1; i <= 2; i++) {
-      CardType tipo = new CardType();
-      tipo.setId("VIUDA_NEGRA_" + i);
-      tipo.setCategory(CardCategory.VIUDA_NEGRA);
-      tipos.add(tipo);
+      CardType type = new CardType();
+      type.setId("VIUDA_NEGRA_" + i);
+      type.setCategory(CardCategory.VIUDA_NEGRA);
+      tipos.add(type);
     }
 
     CardType tigress = new CardType();

@@ -6,7 +6,7 @@ import com.example.thief_king.model.entity.rol.Player;
 import com.example.thief_king.model.enums.GameStateEnum;
 import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.model.enums.ScoringMethod;
-import com.example.thief_king.repository.PartidaRepository;
+import com.example.thief_king.repository.GameRepository;
 import com.example.thief_king.service.game.PlayService;
 import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
 import com.example.thief_king.service.game.rules.services.ClassicThiefKingRulesService;
@@ -14,7 +14,6 @@ import com.example.thief_king.service.game.rules.services.ClassicThiefKingRulesS
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.BeforeEach;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
@@ -34,7 +33,7 @@ class PlayServiceTest {
   @Mock private GameStateManager gameStateManager;
   @Mock private GameEventPublisher gameEventPublisher;
   @Mock private GameStateValidator gameStateValidator;
-  @Mock private PartidaRepository partidaRepository;
+  @Mock private GameRepository partidaRepository;
   @Mock private com.example.thief_king.service.game.ScoreService scoreService;
   @Mock private ClassicThiefKingRulesService classicRules;
 
@@ -251,7 +250,7 @@ class PlayServiceTest {
 
     assertNotNull(round.getCurrentTrick());
     assertEquals(2, round.getCurrentTrick().getTurn());
-    assertEquals(RoundPhase.JUEGO, round.getRoundPhase());
+    assertEquals(RoundPhase.GAME, round.getRoundPhase());
     doNothing().when(gameStateValidator).validateRoundInPlayingPhase(round);
     doNothing().when(gameStateValidator).validatePlayerTurn(round, 1);
     when(gameStateValidator.getCurrentRoundOrThrow(state)).thenReturn(round);
@@ -263,7 +262,7 @@ class PlayServiceTest {
 
     assertNotNull(round.getCurrentTrick());
     assertEquals(2, round.getCurrentTrick().getTurn());
-    assertEquals(RoundPhase.JUEGO, round.getRoundPhase());
+    assertEquals(RoundPhase.GAME, round.getRoundPhase());
    }
 
    @Test
@@ -306,7 +305,7 @@ class PlayServiceTest {
      );
     playService.playCard(PLAYER_EMAIL, GAME_ID, 10, null);
 
-    assertEquals(RoundPhase.PUNTUACION, round.getRoundPhase());
+    assertEquals(RoundPhase.PUNCTUATION, round.getRoundPhase());
     assertNull(round.getCurrentTrick());
     assertNull(round.getTurn());
   }
@@ -319,7 +318,7 @@ class PlayServiceTest {
     Game game = mock(Game.class);
     when(game.getScoringMethod()).thenReturn(ScoringMethod.CLASSIC);
     when(game.getId()).thenReturn(GAME_ID);
-    when(game.getEstado()).thenReturn(GameStateEnum.EN_CURSO);
+    when(game.getState()).thenReturn(GameStateEnum.IN_PROGRESS);
     return game;
   }
 
@@ -345,7 +344,7 @@ class PlayServiceTest {
   private Round createPlayingRound() {
     return Round.builder()
         .roundNumber(1)
-        .roundPhase(RoundPhase.JUEGO)
+        .roundPhase(RoundPhase.GAME)
         .turn(1)
         .leader(0)
         .wonTricks(new HashMap<>())

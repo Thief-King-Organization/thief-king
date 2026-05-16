@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
-public interface ParticipacionRepository extends JpaRepository<Participation, ParticipationId> {
+public interface ParticipationRepository extends JpaRepository<Participation, ParticipationId> {
   long countByGameId(Long gameId);
 
   Participation findFirstByGameId(Long gameId);

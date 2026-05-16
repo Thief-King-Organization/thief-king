@@ -13,7 +13,7 @@ import com.example.thief_king.model.enums.RoundPhase;
 @Component
 public class GameStateValidator {
   public void validateGameInProgress(Game game) {
-    if (game.getEstado() != GameStateEnum.EN_CURSO) {
+    if (game.getState() != GameStateEnum.IN_PROGRESS) {
       throw new ResponseStatusException(
           HttpStatus.CONFLICT,
           "La partida no está en curso"
@@ -41,13 +41,13 @@ public class GameStateValidator {
   }
 
   public void validateRoundInBettingPhase(Round currentRound) {
-    if (currentRound.getRoundPhase() != RoundPhase.APUESTAS) {
+    if (currentRound.getRoundPhase() != RoundPhase.BETS) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "La ronda no está en fase de apuestas");
     }
   }
 
   public void validateRoundInPlayingPhase(Round currentRound) {
-    if (currentRound.getRoundPhase() != RoundPhase.JUEGO) {
+    if (currentRound.getRoundPhase() != RoundPhase.GAME) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "La ronda no está en fase de juego");
     }
   }

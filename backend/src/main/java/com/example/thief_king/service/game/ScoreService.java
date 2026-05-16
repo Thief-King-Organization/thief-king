@@ -72,7 +72,7 @@ public class ScoreService {
   }
 
   private RoundScoreDTO buildPlayerRoundScore(PlayerOnGame player, Integer playerIndex, Map<Integer, Integer> bets,
-     Map<Integer, Integer> wonTricksMap, List<Trick> completedTricks, Game game, Round round) {
+      Map<Integer, Integer> wonTricksMap, List<Trick> completedTricks, Game game, Round round) {
     
     Integer bet = bets.get(playerIndex);
     if (bet == null) {
@@ -87,7 +87,7 @@ public class ScoreService {
     : 0;
     Integer roundPoints = baseRoundPoints + trickBonus;
     Integer accumulatedScore =
-        (player.puntosTotales() != null ? player.puntosTotales() : 0)
+        (player.totalPoints() != null ? player.totalPoints() : 0)
         + roundPoints;
 
     return new RoundScoreDTO(

@@ -5,7 +5,7 @@ import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.example.thief_king.mapper.JugadorMapper;
+import com.example.thief_king.mapper.PlayerMapper;
 import com.example.thief_king.model.dto.AuthResponseDTO;
 import com.example.thief_king.model.dto.LoginRequestDTO;
 import com.example.thief_king.model.dto.ProfileResponseDTO;
@@ -21,10 +21,10 @@ public class AuthService {
   private final PlayerService jugadorService;
   private final PasswordEncoder passwordEncoder;
   private final JwtService jwtService;
-  private final JugadorMapper jugadorMapper;
+  private final PlayerMapper jugadorMapper;
 
   public AuthService(PlayerService jugadorService, PasswordEncoder passwordEncoder, JwtService jwtService,
-      JugadorMapper jugadorMapper) {
+      PlayerMapper jugadorMapper) {
     this.jugadorService = jugadorService;
     this.passwordEncoder = passwordEncoder;
     this.jwtService = jwtService;
@@ -54,7 +54,7 @@ public class AuthService {
         alias);
 
     jugadorService.save(jugador);
-    Player saved = jugadorService.getJugadorByEmail(email).orElseThrow();
+    Player saved = jugadorService.getPlayerByEmail(email).orElseThrow();
     return jugadorMapper.toProfileResponse(saved);
   }
 
@@ -63,9 +63,9 @@ public class AuthService {
     String password = req.password();
 
     Player jugador = (identificador.contains("@"))
-        ? jugadorService.getJugadorByEmail(identificador.trim().toLowerCase())
+        ? jugadorService.getPlayerByEmail(identificador.trim().toLowerCase())
             .orElseThrow(() -> new ResponseStatusException(UNAUTHORIZED, "Credenciales inválidas."))
-        : jugadorService.getJugadorByAlias(identificador)
+        : jugadorService.getPlayerByAlias(identificador)
             .orElseThrow(() -> new ResponseStatusException(UNAUTHORIZED, "Credenciales inválidas."));
 
     if (!passwordEncoder.matches(password, jugador.getPassword())) {

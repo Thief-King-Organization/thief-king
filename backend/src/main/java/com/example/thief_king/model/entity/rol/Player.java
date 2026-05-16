@@ -25,8 +25,15 @@ public class Player extends User {
     @OneToMany(mappedBy = "player")
     private List<Participation> participations = new ArrayList<>();
 
-    public Player(Integer id, String nombre, String apellidos, String email, String password, String alias) {
-        super(id, nombre, apellidos, email, password);
+    public Player(
+      Integer id,
+      String name,
+      String surname,
+      String email,
+      String password,
+      String alias
+    ) {
+        super(id, name, surname, email, password);
         this.alias = alias;
     }
 }

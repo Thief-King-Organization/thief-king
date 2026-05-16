@@ -1,6 +1,6 @@
 package com.example.thief_king.service;
 
-import com.example.thief_king.mapper.JugadorMapper;
+import com.example.thief_king.mapper.PlayerMapper;
 import com.example.thief_king.model.dto.ChangePasswordRequestDTO;
 import com.example.thief_king.model.dto.ProfileResponseDTO;
 import com.example.thief_king.model.dto.UpdateProfileRequestDTO;
@@ -27,7 +27,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class JugadorServiceTest {
+class PlayerServiceTest {
 
   @Mock
   private PlayerRepository jugadorRepository;
@@ -36,7 +36,7 @@ class JugadorServiceTest {
   private PasswordEncoder passwordEncoder;
 
   @Mock
-  private JugadorMapper jugadorMapper;
+  private PlayerMapper jugadorMapper;
 
   @InjectMocks
   private PlayerService jugadorService;
@@ -48,7 +48,7 @@ class JugadorServiceTest {
     when(jugadorRepository.findById(1)).thenReturn(Optional.of(jugador));
 
     // WHEN
-    Optional<Player> res = jugadorService.getJugadorById(1);
+    Optional<Player> res = jugadorService.getPlayerById(1);
 
     // THEN
     assertTrue(res.isPresent());
@@ -63,7 +63,7 @@ class JugadorServiceTest {
 
     // WHEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> jugadorService.getJugadorById(1));
+        () -> jugadorService.getPlayerById(1));
 
     // THEN
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
@@ -107,7 +107,7 @@ class JugadorServiceTest {
     when(jugadorRepository.findByEmail(email)).thenReturn(Optional.of(jugador));
 
     // WHEN
-    Optional<Player> res = jugadorService.getJugadorByEmail(email);
+    Optional<Player> res = jugadorService.getPlayerByEmail(email);
 
     // THEN
     assertTrue(res.isPresent());
@@ -122,7 +122,7 @@ class JugadorServiceTest {
 
     // WHEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> jugadorService.getJugadorByEmail("a@a.com"));
+        () -> jugadorService.getPlayerByEmail("a@a.com"));
 
     // THEN
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
@@ -138,7 +138,7 @@ class JugadorServiceTest {
     when(jugadorRepository.findByAlias(alias)).thenReturn(Optional.of(jugador));
 
     // WHEN
-    Optional<Player> res = jugadorService.getJugadorByAlias(alias);
+    Optional<Player> res = jugadorService.getPlayerByAlias(alias);
 
     // THEN
     assertTrue(res.isPresent());
@@ -153,7 +153,7 @@ class JugadorServiceTest {
 
     // WHEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> jugadorService.getJugadorByAlias("alias"));
+        () -> jugadorService.getPlayerByAlias("alias"));
 
     // THEN
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());

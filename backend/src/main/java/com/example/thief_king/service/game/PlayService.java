@@ -44,7 +44,7 @@ public class PlayService {
   private final Map<String, GameRulesInterface> strategies;
 
   public PlayService(GameService gameService, PlayerService playerService, GameStateManager gameStateManager,
-     GameEventPublisher gameEventPublisher, GameStateValidator gameStateValidator, ScoreService scoreService, Map<String, GameRulesInterface> strategies) {
+    GameEventPublisher gameEventPublisher, GameStateValidator gameStateValidator, ScoreService scoreService, Map<String, GameRulesInterface> strategies) {
 
       this.gameService = gameService;
       this.playerService = playerService;
@@ -73,7 +73,7 @@ public class PlayService {
     Trick currentTrick = getCurrentTrickOrThrow(currentRound);
     validatePlayerHasNotPlayedInCurrentTrick(currentTrick, playerIndex);
     validateGataLadronaMode(card, gataLadronaMode);
-     
+
     Play play = Play.builder()
         .order(currentTrick.getPlays().size())
         .playedCard(card)
@@ -192,7 +192,7 @@ public class PlayService {
 
     if (lastTrickOfRound) {
         currentRound.setTurn(null);
-        currentRound.setRoundPhase(RoundPhase.PUNTUACION);
+        currentRound.setRoundPhase(RoundPhase.PUNCTUATION);
         List<RoundScoreDTO> roundScores = scoreService.calculateAllPlayersRoundPoints(gameState, game, currentRound);
         gameEventPublisher.roundScore(gameId, roundScores);
         return;

@@ -25,17 +25,17 @@ public class Game {
   private Long id;
 
   @Column(unique = true, length = 10, nullable = true)
-  private String codigo;
+  private String code;
 
   @Column(nullable = false)
-  private Boolean esPrivada;
+  private Boolean isPrivate;
 
   @Column(nullable = false)
-  private Integer maxJugadores;
+  private Integer maxPlayers;
 
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
-  private GameStateEnum estado;
+  private GameStateEnum state;
 
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
@@ -43,14 +43,14 @@ public class Game {
   private ScoringMethod scoringMethod = ScoringMethod.CLASSIC;
 
   @Column(nullable = false)
-  private LocalDateTime fechaCreacion;
+  private LocalDateTime creationDate;
 
-  private Integer rondaActual;
-  private Integer turnoActual;
+  private Integer currentRound;
+  private Integer currentTurn;
 
   @OneToOne
   @JoinColumn(name = "host_id")
-  private Player anfitrion;
+  private Player host;
 
   @OneToMany(mappedBy = "game", cascade = CascadeType.ALL, orphanRemoval = true)
   @Builder.Default

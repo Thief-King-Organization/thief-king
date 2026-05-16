@@ -84,7 +84,7 @@ class BetServiceTest {
   void makeBetFailsIfPlayerNotInGame() {
     Game game = createGameInProgress();
     Player player = createPlayer(PLAYER_EMAIL, PLAYER_ID);
-    Round currentRound = createRound(RoundPhase.APUESTAS, 1, 0, new HashMap<>());
+    Round currentRound = createRound(RoundPhase.BETS, 1, 0, new HashMap<>());
     GameState gameState = createGameStateWithRound(
         currentRound,
         List.of(new PlayerOnGame(1, "host", 0))
@@ -113,7 +113,7 @@ class BetServiceTest {
   void makeBetFailsIfNotInBettingPhase() {
     Game game = createGameInProgress();
     Player player = createPlayer(PLAYER_EMAIL, PLAYER_ID);
-    Round currentRound = createRound(RoundPhase.JUEGO, 1, 0, new HashMap<>());
+    Round currentRound = createRound(RoundPhase.GAME, 1, 0, new HashMap<>());
     GameState gameState = createGameStateWithRound(
         currentRound,
         List.of(
@@ -144,7 +144,7 @@ class BetServiceTest {
   void makeBetFailsIfNotPlayerTurn() {
     Game game = createGameInProgress();
     Player player = createPlayer(PLAYER_EMAIL, PLAYER_ID);
-    Round currentRound = createRound(RoundPhase.APUESTAS, 1, 0, new HashMap<>());
+    Round currentRound = createRound(RoundPhase.BETS, 1, 0, new HashMap<>());
     GameState gameState = createGameStateWithRound(
         currentRound,
         List.of(
@@ -180,7 +180,7 @@ class BetServiceTest {
     HashMap<Integer, Integer> existingBets = new HashMap<>();
     existingBets.put(1, 2);
 
-    Round currentRound = createRound(RoundPhase.APUESTAS, 1, 1, existingBets);
+    Round currentRound = createRound(RoundPhase.BETS, 1, 1, existingBets);
     GameState gameState = createGameStateWithRound(
         currentRound,
         List.of(
@@ -210,7 +210,7 @@ class BetServiceTest {
   void makeBetFailsIfBetOutOfRange() {
     Game game = createGameInProgress();
     Player player = createPlayer(PLAYER_EMAIL, PLAYER_ID);
-    Round currentRound = createRound(RoundPhase.APUESTAS, 1, 1, new HashMap<>());
+    Round currentRound = createRound(RoundPhase.BETS, 1, 1, new HashMap<>());
     GameState gameState = createGameStateWithRound(
         currentRound,
         List.of(
@@ -245,7 +245,7 @@ class BetServiceTest {
     previousBets.put(0, 1);
     previousBets.put(1, 1);
 
-    Round currentRound = createRound(RoundPhase.APUESTAS, 2, 2, previousBets);
+    Round currentRound = createRound(RoundPhase.BETS, 2, 2, previousBets);
     currentRound.setLeader(0);
 
     GameState gameState = createGameStateWithRound(
@@ -281,7 +281,7 @@ class BetServiceTest {
     Game game = createGameInProgress();
     Player player = createPlayer(PLAYER_EMAIL, PLAYER_ID);
 
-    Round currentRound = createRound(RoundPhase.APUESTAS, 1, 1, new HashMap<>());
+    Round currentRound = createRound(RoundPhase.BETS, 1, 1, new HashMap<>());
     currentRound.setLeader(0);
 
     GameState gameState = createGameStateWithRound(
@@ -304,7 +304,7 @@ class BetServiceTest {
 
     betService.makeBet(PLAYER_EMAIL, GAME_ID, dto);
 
-    assertEquals(RoundPhase.JUEGO, currentRound.getRoundPhase());
+    assertEquals(RoundPhase.GAME, currentRound.getRoundPhase());
     assertEquals(0, currentRound.getTurn());
 
     assertNotNull(currentRound.getCurrentTrick());
@@ -315,7 +315,7 @@ class BetServiceTest {
     assertTrue(currentRound.getCurrentTrick().getPlays().isEmpty());
 
     verify(gameEventPublisher).betUpdate(any(BetUpdateEventDTO.class));
-    verify(gameEventPublisher).roundPhase(GAME_ID, 1, "JUEGO");
+    verify(gameEventPublisher).roundPhase(GAME_ID, 1, "GAME");
   }
 
   private Game createGameInProgress() {
@@ -323,10 +323,10 @@ class BetServiceTest {
 
     return Game.builder()
         .id(GAME_ID)
-        .anfitrion(host)
-        .maxJugadores(4)
-        .esPrivada(false)
-        .estado(GameStateEnum.EN_CURSO)
+        .host(host)
+        .maxPlayers(4)
+        .isPrivate(false)
+        .state(GameStateEnum.IN_PROGRESS)
         .build();
   }
 

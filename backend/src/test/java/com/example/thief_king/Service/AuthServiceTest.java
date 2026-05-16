@@ -11,7 +11,7 @@ import org.springframework.http.HttpStatus;
 
 import com.example.thief_king.model.dto.*;
 import com.example.thief_king.model.entity.rol.Player;
-import com.example.thief_king.mapper.JugadorMapper;
+import com.example.thief_king.mapper.PlayerMapper;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -25,7 +25,7 @@ import java.util.Optional;
 class AuthServiceTest {
 
   @Mock
-  private PlayerService jugadorService;
+  private PlayerService playerService;
 
   @Mock
   private PasswordEncoder encoder;
@@ -34,7 +34,7 @@ class AuthServiceTest {
   private JwtService jwtService;
 
   @Mock
-  private JugadorMapper jugadorMapper;
+  private PlayerMapper playerMapper;
 
   @InjectMocks
   AuthService authService;
@@ -46,15 +46,15 @@ class AuthServiceTest {
     RegisterRequestDTO request = new RegisterRequestDTO(
         "Juan", "Pérez", "juan@correo.com", rawPassword, "juanito");
 
-    when(jugadorService.existsByEmail(anyString())).thenReturn(false);
-    when(jugadorService.existsByAlias(anyString())).thenReturn(false);
+    when(playerService.existsByEmail(anyString())).thenReturn(false);
+    when(playerService.existsByAlias(anyString())).thenReturn(false);
     when(encoder.encode(rawPassword)).thenReturn("HASH");
 
     Player saved = new Player(1, "Juan", "Pérez", "juan@correo.com", "HASH", "juanito");
-    when(jugadorService.getJugadorByEmail("juan@correo.com")).thenReturn(Optional.of(saved));
+    when(playerService.getPlayerByEmail("juan@correo.com")).thenReturn(Optional.of(saved));
 
     ProfileResponseDTO expectedResponse = new ProfileResponseDTO(1, "Juan", "Pérez", "juan@correo.com", "juanito");
-    when(jugadorMapper.toProfileResponse(any(Player.class))).thenReturn(expectedResponse);
+    when(playerMapper.toProfileResponse(any(Player.class))).thenReturn(expectedResponse);
 
     // WHEN
     ProfileResponseDTO res = authService.register(request);
@@ -64,7 +64,7 @@ class AuthServiceTest {
     assertEquals(1, res.id());
 
     ArgumentCaptor<Player> captor = ArgumentCaptor.forClass(Player.class);
-    verify(jugadorService).save(captor.capture());
+    verify(playerService).save(captor.capture());
 
     Player triedSaved = captor.getValue();
     assertEquals("HASH", triedSaved.getPassword());
@@ -77,29 +77,29 @@ class AuthServiceTest {
     RegisterRequestDTO dirtyRequest = new RegisterRequestDTO(
         " Juan ", " Perez ", "JUAN@Correo.Com ", "Pass123.", "  juanito  ");
 
-    when(jugadorService.existsByEmail("juan@correo.com")).thenReturn(false);
-    when(jugadorService.existsByAlias("juanito")).thenReturn(false);
+    when(playerService.existsByEmail("juan@correo.com")).thenReturn(false);
+    when(playerService.existsByAlias("juanito")).thenReturn(false);
     when(encoder.encode(anyString())).thenReturn("HASH");
-    when(jugadorService.getJugadorByEmail(anyString())).thenReturn(Optional.of(new Player()));
+    when(playerService.getPlayerByEmail(anyString())).thenReturn(Optional.of(new Player()));
 
-    when(jugadorMapper.toProfileResponse(any())).thenReturn(new ProfileResponseDTO(1, "J", "P", "e", "a"));
+    when(playerMapper.toProfileResponse(any())).thenReturn(new ProfileResponseDTO(1, "J", "P", "e", "a"));
 
     // WHEN
     authService.register(dirtyRequest);
 
     // THEN
     ArgumentCaptor<Player> captor = ArgumentCaptor.forClass(Player.class);
-    verify(jugadorService).save(captor.capture());
+    verify(playerService).save(captor.capture());
 
     assertEquals("juan@correo.com", captor.getValue().getEmail());
     assertEquals("juanito", captor.getValue().getAlias());
-    assertEquals("Juan", captor.getValue().getNombre());
+    assertEquals("Juan", captor.getValue().getName());
   }
 
   @Test
   void registerFailsIfExistentEmail() {
     // GIVEN
-    when(jugadorService.existsByEmail("a@a.com")).thenReturn(true);
+    when(playerService.existsByEmail("a@a.com")).thenReturn(true);
 
     RegisterRequestDTO request = new RegisterRequestDTO(
         "A", "B", " a@a.com ", "Password123.", "alias");
@@ -111,15 +111,15 @@ class AuthServiceTest {
     // THEN
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
     assertEquals("El email ya está en uso.", ex.getReason());
-    verify(jugadorService, never()).save(any());
+    verify(playerService, never()).save(any());
     verify(encoder, never()).encode(anyString());
   }
 
   @Test
   void registerFailsIfExistentAlias() {
     // GIVEN
-    when(jugadorService.existsByEmail(anyString())).thenReturn(false);
-    when(jugadorService.existsByAlias("alias_ocupado")).thenReturn(true);
+    when(playerService.existsByEmail(anyString())).thenReturn(false);
+    when(playerService.existsByAlias("alias_ocupado")).thenReturn(true);
 
     RegisterRequestDTO request = new RegisterRequestDTO(
         "A", "B", "nuevo@correo.com", "Pass123.", "alias_ocupado");
@@ -131,7 +131,7 @@ class AuthServiceTest {
     // THEN
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
     assertEquals("El alias ya está en uso.", ex.getReason());
-    verify(jugadorService, never()).save(any());
+    verify(playerService, never()).save(any());
     verify(encoder, never()).encode(anyString());
   }
 
@@ -146,10 +146,10 @@ class AuthServiceTest {
 
     Player jugador = new Player(1, "Anto", "Gonzalez", email, hashedPassword, alias);
 
-    when(jugadorService.getJugadorByEmail(email)).thenReturn(Optional.of(jugador));
+    when(playerService.getPlayerByEmail(email)).thenReturn(Optional.of(jugador));
     when(encoder.matches(rawPassword, hashedPassword)).thenReturn(true);
     when(jwtService.generateTokenFromEmail(email)).thenReturn(token);
-    when(jugadorMapper.toProfileResponse(jugador)).thenReturn(new ProfileResponseDTO(1, "Anto", "Gonzalez", email, alias));
+    when(playerMapper.toProfileResponse(jugador)).thenReturn(new ProfileResponseDTO(1, "Anto", "Gonzalez", email, alias));
 
     AuthResponseDTO response = authService.login(new LoginRequestDTO(email, rawPassword));
 
@@ -157,7 +157,7 @@ class AuthServiceTest {
     assertEquals(token, response.token());
     assertEquals(email, response.user().email());
 
-    verify(jugadorService).getJugadorByEmail(email);
+    verify(playerService).getPlayerByEmail(email);
     verify(encoder).matches(rawPassword, hashedPassword);
     verify(jwtService).generateTokenFromEmail(email);
   }
@@ -173,10 +173,10 @@ class AuthServiceTest {
 
     Player jugador = new Player(2, "Lupin", "III", email, hashedPassword, alias);
 
-    when(jugadorService.getJugadorByAlias(alias)).thenReturn(Optional.of(jugador));
+    when(playerService.getPlayerByAlias(alias)).thenReturn(Optional.of(jugador));
     when(encoder.matches(rawPassword, hashedPassword)).thenReturn(true);
     when(jwtService.generateTokenFromEmail(email)).thenReturn(token);
-    when(jugadorMapper.toProfileResponse(jugador)).thenReturn(new ProfileResponseDTO(2, "Lupin", "III", email, alias));
+    when(playerMapper.toProfileResponse(jugador)).thenReturn(new ProfileResponseDTO(2, "Lupin", "III", email, alias));
 
     AuthResponseDTO response = authService.login(new LoginRequestDTO(alias, rawPassword));
 
@@ -184,8 +184,8 @@ class AuthServiceTest {
     assertEquals(token, response.token());
     assertEquals(alias, response.user().alias());
 
-    verify(jugadorService).getJugadorByAlias(alias);
-    verify(jugadorService, never()).getJugadorByEmail(anyString());
+    verify(playerService).getPlayerByAlias(alias);
+    verify(playerService, never()).getPlayerByEmail(anyString());
     verify(encoder).matches(rawPassword, hashedPassword);
     verify(jwtService).generateTokenFromEmail(email);
   }
@@ -200,7 +200,7 @@ class AuthServiceTest {
 
     Player jugador = new Player(1, "Juan", "Pérez", email, hashedPassword, alias);
 
-    when(jugadorService.getJugadorByEmail(email)).thenReturn(Optional.of(jugador));
+    when(playerService.getPlayerByEmail(email)).thenReturn(Optional.of(jugador));
     when(encoder.matches(rawPassword, hashedPassword)).thenReturn(false);
 
     LoginRequestDTO request = new LoginRequestDTO(email, rawPassword);
@@ -215,7 +215,7 @@ class AuthServiceTest {
   @Test
   void loginFailsWithNonExistentUser() {
     String email = "fantasma@correo.com";
-    when(jugadorService.getJugadorByEmail(email)).thenReturn(Optional.empty());
+    when(playerService.getPlayerByEmail(email)).thenReturn(Optional.empty());
 
     LoginRequestDTO request = new LoginRequestDTO(email, "password");
 

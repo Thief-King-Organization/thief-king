@@ -117,7 +117,7 @@ public class BetService {
 
   private void advanceRoundAfterBet(Round currentRound, int numPlayers, Integer playerIndex) {
     if (gameStateManager.areAllBetsDone(currentRound, numPlayers)) {
-      currentRound.setRoundPhase(RoundPhase.JUEGO);
+      currentRound.setRoundPhase(RoundPhase.GAME);
       currentRound.setTurn(currentRound.getLeader());
 
       currentRound.setCurrentTrick(
@@ -142,13 +142,15 @@ public class BetService {
             currentRound.getRoundNumber(),
             currentRound.getRoundPhase().name(),
             currentRound.getTurn(),
+            null,
+            null,
             Map.copyOf(currentRound.getBets())
         )
     );
   }
 
   private void publishRoundPhaseIfNeeded(Long gameId, Round currentRound) {
-    if (currentRound.getRoundPhase() == RoundPhase.JUEGO) {
+    if (currentRound.getRoundPhase() == RoundPhase.GAME) {
       gameEventPublisher.roundPhase(
           gameId,
           currentRound.getRoundNumber(),

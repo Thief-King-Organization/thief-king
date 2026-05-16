@@ -3,7 +3,7 @@ package com.example.thief_king.service;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import com.example.thief_king.mapper.JugadorMapper;
+import com.example.thief_king.mapper.PlayerMapper;
 import com.example.thief_king.model.dto.ChangePasswordRequestDTO;
 import com.example.thief_king.model.dto.ProfileResponseDTO;
 import com.example.thief_king.model.dto.UpdateProfileRequestDTO;
@@ -21,16 +21,16 @@ import java.util.Optional;
 public class PlayerService {
     private final PlayerRepository playerRepository;
     private final PasswordEncoder passwordEncoder;
-    private final JugadorMapper jugadorMapper;
+    private final PlayerMapper playerMapper;
 
-    public PlayerService(PlayerRepository jugadorRepository, PasswordEncoder passwordEncoder, JugadorMapper jugadorMapper) {
-        this.playerRepository = jugadorRepository;
+    public PlayerService(PlayerRepository playerRepository, PasswordEncoder passwordEncoder, PlayerMapper playerMapper) {
+        this.playerRepository = playerRepository;
         this.passwordEncoder = passwordEncoder;
-        this.jugadorMapper = jugadorMapper;
+        this.playerMapper = playerMapper;
     }
 
     @Transactional(readOnly = true)
-    public Optional<Player> getJugadorById(Integer id) {
+    public Optional<Player> getPlayerById(Integer id) {
         try {
             return playerRepository.findById(id);
         } catch (Exception e) {
@@ -55,7 +55,7 @@ public class PlayerService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<Player> getJugadorByEmail(String email) {
+    public Optional<Player> getPlayerByEmail(String email) {
         try {
             return playerRepository.findByEmail(email);
         } catch (Exception e) {
@@ -64,7 +64,7 @@ public class PlayerService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<Player> getJugadorByAlias(String alias) {
+    public Optional<Player> getPlayerByAlias(String alias) {
         try {
             return playerRepository.findByAlias(alias);
         } catch (Exception e) {
@@ -97,7 +97,7 @@ public class PlayerService {
                         HttpStatus.NOT_FOUND, "Ladrón no encontrado"
                 ));
 
-        return jugadorMapper.toProfileResponse(jugador);
+        return playerMapper.toProfileResponse(jugador);
     }
 
     @Transactional(readOnly = true)
@@ -137,12 +137,12 @@ public class PlayerService {
             jugador.setAlias(request.alias());
         }
 
-        if (request.name() != null) jugador.setNombre(request.name());
-        if (request.surname() != null) jugador.setApellidos(request.surname());
+        if (request.name() != null) jugador.setName(request.name());
+        if (request.surname() != null) jugador.setSurname(request.surname());
 
         playerRepository.save(jugador);
         
-        return jugadorMapper.toProfileResponse(jugador);
+        return playerMapper.toProfileResponse(jugador);
     }
 
     @Transactional

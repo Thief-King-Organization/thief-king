@@ -65,7 +65,7 @@ public class GameStateManager {
 
   return Round.builder()
       .roundNumber(roundNumber)
-      .roundPhase(RoundPhase.APUESTAS)
+      .roundPhase(RoundPhase.BETS)
       .leader(firstPlayerToBet)
       .turn(firstPlayerToBet)
       .bets(new HashMap<>())
