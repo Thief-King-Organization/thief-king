@@ -8,8 +8,8 @@ export default function Register() {
   const nav = useNavigate();
   
   const [form, setForm] = useState({
-    nombre: "",
-    apellidos: "",
+    name: "",
+    surname: "",
     email: "",
     password: "",
     confirm: "",
@@ -41,8 +41,8 @@ export default function Register() {
       setLoading(true);
       try {
           await register({
-              name: form.nombre,
-              surname: form.apellidos,
+              name: form.name,
+              surname: form.surname,
               email: form.email,
               password: form.password,
               alias: form.alias,
@@ -78,22 +78,22 @@ export default function Register() {
         
         <div className="input-group">
           <input
-            id="nombre"
+            id="name"
             type="text"
             placeholder="Nombre"
-            value={form.nombre}
-            onChange={(e) => update("nombre", e.target.value)}
+            value={form.name}
+            onChange={(e) => update("name", e.target.value)}
             required
           />
         </div>
 
         <div className="input-group">
           <input
-            id="apellidos"
+            id="surname"
             type="text"
             placeholder="Apellidos"
-            value={form.apellidos}
-            onChange={(e) => update("apellidos", e.target.value)}
+            value={form.surname}
+            onChange={(e) => update("surname", e.target.value)}
             required
           />
         </div>
