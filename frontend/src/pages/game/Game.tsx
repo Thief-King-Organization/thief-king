@@ -57,6 +57,13 @@ export default function Game() {
   const positions = getPolygonSeatPositions(rivals.length);
 
   const isBettingPhase = tableState?.faseRonda === "APUESTAS";
+  const isBlockingUiPhase = uiPhase === "SHUFFLING" || uiPhase === "HAND_PREVIEW" || uiPhase === "SCORE_SUMMARY";
+
+  const showShuffleOverlay = uiPhase === "SHUFFLING";
+  const showHandPreviewOverlay = uiPhase === "HAND_PREVIEW";
+  const showBettingModal = isBettingPhase && !isBlockingUiPhase;
+  const showScoreSummary = uiPhase === "SCORE_SUMMARY" && roundScores && roundScores.length > 0;
+
   const isMyTurn = Boolean(isBettingPhase && me?.esTurno && me.apuesta === null);
 
   const {
@@ -77,11 +84,6 @@ export default function Game() {
     betEvent,
     makeBetAction,
   });
-
-  const showShuffleOverlay = uiPhase === "SHUFFLING";
-  const showHandPreviewOverlay = uiPhase === "HAND_PREVIEW";
-  const showBettingModal = isBettingPhase && uiPhase === "BETTING";
-  const showScoreSummary = uiPhase === "SCORE_SUMMARY" && roundScores && roundScores.length > 0;
 
   const [showWinningPanel, setShowWinningPanel] = useState(false);
 
@@ -134,11 +136,6 @@ export default function Game() {
 
     selectCard(droppedCard);
   };
-
-  const lastPlayerPlayed =
-  [...orderedPlayers]
-    .reverse()
-    .find((player) => player.cartaEnMesa) ?? null;
 
   if (loading || !tableState) {
     return (
@@ -215,16 +212,18 @@ export default function Game() {
           onDragLeave={handlePlayAreaDragLeave}
           onDrop={handlePlayAreaDrop}
         >
-          {lastPlayerPlayed && (
+          {tableState.lastPlayedCard && (
             <div className="played-card-slot">
               <img
                 className="table-played-card"
-                src={`/cards/${lastPlayerPlayed.cartaEnMesa!.tipoId}.png`}
-                alt={`Carta jugada por ${lastPlayerPlayed.alias}`}
+                src={`/cards/${tableState.lastPlayedCard.tipoId}.png`}
+                alt={`Carta jugada por ${tableState.lastPlayedPlayerAlias ?? "Jugador"}`}
               />
 
               <span className="played-card-player">
-                {lastPlayerPlayed.esYo ? "Tú" : lastPlayerPlayed.alias}
+                {tableState.lastPlayedPlayerIndex === me?.jugadorIndex
+                  ? "Tú"
+                  : tableState.lastPlayedPlayerAlias}
               </span>
             </div>
           )}

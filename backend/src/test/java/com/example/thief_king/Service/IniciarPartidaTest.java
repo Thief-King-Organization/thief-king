@@ -8,7 +8,7 @@ import com.example.thief_king.model.entity.partida.Game;
 import com.example.thief_king.model.entity.partida.CardType;
 import com.example.thief_king.model.entity.rol.Player;
 import com.example.thief_king.model.enums.GameStateEnum;
-import com.example.thief_king.repository.PartidaRepository;
+import com.example.thief_king.repository.GameRepository;
 import com.example.thief_king.repository.TipoCartaRepository;
 import com.example.thief_king.service.game.GameEventPublisher;
 import com.example.thief_king.service.game.GameService;
@@ -39,7 +39,7 @@ import static org.mockito.Mockito.*;
 class IniciarPartidaTest {
 
   @Mock
-  private PartidaRepository partidaRepository;
+  private GameRepository partidaRepository;
 
   @Mock
   private PlayerService jugadorService;

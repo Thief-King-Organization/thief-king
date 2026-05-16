@@ -57,6 +57,9 @@ export type TableStateDTO = {
   winningCard: CardDTO | null;
   winningPlayerAlias: string | null;
   winningPlayerIndex: number | null;
+  lastPlayedCard: CardDTO | null;
+  lastPlayedPlayerAlias: string | null;
+  lastPlayedPlayerIndex: number | null;
 };
 
 export type GataLadronaMode = "HUIDA" | "LADRON";
@@ -161,6 +164,33 @@ export async function playCard(gameId: number, dto: PlayCardDTO): Promise<void> 
           }
         } catch {
           // Ignore parsing errors and keep fallback message
+        }
+
+        throw new Error(message);
+    }
+}
+
+export async function acknowledgeRoundSummary(gameId: number): Promise<void> {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(`http://localhost:8080/api/games/${gameId}/round-summary/ack`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+        },
+    });
+
+    if (!response.ok) {
+        let message = "No se pudo confirmar el resumen de puntos";
+
+        try {
+            const errorBody = await response.json();
+            if (typeof errorBody?.message === "string") {
+                message = errorBody.message;
+            }
+        } catch {
+            // Ignore parsing errors and keep fallback message
         }
 
         throw new Error(message);

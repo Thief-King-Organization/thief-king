@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createStompClient } from "../../realtime/stompClient";
-import { makeBet, getTableState, type RoundEventDTO, type TableStateDTO, 
+import { makeBet, getTableState, acknowledgeRoundSummary, type RoundEventDTO, type TableStateDTO, 
   type BetUpdateEventDTO, playCard, type GataLadronaMode, type RoundScoreDTO } from "../../services/game";
 
 type UiPhase = "IDLE" | "SHUFFLING" | "HAND_PREVIEW" | "BETTING" | "GAMEPLAY" | "SCORE_SUMMARY";
@@ -17,6 +17,7 @@ export function useGame(gameId: number) {
   const previewTimeoutRef = useRef<number | null>(null);
   const scoreSummaryTimeoutRef = useRef<number | null>(null);
   const scoreDelayTimeoutRef = useRef<number | null>(null);
+  const scoreAcknowledgedRef = useRef(false);
   const [submittingPlayCard, setSubmittingPlayCard] = useState(false);
   
   const SCORE_SUMMARY_DURATION = 30000;
@@ -31,15 +32,27 @@ export function useGame(gameId: number) {
     }
   }, [gameId]);
 
-  const dismissScoreSummary = useCallback(() => {
+  const dismissScoreSummary = useCallback(async () => {
+    if (scoreAcknowledgedRef.current) {
+      return;
+    }
+
+    scoreAcknowledgedRef.current = true;
+
     if (scoreSummaryTimeoutRef.current) {
       window.clearTimeout(scoreSummaryTimeoutRef.current);
       scoreSummaryTimeoutRef.current = null;
     }
-    setUiPhase("BETTING");
+
     setRoundScores(null);
-    loadState();
-  }, [loadState]);
+    setUiPhase("IDLE");
+
+    try {
+      await acknowledgeRoundSummary(gameId);
+    } catch {
+      // Si el backend ya avanzó, no se rompe na
+    }
+  }, [gameId]);
 
   const clearTimers = () => {
     if (previewTimeoutRef.current) {
@@ -144,16 +157,17 @@ export function useGame(gameId: number) {
 
       client.subscribe(`/topic/game/${gameId}/score`, async (msg) => {
         const scores: RoundScoreDTO[] = JSON.parse(msg.body);
-        scoreDelayTimeoutRef.current = window.setTimeout(() => {
-        setRoundScores(scores);
-        setUiPhase("SCORE_SUMMARY");
 
-        scoreSummaryTimeoutRef.current = window.setTimeout(() => {
-          setUiPhase("BETTING");
-          setRoundScores(null);
-          loadState();
-        }, SCORE_SUMMARY_DURATION);
-      }, PREVIEW_DURATION);
+        scoreAcknowledgedRef.current = false;
+
+        scoreDelayTimeoutRef.current = window.setTimeout(() => {
+          setRoundScores(scores);
+          setUiPhase("SCORE_SUMMARY");
+
+          scoreSummaryTimeoutRef.current = window.setTimeout(() => {
+            void dismissScoreSummary();
+          }, SCORE_SUMMARY_DURATION);
+        }, PREVIEW_DURATION);
       });
 
       client.subscribe(`/topic/game/${gameId}/bets`, async (msg) => {
@@ -173,7 +187,7 @@ export function useGame(gameId: number) {
       clearTimers();
       client.deactivate();
     };
-  }, [gameId, loadState]);
+  }, [gameId, loadState, dismissScoreSummary]);
 
   return {
     tableState,

@@ -23,7 +23,7 @@ import com.example.thief_king.model.enums.CardCategory;
 import com.example.thief_king.model.enums.GameStateEnum;
 import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.model.enums.Suit;
-import com.example.thief_king.repository.PartidaRepository;
+import com.example.thief_king.repository.GameRepository;
 import com.example.thief_king.repository.TipoCartaRepository;
 import com.example.thief_king.service.game.GameEventPublisher;
 import com.example.thief_king.service.game.GameService;
@@ -58,7 +58,7 @@ import static org.mockito.Mockito.*;
 class PartidaServiceTest {
 
   @Mock
-  private PartidaRepository partidaRepository;
+  private GameRepository partidaRepository;
 
   @Mock
   private PlayerService jugadorService;
@@ -943,7 +943,7 @@ class PartidaServiceTest {
 
     when(partidaRepository.findById(gameId)).thenReturn(Optional.of(game));
     when(jugadorService.getJugadorByEmail(HOST_EMAIL)).thenReturn(Optional.of(host));
-    when(gameStateManager.getGame(gameId)).thenReturn(gameState);
+    when(gameStateManager.getGameState(gameId)).thenReturn(gameState);
 
     // WHEN
     HandDTO result = partidaService.getMyHand(HOST_EMAIL, gameId);
@@ -982,7 +982,7 @@ class PartidaServiceTest {
     assertEquals("Partida no encontrada", ex.getReason());
 
     verify(jugadorService, never()).getJugadorByEmail(anyString());
-    verify(gameStateManager, never()).getGame(anyLong());
+    verify(gameStateManager, never()).getGameState(anyLong());
   }
 
   @Test
@@ -1001,7 +1001,7 @@ class PartidaServiceTest {
     assertEquals("La partida no está en curso", ex.getReason());
 
     verify(jugadorService, never()).getJugadorByEmail(anyString());
-    verify(gameStateManager, never()).getGame(anyLong());
+    verify(gameStateManager, never()).getGameState(anyLong());
   }
 
   @Test
@@ -1020,7 +1020,7 @@ class PartidaServiceTest {
     assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
     assertEquals("Usuario no encontrado", ex.getReason());
 
-    verify(gameStateManager, never()).getGame(anyLong());
+    verify(gameStateManager, never()).getGameState(anyLong());
   }
 
   @Test
@@ -1031,7 +1031,7 @@ class PartidaServiceTest {
 
     when(partidaRepository.findById(game.getId())).thenReturn(Optional.of(game));
     when(jugadorService.getJugadorByEmail(HOST_EMAIL)).thenReturn(Optional.of(host));
-    when(gameStateManager.getGame(game.getId())).thenReturn(null);
+    when(gameStateManager.getGameState(game.getId())).thenReturn(null);
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
@@ -1066,7 +1066,7 @@ class PartidaServiceTest {
 
     when(partidaRepository.findById(gameId)).thenReturn(Optional.of(game));
     when(jugadorService.getJugadorByEmail(HOST_EMAIL)).thenReturn(Optional.of(requester));
-    when(gameStateManager.getGame(gameId)).thenReturn(gameState);
+    when(gameStateManager.getGameState(gameId)).thenReturn(gameState);
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
@@ -1102,7 +1102,7 @@ class PartidaServiceTest {
 
     when(partidaRepository.findById(gameId)).thenReturn(Optional.of(game));
     when(jugadorService.getJugadorByEmail(HOST_EMAIL)).thenReturn(Optional.of(host));
-    when(gameStateManager.getGame(gameId)).thenReturn(gameState);
+    when(gameStateManager.getGameState(gameId)).thenReturn(gameState);
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
@@ -1178,7 +1178,7 @@ class PartidaServiceTest {
 
     when(partidaRepository.findById(gameId)).thenReturn(Optional.of(game));
     when(jugadorService.getJugadorByEmail(HOST_EMAIL)).thenReturn(Optional.of(host));
-    when(gameStateManager.getGame(gameId)).thenReturn(gameState);
+    when(gameStateManager.getGameState(gameId)).thenReturn(gameState);
     when(gameRules.determineTrickWinner(trick)).thenReturn(trick.getPlays().get(0));
 
     // WHEN
@@ -1253,7 +1253,7 @@ class PartidaServiceTest {
 
     when(partidaRepository.findById(gameId)).thenReturn(Optional.of(game));
     when(jugadorService.getJugadorByEmail(HOST_EMAIL)).thenReturn(Optional.of(host));
-    when(gameStateManager.getGame(gameId)).thenReturn(gameState);
+    when(gameStateManager.getGameState(gameId)).thenReturn(gameState);
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
@@ -1271,7 +1271,7 @@ class PartidaServiceTest {
 
     when(partidaRepository.findById(game.getId())).thenReturn(Optional.of(game));
     when(jugadorService.getJugadorByEmail(HOST_EMAIL)).thenReturn(Optional.of(host));
-    when(gameStateManager.getGame(game.getId())).thenReturn(null);
+    when(gameStateManager.getGameState(game.getId())).thenReturn(null);
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
@@ -1316,7 +1316,7 @@ class PartidaServiceTest {
 
     when(partidaRepository.findById(gameId)).thenReturn(Optional.of(game));
     when(jugadorService.getJugadorByEmail(HOST_EMAIL)).thenReturn(Optional.of(host));
-    when(gameStateManager.getGame(gameId)).thenReturn(gameState);
+    when(gameStateManager.getGameState(gameId)).thenReturn(gameState);
 
     TableStateDTO result = partidaService.getTableState(HOST_EMAIL, gameId);
 
@@ -1368,7 +1368,7 @@ class PartidaServiceTest {
 
     when(partidaRepository.findById(gameId)).thenReturn(Optional.of(game));
     when(jugadorService.getJugadorByEmail(HOST_EMAIL)).thenReturn(Optional.of(host));
-    when(gameStateManager.getGame(gameId)).thenReturn(gameState);
+    when(gameStateManager.getGameState(gameId)).thenReturn(gameState);
 
     TableStateDTO result = partidaService.getTableState(HOST_EMAIL, gameId);
 
@@ -1446,7 +1446,7 @@ class PartidaServiceTest {
 
     when(partidaRepository.findById(gameId)).thenReturn(Optional.of(game));
     when(jugadorService.getJugadorByEmail(HOST_EMAIL)).thenReturn(Optional.of(host));
-    when(gameStateManager.getGame(gameId)).thenReturn(gameState);
+    when(gameStateManager.getGameState(gameId)).thenReturn(gameState);
     when(gameRules.determineTrickWinner(trick)).thenReturn(winningPlay);
 
     TableStateDTO result = partidaService.getTableState(HOST_EMAIL, gameId);

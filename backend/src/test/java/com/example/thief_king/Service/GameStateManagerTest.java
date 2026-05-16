@@ -28,7 +28,7 @@ class GameStateManagerTest {
 
   @BeforeEach
   void setUp() {
-    gameStateManager = new GameStateManager();
+    gameStateManager = new GameStateManager(null);
     tipoCartas = crearTipoCartasCompletas();
     jugadores = List.of(
         new PlayerOnGame(1, "Player1", 0),
@@ -88,23 +88,23 @@ class GameStateManagerTest {
   void obtenerJuegoDevuelveEstadoCreado() {
     gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
 
-    GameState retrieved = gameStateManager.getGame(PARTIDA_ID);
+    GameState retrieved = gameStateManager.getGameState(PARTIDA_ID);
     assertNotNull(retrieved);
     assertEquals(PARTIDA_ID, retrieved.getGameId());
   }
 
   @Test
   void obtenerJuegoDevuelveNullSiNoExiste() {
-    assertNull(gameStateManager.getGame(999L));
+    assertNull(gameStateManager.getGameState(999L));
   }
 
   @Test
   void eliminarJuegoEliminaElEstado() {
     gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
-    assertNotNull(gameStateManager.getGame(PARTIDA_ID));
+    assertNotNull(gameStateManager.getGameState(PARTIDA_ID));
 
     gameStateManager.eliminarJuego(PARTIDA_ID);
-    assertNull(gameStateManager.getGame(PARTIDA_ID));
+    assertNull(gameStateManager.getGameState(PARTIDA_ID));
   }
 
   private List<CardType> crearTipoCartasCompletas() {

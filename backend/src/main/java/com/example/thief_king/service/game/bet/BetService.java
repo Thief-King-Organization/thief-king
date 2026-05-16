@@ -54,12 +54,12 @@ public class BetService {
     gameStateValidator.validateGameInProgress(game);
 
     Player player = playerService.getByEmail(email);
-    GameState gameState = gameStateManager.getGame(gameId);
+    GameState gameState = gameStateManager.getGameState(gameId);
 
     Round currentRound = gameStateValidator.getCurrentRoundOrThrow(gameState);
     gameStateValidator.validateRoundInBettingPhase(currentRound);
 
-    Integer playerIndex = gameService.findPlayerIndex(gameState, player.getId());
+    Integer playerIndex = playerService.findPlayerIndex(gameState, player.getId());
     gameStateValidator.validatePlayerTurn(currentRound, playerIndex);
 
     initializeBetsIfNeeded(currentRound);

@@ -14,6 +14,7 @@ import com.example.thief_king.model.entity.partida.Play;
 import com.example.thief_king.service.game.GameService;
 import com.example.thief_king.service.game.bet.BetService;
 import com.example.thief_king.service.game.play.PlayService;
+import com.example.thief_king.service.game.round.RoundSummaryService;
 
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -31,11 +32,14 @@ public class GameController {
   private final GameService gameService;
   private final BetService betService;
   private final PlayService playService;
+  private final RoundSummaryService roundSummaryService;
 
-  public GameController(GameService gameService, BetService betService, PlayService playService) {
-    this.gameService = gameService;
-    this.betService = betService;
-    this.playService = playService;
+  public GameController(GameService gameService, BetService betService, PlayService playService, 
+    RoundSummaryService roundSummaryService) {
+      this.gameService = gameService;
+      this.betService = betService;
+      this.playService = playService;
+      this.roundSummaryService = roundSummaryService;
   }
 
   @PostMapping
@@ -118,9 +122,8 @@ public class GameController {
 
   @PostMapping("/{id}/next-round")
   public ResponseEntity<Void> nextRound(
-      Authentication authentication,
       @PathVariable Long id) {
-    gameService.nextRound(authentication.getName(), id);
+    gameService.nextRound(id);
     return ResponseEntity.ok().build();
   }
 
@@ -147,5 +150,14 @@ public class GameController {
     
     playService.playCard(authentication.getName(), id, dto.cardId(), dto.gataLadronaMode());
     return ResponseEntity.ok().build();
+  }
+
+  @PostMapping("/{id}/round-summary/ack")
+  public ResponseEntity<Void> acknowledgeRoundSummary(
+      Authentication authentication,
+      @PathVariable Long id
+  ) {
+    roundSummaryService.acknowledgeSummary(authentication.getName(), id);
+    return ResponseEntity.noContent().build();
   }
 }

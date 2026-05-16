@@ -6,14 +6,16 @@ import com.example.thief_king.model.entity.rol.Player;
 import com.example.thief_king.model.enums.GameStateEnum;
 import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.model.enums.ScoringMethod;
-import com.example.thief_king.repository.PartidaRepository;
+import com.example.thief_king.repository.GameRepository;
 import com.example.thief_king.service.game.GameEventPublisher;
 import com.example.thief_king.service.game.GameService;
 import com.example.thief_king.service.game.GameStateManager;
 import com.example.thief_king.service.game.GameStateValidator;
+import com.example.thief_king.service.game.card.CardService;
 import com.example.thief_king.service.game.play.PlayService;
 import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
 import com.example.thief_king.service.game.rules.services.ClassicThiefKingRulesService;
+import com.example.thief_king.service.game.trick.TrickService;
 import com.example.thief_king.service.player.PlayerService;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -39,9 +41,11 @@ class PlayServiceTest {
   @Mock private GameStateManager gameStateManager;
   @Mock private GameEventPublisher gameEventPublisher;
   @Mock private GameStateValidator gameStateValidator;
-  @Mock private PartidaRepository partidaRepository;
+  @Mock private GameRepository partidaRepository;
   @Mock private com.example.thief_king.service.game.score.ScoreService scoreService;
   @Mock private ClassicThiefKingRulesService classicRules;
+  @Mock private TrickService trickService;
+  @Mock private CardService cardService;
 
   private PlayService playService;
   private Map<String, GameRulesInterface> strategies;
@@ -59,8 +63,8 @@ class PlayServiceTest {
         gameStateManager,
         gameEventPublisher,
         gameStateValidator,
-        scoreService,
-        strategies
+        trickService,
+        cardService
     );
   }
 
@@ -83,8 +87,8 @@ class PlayServiceTest {
 
     when(gameService.findById(GAME_ID)).thenReturn(game);
     when(playerService.getByEmail(PLAYER_EMAIL)).thenReturn(player);
-    when(gameStateManager.getGame(GAME_ID)).thenReturn(state);
-    when(gameService.findPlayerIndex(state, PLAYER_ID)).thenReturn(1);
+    when(gameStateManager.getGameState(GAME_ID)).thenReturn(state);
+    when(playerService.findPlayerIndex(state, PLAYER_ID)).thenReturn(1);
 
     doNothing().when(gameStateValidator).validateGameInProgress(game);
     doNothing().when(gameStateValidator).validateRoundInPlayingPhase(round);
@@ -116,8 +120,8 @@ class PlayServiceTest {
 
     when(gameService.findById(GAME_ID)).thenReturn(game);
     when(playerService.getByEmail(PLAYER_EMAIL)).thenReturn(player);
-    when(gameStateManager.getGame(GAME_ID)).thenReturn(state);
-    when(gameService.findPlayerIndex(state, PLAYER_ID)).thenReturn(1);
+    when(gameStateManager.getGameState(GAME_ID)).thenReturn(state);
+    when(playerService.findPlayerIndex(state, PLAYER_ID)).thenReturn(1);
 
     doNothing().when(gameStateValidator).validateGameInProgress(game);
     doNothing().when(gameStateValidator).validateRoundInPlayingPhase(round);
@@ -160,8 +164,8 @@ class PlayServiceTest {
 
     when(gameService.findById(GAME_ID)).thenReturn(game);
     when(playerService.getByEmail(PLAYER_EMAIL)).thenReturn(player);
-    when(gameStateManager.getGame(GAME_ID)).thenReturn(state);
-    when(gameService.findPlayerIndex(state, PLAYER_ID)).thenReturn(1);
+    when(gameStateManager.getGameState(GAME_ID)).thenReturn(state);
+    when(playerService.findPlayerIndex(state, PLAYER_ID)).thenReturn(1);
 
     doNothing().when(gameStateValidator).validateGameInProgress(game);
     doNothing().when(gameStateValidator).validateRoundInPlayingPhase(round);
@@ -199,8 +203,8 @@ class PlayServiceTest {
 
     when(gameService.findById(GAME_ID)).thenReturn(game);
     when(playerService.getByEmail(PLAYER_EMAIL)).thenReturn(player);
-    when(gameStateManager.getGame(GAME_ID)).thenReturn(state);
-    when(gameService.findPlayerIndex(state, PLAYER_ID)).thenReturn(1);
+    when(gameStateManager.getGameState(GAME_ID)).thenReturn(state);
+    when(playerService.findPlayerIndex(state, PLAYER_ID)).thenReturn(1);
 
     doNothing().when(gameStateValidator).validateGameInProgress(game);
     doNothing().when(gameStateValidator).validateRoundInPlayingPhase(round);
@@ -244,8 +248,8 @@ class PlayServiceTest {
 
     when(gameService.findById(GAME_ID)).thenReturn(game);
     when(playerService.getByEmail(PLAYER_EMAIL)).thenReturn(player);
-    when(gameStateManager.getGame(GAME_ID)).thenReturn(state);
-    when(gameService.findPlayerIndex(state, PLAYER_ID)).thenReturn(1);
+    when(gameStateManager.getGameState(GAME_ID)).thenReturn(state);
+    when(playerService.findPlayerIndex(state, PLAYER_ID)).thenReturn(1);
 
     doNothing().when(gameStateValidator).validateGameInProgress(game);
     doNothing().when(gameStateValidator).validateRoundInPlayingPhase(round);
@@ -299,8 +303,8 @@ class PlayServiceTest {
 
     when(gameService.findById(GAME_ID)).thenReturn(game);
     when(playerService.getByEmail(PLAYER_EMAIL)).thenReturn(player);
-    when(gameStateManager.getGame(GAME_ID)).thenReturn(state);
-    when(gameService.findPlayerIndex(state, PLAYER_ID)).thenReturn(1);
+    when(gameStateManager.getGameState(GAME_ID)).thenReturn(state);
+    when(playerService.findPlayerIndex(state, PLAYER_ID)).thenReturn(1);
 
     doNothing().when(gameStateValidator).validateGameInProgress(game);
     doNothing().when(gameStateValidator).validateRoundInPlayingPhase(round);

@@ -63,7 +63,7 @@ class BetServiceTest {
     );
 
     assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
-    verify(gameStateManager, never()).getGame(anyLong());
+    verify(gameStateManager, never()).getGameState(anyLong());
     verify(gameEventPublisher, never()).betUpdate(any());
   }
 
@@ -83,7 +83,7 @@ class BetServiceTest {
     );
 
     assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
-    verify(gameStateManager, never()).getGame(anyLong());
+    verify(gameStateManager, never()).getGameState(anyLong());
   }
 
   @Test
@@ -100,9 +100,9 @@ class BetServiceTest {
 
     when(gameService.findById(GAME_ID)).thenReturn(game);
     when(playerService.getByEmail(PLAYER_EMAIL)).thenReturn(player);
-    when(gameStateManager.getGame(GAME_ID)).thenReturn(gameState);
+    when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
     when(gameStateValidator.getCurrentRoundOrThrow(gameState)).thenReturn(currentRound);
-    when(gameService.findPlayerIndex(gameState, player.getId())).thenThrow(
+    when(playerService.findPlayerIndex(gameState, player.getId())).thenThrow(
         new ResponseStatusException(HttpStatus.NOT_FOUND, "El jugador no pertenece a esta partida")
     );
 
@@ -132,7 +132,7 @@ class BetServiceTest {
 
     when(gameService.findById(GAME_ID)).thenReturn(game);
     when(playerService.getByEmail(PLAYER_EMAIL)).thenReturn(player);
-    when(gameStateManager.getGame(GAME_ID)).thenReturn(gameState);
+    when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
     when(gameStateValidator.getCurrentRoundOrThrow(gameState)).thenReturn(currentRound);
     doThrow(new ResponseStatusException(HttpStatus.CONFLICT, "La ronda no está en fase de apuestas"))
         .when(gameStateValidator).validateRoundInBettingPhase(currentRound);
@@ -163,9 +163,9 @@ class BetServiceTest {
 
     when(gameService.findById(GAME_ID)).thenReturn(game);
     when(playerService.getByEmail(PLAYER_EMAIL)).thenReturn(player);
-    when(gameStateManager.getGame(GAME_ID)).thenReturn(gameState);
+    when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
     when(gameStateValidator.getCurrentRoundOrThrow(gameState)).thenReturn(currentRound);
-    when(gameService.findPlayerIndex(gameState, player.getId())).thenReturn(1);
+    when(playerService.findPlayerIndex(gameState, player.getId())).thenReturn(1);
     doThrow(new ResponseStatusException(HttpStatus.CONFLICT, "No es tu turno"))
         .when(gameStateValidator).validatePlayerTurn(currentRound, 1);
 
@@ -199,9 +199,9 @@ class BetServiceTest {
 
     when(gameService.findById(GAME_ID)).thenReturn(game);
     when(playerService.getByEmail(PLAYER_EMAIL)).thenReturn(player);
-    when(gameStateManager.getGame(GAME_ID)).thenReturn(gameState);
+    when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
     when(gameStateValidator.getCurrentRoundOrThrow(gameState)).thenReturn(currentRound);
-    when(gameService.findPlayerIndex(gameState, player.getId())).thenReturn(1);
+    when(playerService.findPlayerIndex(gameState, player.getId())).thenReturn(1);
 
     ResponseStatusException ex = assertThrows(
         ResponseStatusException.class,
@@ -229,9 +229,9 @@ class BetServiceTest {
 
     when(gameService.findById(GAME_ID)).thenReturn(game);
     when(playerService.getByEmail(PLAYER_EMAIL)).thenReturn(player);
-    when(gameStateManager.getGame(GAME_ID)).thenReturn(gameState);
+    when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
     when(gameStateValidator.getCurrentRoundOrThrow(gameState)).thenReturn(currentRound);
-    when(gameService.findPlayerIndex(gameState, player.getId())).thenReturn(1);
+    when(playerService.findPlayerIndex(gameState, player.getId())).thenReturn(1);
 
     ResponseStatusException ex = assertThrows(
         ResponseStatusException.class,
@@ -267,9 +267,9 @@ class BetServiceTest {
 
     when(gameService.findById(GAME_ID)).thenReturn(game);
     when(playerService.getByEmail(PLAYER_EMAIL)).thenReturn(player);
-    when(gameStateManager.getGame(GAME_ID)).thenReturn(gameState);
+    when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
     when(gameStateValidator.getCurrentRoundOrThrow(gameState)).thenReturn(currentRound);
-    when(gameService.findPlayerIndex(gameState, player.getId())).thenReturn(2);
+    when(playerService.findPlayerIndex(gameState, player.getId())).thenReturn(2);
     when(betService.isLastPlayerToBet(currentRound, 3)).thenReturn(true);
     when(betService.getPreviousBetsTotal(currentRound)).thenReturn(2);
 
@@ -303,9 +303,9 @@ class BetServiceTest {
 
     when(gameService.findById(GAME_ID)).thenReturn(game);
     when(playerService.getByEmail(PLAYER_EMAIL)).thenReturn(player);
-    when(gameStateManager.getGame(GAME_ID)).thenReturn(gameState);
+    when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
     when(gameStateValidator.getCurrentRoundOrThrow(gameState)).thenReturn(currentRound);
-    when(gameService.findPlayerIndex(gameState, player.getId())).thenReturn(1);
+    when(playerService.findPlayerIndex(gameState, player.getId())).thenReturn(1);
     when(betService.areAllBetsDone(currentRound, 3)).thenReturn(true);
 
     betService.makeBet(PLAYER_EMAIL, GAME_ID, dto);
