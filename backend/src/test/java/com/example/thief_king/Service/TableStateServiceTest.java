@@ -111,7 +111,7 @@ class TableStateServiceTest {
     when(gameStateManager.getGame(game.getId())).thenReturn(gameState);
 
     // Player index 0 should see GATA_LADRONA
-    CardType gataType = createCardType("GATA_LADRONA", CardCategory.ESPECIAL, 14);
+    CardType gataType = createCardType("GATA_LADRONA", CardCategory.GATA_LADRONA, 14);
     Card gataCard = createCard(-999, gataType);
     List<Card> gataCards = List.of(gataCard);
 
@@ -119,7 +119,7 @@ class TableStateServiceTest {
         .thenReturn(gataCards);
 
     // Other players get regular cards
-    CardType regularType = createCardType("NEGRO_1", CardCategory.NEGRO, 1);
+    CardType regularType = createCardType("NEGRO_1", CardCategory.NUMERO, 1);
     Card regularCard = createCard(1, regularType);
     when(cardVisibilityPolicy.getVisibleCards(eq(1), any(Hand.class), any(Round.class)))
         .thenReturn(List.of(regularCard));
@@ -165,7 +165,7 @@ class TableStateServiceTest {
     when(gameStateManager.getGame(game.getId())).thenReturn(gameState);
 
     // Player index 1 should see VIUDA_NEGRA_1
-    CardType widow1Type = createCardType("VIUDA_NEGRA_1", CardCategory.ESPECIAL, 14);
+    CardType widow1Type = createCardType("VIUDA_NEGRA_1", CardCategory.VIUDA_NEGRA, 14);
     Card widow1Card = createCard(-999, widow1Type);
     List<Card> widow1Cards = List.of(widow1Card);
 
@@ -211,7 +211,7 @@ class TableStateServiceTest {
     when(gameStateManager.getGame(game.getId())).thenReturn(gameState);
 
     // Player index 2 should see VIUDA_NEGRA_2
-    CardType widow2Type = createCardType("VIUDA_NEGRA_2", CardCategory.ESPECIAL, 14);
+    CardType widow2Type = createCardType("VIUDA_NEGRA_2", CardCategory.VIUDA_NEGRA, 14);
     Card widow2Card = createCard(-999, widow2Type);
     List<Card> widow2Cards = List.of(widow2Card);
 
@@ -288,7 +288,7 @@ class TableStateServiceTest {
     Hand hand = new Hand();
     hand.setPlayerIndex(playerIndex);
     List<Card> cards = new ArrayList<>();
-    CardType type = createCardType("NEGRO_" + playerIndex, CardCategory.NEGRO, 1);
+    CardType type = createCardType("NEGRO_" + playerIndex, CardCategory.NUMERO, 1);
     cards.add(createCard(playerIndex * 10 + 1, type));
     cards.add(createCard(playerIndex * 10 + 2, type));
     cards.add(createCard(playerIndex * 10 + 3, type));
@@ -304,14 +304,14 @@ class TableStateServiceTest {
     CardType type = new CardType();
     type.setId(id);
     type.setCategory(category);
-    type.setSuit(Suit.ESPADAS);
+    type.setSuit(Suit.NEGRO);
     type.setNumber(number);
     type.setDescription("Test card " + id);
     return type;
   }
 
   private List<Card> createTestCards(String prefix) {
-    CardType type = createCardType(prefix + "_1", CardCategory.NEGRO, 1);
+    CardType type = createCardType(prefix + "_1", CardCategory.NUMERO, 1);
     return List.of(createCard(1, type), createCard(2, type), createCard(3, type));
   }
 }

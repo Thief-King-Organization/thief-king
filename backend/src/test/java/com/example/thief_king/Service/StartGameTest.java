@@ -10,6 +10,8 @@ import com.example.thief_king.model.entity.rol.Player;
 import com.example.thief_king.model.enums.GameStateEnum;
 import com.example.thief_king.repository.GameRepository;
 import com.example.thief_king.repository.CardTypeRepository;
+import com.example.thief_king.service.game.ScoreService;
+import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -53,6 +55,18 @@ class StartGameTest {
 
   @Mock
   private CardTypeRepository cardTypeRepository;
+
+  @Mock
+  private GameRulesInterface gameRules;
+
+  @Mock
+  private ScoreService scoreService;
+
+  @Mock
+  private TableStateService tableStateService;
+
+  @Mock
+  private GameStateMapper gameStateMapper;
 
   @InjectMocks
   private GameService gameService;
@@ -191,10 +205,10 @@ class StartGameTest {
 
   private Game crearPartida(Player anfitrion, Integer maxJugadores, boolean esPrivada, GameStateEnum lobby) {
     Game partida = Game.builder()
-        .maxJugadores(maxJugadores)
-        .esPrivada(esPrivada)
-        .estado(lobby)
-        .anfitrion(anfitrion)
+        .maxPlayers(maxJugadores)
+        .isPrivate(esPrivada)
+        .state(lobby)
+        .host(anfitrion)
         .build();
     partida.setId(PARTIDA_ID);
     return partida;
