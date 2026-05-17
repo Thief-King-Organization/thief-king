@@ -205,7 +205,7 @@ export async function acknowledgeRoundSummary(gameId: number): Promise<void> {
 export async function getFinalRanking(gameId: number): Promise<FinalRankingDTO> {
     const token = localStorage.getItem("token");
 
-    const response = await fetch(`http://localhost:8080/api/games/${gameId}/final-ranking`, {
+    const response = await fetch(`http://localhost:8080/api/games/${gameId}/ranking`, {
         method: "GET",
         headers: {
             "Content-Type": "application/json",

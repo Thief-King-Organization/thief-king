@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getFinalRanking, type RoundScoreDTO } from "../../services/game";
 import "../../styles/game-ranking.css";
 
-const PODIUM_REVEAL_DELAY = 900;
+const REVEAL_DELAY = 900;
 
 export default function GameRanking() {
   const { gameId } = useParams();
@@ -12,132 +12,124 @@ export default function GameRanking() {
 
   const [ranking, setRanking] = useState<RoundScoreDTO[]>([]);
   const [loading, setLoading] = useState(true);
-  const [revealedPlaces, setRevealedPlaces] = useState<number[]>([]);
+  const [revealed, setRevealed] = useState<number[]>([]);
 
+  // 1. Carga de datos (Solo un useEffect para esto)
   useEffect(() => {
     async function loadRanking() {
       try {
         const data = await getFinalRanking(numericGameId);
+        console.log("Ranking final recibido:", data);
         setRanking(data.finalScores);
+      } catch (error) {
+        console.error("Error cargando ranking final:", error);
       } finally {
         setLoading(false);
       }
     }
-
     void loadRanking();
   }, [numericGameId]);
 
-  const podiumPlayers = useMemo(() => ranking.slice(0, 3), [ranking]);
-  const otherPlayers = useMemo(() => ranking.slice(3), [ranking]);
-
+  // 2. Animación de revelado
   useEffect(() => {
-    if (podiumPlayers.length === 0) {
-      return;
-    }
+    if (ranking.length === 0) return;
 
-    const revealOrder = [3, 2, 1].filter((place) => place <= podiumPlayers.length);
-    const timers = revealOrder.map((place, index) =>
+    const order = [3, 2, 1, 4];
+    const timers = order.map((place, index) =>
       window.setTimeout(() => {
-        setRevealedPlaces((current) => [...current, place]);
-      }, index * PODIUM_REVEAL_DELAY)
+        setRevealed((current) => [...current, place]);
+      }, index * REVEAL_DELAY)
     );
 
-    return () => {
-      timers.forEach(window.clearTimeout);
-    };
-  }, [podiumPlayers.length]);
+    return () => timers.forEach(window.clearTimeout);
+  }, [ranking.length]);
+
+  const safeRanking = Array.isArray(ranking) ? ranking : [];
+  const first = safeRanking[0];
+  const second = safeRanking[1];
+  const third = safeRanking[2];
+  const rest = safeRanking.slice(3);
 
   if (loading) {
     return (
       <main className="ranking-page">
-        <div className="ranking-loading">Preparando el ranking final...</div>
+        <p className="ranking-loading">Preparando el ranking final...</p>
       </main>
     );
   }
 
   return (
     <main className="ranking-page">
-      <section className="ranking-hero">
-        <span className="ranking-kicker">Partida finalizada</span>
-        <h1>Ranking final</h1>
-        <p>La tripulación ya ha contado el botín. Este es el resultado final.</p>
+      <h1 className="ranking-title">Top de ladrones</h1>
+
+      {safeRanking.length === 0 && (
+        <p className="ranking-empty">
+          No se han recibido datos del ranking final.
+        </p>
+      )}
+
+      <section className="ranking-top" aria-label="Podio final">
+        <div className="ranking-first-slot">
+          {first && (
+            <TopPlayer player={first} position={1} revealed={revealed.includes(1)} />
+          )}
+        </div>
+
+        <div className="ranking-second-slot">
+          {second && (
+            <TopPlayer player={second} position={2} revealed={revealed.includes(2)} />
+          )}
+        </div>
+
+        <div className="ranking-third-slot">
+          {third && (
+            <TopPlayer player={third} position={3} revealed={revealed.includes(3)} />
+          )}
+        </div>
       </section>
 
-      <section className="podium-section" aria-label="Podio final">
-        {podiumPlayers[1] && (
-          <PodiumCard
-            player={podiumPlayers[1]}
-            place={2}
-            revealed={revealedPlaces.includes(2)}
-          />
-        )}
-
-        {podiumPlayers[0] && (
-          <PodiumCard
-            player={podiumPlayers[0]}
-            place={1}
-            revealed={revealedPlaces.includes(1)}
-          />
-        )}
-
-        {podiumPlayers[2] && (
-          <PodiumCard
-            player={podiumPlayers[2]}
-            place={3}
-            revealed={revealedPlaces.includes(3)}
-          />
-        )}
-      </section>
-
-      {otherPlayers.length > 0 && (
-        <section className="ranking-list-section">
-          <h2>Resto de participantes</h2>
-
-          <ol className="ranking-list" start={4}>
-            {otherPlayers.map((player, index) => (
-              <li key={player.alias} className="ranking-list-item">
-                <span className="ranking-list-position">#{index + 4}</span>
-                <span className="ranking-list-name">{player.alias}</span>
-                <span className="ranking-list-score">{player.accumulatedScore} pts</span>
-              </li>
-            ))}
-          </ol>
+      {rest.length > 0 && (
+        <section
+          className={`ranking-rest ${revealed.includes(4) ? "ranking-rest--revealed" : ""}`}
+          aria-label="Resto de jugadores"
+        >
+          {rest.map((player, index) => (
+            <div key={player.alias} className="ranking-rest-row">
+              <span className="ranking-rest-position">{index + 4}.</span>
+              <span className="ranking-rest-name">{player.alias}</span>
+              <span className="ranking-rest-score">{player.accumulatedScore} pts</span>
+            </div>
+          ))}
         </section>
       )}
 
-      <div className="ranking-actions">
-        <button
-          type="button"
-          className="ranking-action-button"
-          onClick={() => navigate("/home")}
-        >
-          Volver al inicio
-        </button>
-      </div>
+      <button
+        type="button"
+        className="ranking-home-button"
+        onClick={() => navigate("/home", { replace: true })}
+      >
+        Volver al inicio
+      </button>
     </main>
   );
 }
 
-type PodiumCardProps = {
+type TopPlayerProps = {
   player: RoundScoreDTO;
-  place: 1 | 2 | 3;
+  position: 1 | 2 | 3;
   revealed: boolean;
 };
 
-function PodiumCard({ player, place, revealed }: PodiumCardProps) {
+function TopPlayer({ player, position, revealed }: TopPlayerProps) {
   return (
-    <article className={`podium-card podium-card--${place} ${revealed ? "podium-card--revealed" : ""}`}>
-      <div className="podium-medal">{place}</div>
-
-      <div className="podium-player">
-        <span className="podium-player-name">{player.alias}</span>
-        <span className="podium-player-score">{player.accumulatedScore} pts</span>
+    <article className={`top-player top-player--${position} ${revealed ? "top-player--revealed" : ""}`}>
+      <div className="top-player-avatar">
+        <span>{position}</span>
       </div>
 
-      <div className="podium-details">
-        <span>Apuesta: {player.bet}</span>
-        <span>Bazas: {player.wonTricks}</span>
-        <span>Última ronda: {player.roundTotalPoints} pts</span>
+      <div className="top-player-info">
+        <span className="top-player-name">{player.alias}</span>
+        <span className="top-player-score">{player.accumulatedScore} pts</span>
       </div>
     </article>
   );
