@@ -28,7 +28,7 @@ class GameStateManagerTest {
 
   @BeforeEach
   void setUp() {
-    gameStateManager = new GameStateManager(null);
+    gameStateManager = new GameStateManager(null, null, null);
     tipoCartas = crearTipoCartasCompletas();
     jugadores = List.of(
         new PlayerOnGame(1, "Player1", 0),

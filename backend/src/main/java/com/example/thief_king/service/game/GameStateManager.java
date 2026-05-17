@@ -3,7 +3,9 @@ package com.example.thief_king.service.game;
 import com.example.thief_king.model.dto.game.RoundScoreDTO;
 import com.example.thief_king.model.entity.partida.*;
 import com.example.thief_king.model.entity.records.PlayerOnGame;
+import com.example.thief_king.model.enums.GameStateEnum;
 import com.example.thief_king.model.enums.RoundPhase;
+import com.example.thief_king.repository.GameRepository;
 import com.example.thief_king.service.game.round.RoundFactory;
 
 import org.springframework.http.HttpStatus;
@@ -18,9 +20,13 @@ public class GameStateManager {
 
   private final ConcurrentHashMap<Long, GameState> activeGames = new ConcurrentHashMap<>();
   private final RoundFactory roundFactory;
+  private final GameRepository gameRepository;
+  private final GameEventPublisher gameEventPublisher;
   
-  public GameStateManager(RoundFactory roundFactory) {
+  public GameStateManager(RoundFactory roundFactory, GameRepository gameRepository, GameEventPublisher gameEventPublisher) {
     this.roundFactory = roundFactory;
+    this.gameRepository = gameRepository;
+    this.gameEventPublisher = gameEventPublisher;
   }
   public GameState createGame(Long partidaId, List<PlayerOnGame> jugadores, List<CardType> tipoCartas) {
     Deck mazo = Deck.crearMazoCompleto(tipoCartas);
@@ -75,6 +81,13 @@ public class GameStateManager {
       }).toList();
 
     gameState.setPlayers(updatedPlayers);
+  }
+
+  public void finishGame(Game game, GameState gameState) {
+    game.setEstado(GameStateEnum.FINALIZADA);
+    gameRepository.save(game);
+
+    gameEventPublisher.roundPhase(game.getId(), gameState.getCurrentRound().getRoundNumber(), "GAME_FINISHED");
   }
 
 }

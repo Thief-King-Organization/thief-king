@@ -8,6 +8,8 @@ import { PATHS } from './routes/paths.ts';
 import Lobby from './pages/game/Lobby.tsx';
 import Game from './pages/game/Game.tsx';
 import Games from './pages/Games.tsx';
+import GameRanking from './pages/game/GameRanking.tsx';
+
 function App() {
   return (
       <Routes>
@@ -21,6 +23,7 @@ function App() {
           <Route path={PATHS.LOBBY} element={<Lobby />} />
           <Route path={PATHS.GAMES} element={<Games />} />
           <Route path={PATHS.GAME} element={<Game />} />
+          <Route path={PATHS.RANKING} element={<GameRanking />} />
         </Route>
       </Routes>
   );

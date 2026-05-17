@@ -6,6 +6,7 @@ import com.example.thief_king.model.dto.JoinGameResponse;
 import com.example.thief_king.model.dto.LobbyDTO;
 import com.example.thief_king.model.dto.PublicGameDTO;
 import com.example.thief_king.model.dto.game.BetDTO;
+import com.example.thief_king.model.dto.game.FinalRankingDTO;
 import com.example.thief_king.model.dto.game.HandDTO;
 import com.example.thief_king.model.dto.game.PlayCardDTO;
 import com.example.thief_king.model.dto.game.TableStateDTO;
@@ -159,5 +160,13 @@ public class GameController {
   ) {
     roundSummaryService.acknowledgeSummary(authentication.getName(), id);
     return ResponseEntity.noContent().build();
+  }
+
+  @GetMapping("/{id}/ranking")
+  public ResponseEntity<FinalRankingDTO> getFinalRanking(
+      Authentication authentication,
+      @PathVariable Long id
+    ) {
+      return ResponseEntity.ok(gameService.getFinalRanking(authentication.getName(), id));
   }
 }

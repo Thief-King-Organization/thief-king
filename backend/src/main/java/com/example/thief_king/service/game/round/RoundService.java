@@ -61,8 +61,12 @@ public class RoundService {
 
     validateCanAdvanceToNextRound(game, currentRound);
 
-    calculateAndApplyScores(game, gameState, currentRound);
+    List<RoundScoreDTO> roundScores = calculateAndApplyScores(game, gameState, currentRound);
 
+    if (currentRound.getRoundNumber() >= 3) {
+      gameStateManager.finishGame(game, gameState);
+      return;
+    }
     Round nextRound = createNextRound(gameState, currentRound);
 
     updateGameState(gameId, nextRound);
@@ -88,10 +92,6 @@ public class RoundService {
 
     if (currentRound.getRoundPhase() != RoundPhase.PUNTUACION) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "La ronda todavía no está en fase de puntuación");
-    }
-
-    if (currentRound.getRoundNumber() >= 10) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "La partida ya ha alcanzado la última ronda");
     }
   }
 

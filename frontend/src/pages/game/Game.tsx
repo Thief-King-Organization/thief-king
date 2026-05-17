@@ -1,5 +1,5 @@
-import { useParams } from "react-router-dom";
-import { useMemo, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
 import { useGame } from "../../hooks/game/useGame";
 import "../../styles/game.css";
 import { getPolygonSeatPositions } from "../../utils/game";
@@ -21,6 +21,7 @@ export default function Game() {
     loading,
     uiPhase,
     roundScores,
+    gameFinished,
     submittingBet,
     makeBetAction,
     betEvent,
@@ -64,12 +65,16 @@ export default function Game() {
   const isBettingPhase = tableState?.faseRonda === "APUESTAS";
   const isBlockingUiPhase = uiPhase === "SHUFFLING" || uiPhase === "HAND_PREVIEW" || uiPhase === "SCORE_SUMMARY";
 
-  const showShuffleOverlay = uiPhase === "SHUFFLING";
   const showHandPreviewOverlay = uiPhase === "HAND_PREVIEW";
   const showBettingModal = isBettingPhase && !isBlockingUiPhase;
   const showScoreSummary = uiPhase === "SCORE_SUMMARY" && roundScores && roundScores.length > 0;
 
   const isMyTurn = Boolean(isBettingPhase && me?.esTurno && me.apuesta === null);
+
+  const navigate = useNavigate();
+  
+  const MAX_ROUNDS = 3;
+  const isFinalRound = tableState?.ronda === MAX_ROUNDS;
 
   const {
     selectedBet,
@@ -142,6 +147,12 @@ export default function Game() {
     selectCard(droppedCard);
   };
 
+  useEffect(() => {
+    if (gameFinished) {
+      navigate(`/game/${numericGameId}/ranking`, { replace: true });
+    }
+  }, [gameFinished, navigate, numericGameId]);
+
   if (loading || !tableState) {
     return (
       <div className="game-loading-container">
@@ -159,29 +170,19 @@ export default function Game() {
         </div>
       )}
 
-      {showShuffleOverlay && (
-        <div className="phase-overlay">
-          <div className="phase-overlay-card">
-            <span className="phase-overlay-kicker">Nueva ronda</span>
-            <h2>Barajando las cartas...</h2>
-            <p>La tripulación reparte el destino de esta mano.</p>
-          </div>
-        </div>
-      )}
-
       {showHandPreviewOverlay && (
         <div className="phase-overlay">
           <div className="phase-overlay-card">
-            <span className="phase-overlay-kicker">Tu mano</span>
-            <h2>Revisa tus cartas</h2>
-            <p>Observa bien tu mano antes de decidir la apuesta.</p>
+            <span className="phase-overlay-kicker">¡Barajando!</span>
+            <h2>Prepárate para apostar</h2>
+            <p>Observa bien tu mano antes de decidir la apuesta</p>
           </div>
         </div>
       )}
 
       <div className="round-info">
-        <div className="round-badge">
-          Ronda {tableState?.ronda} {tableState?.faseRonda === "JUEGO" &&
+        <div className={`round-badge ${isFinalRound ? "round-badge--final" : ""}`}>
+          Ronda {tableState?.ronda}/{MAX_ROUNDS} {tableState?.faseRonda === "JUEGO" &&
             tableState?.bazaActual !== null &&
             tableState?.bazaActual !== undefined && (
               <span className="trick-badge-inline">

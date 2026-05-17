@@ -75,6 +75,33 @@
   box-shadow: var(--tk-glow-gold);
 }
 
+.round-badge--final {
+  border-color: #ff4d4d;
+  color: #ffdfdf;
+  background:
+    linear-gradient(180deg, rgba(95, 12, 12, 0.92), rgba(36, 5, 5, 0.95));
+  box-shadow:
+    0 0 16px rgba(255, 77, 77, 0.35),
+    inset 0 0 18px rgba(255, 77, 77, 0.16);
+  animation: finalRoundPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes finalRoundPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 16px rgba(255, 77, 77, 0.35),
+      inset 0 0 18px rgba(255, 77, 77, 0.16);
+  }
+
+  50% {
+    transform: scale(1.035);
+    box-shadow:
+      0 0 26px rgba(255, 77, 77, 0.55),
+      inset 0 0 24px rgba(255, 77, 77, 0.24);
+  }
+}
+
 .trick-badge-text {
   font-family: 'Pirata One', cursive;
   color: var(--tk-gold-bright);
@@ -1225,6 +1252,36 @@
   outline: 2px solid var(--tk-gold-bright);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+.score-summary-overlay--enter {
+  animation: scoreOverlayFade 0.25s ease-out both;
+}
+
+.score-summary-panel--enter {
+  animation: scoreSummaryEnter 0.45s ease-out both;
+}
+
+@keyframes scoreOverlayFade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scoreSummaryEnter {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 /* Updated grid: Jugador | Apuesta | Bazas | Puntos | Bonus Cartas | Bonus Ronda | Total */

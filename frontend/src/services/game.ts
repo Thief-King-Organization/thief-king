@@ -16,7 +16,7 @@ export type HandDTO = {
 export type RoundEventDTO = {
     gameId: number;
     ronda: number;
-    fase: "SHUFFLING" | "DEALT" | "BETS" | "GAMEPLAY" | "SCORE_SUMMARY";
+    fase: "SHUFFLING" | "DEALT" | "BETS" | "GAMEPLAY" | "SCORE_SUMMARY" | "GAME_FINISHED";
 };
 
 export type BetDTO = {
@@ -78,6 +78,11 @@ export type RoundScoreDTO = {
   roundTotalPoints: number;
   accumulatedScore: number;
   isWinner: boolean;
+};
+
+export type FinalRankingDTO = {
+  gameId: number;
+  finalScores: RoundScoreDTO[];
 };
 
 export async function getMyHand(gameId: number): Promise<HandDTO> {
@@ -195,4 +200,22 @@ export async function acknowledgeRoundSummary(gameId: number): Promise<void> {
 
         throw new Error(message);
     }
+}
+
+export async function getFinalRanking(gameId: number): Promise<FinalRankingDTO> {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(`http://localhost:8080/api/games/${gameId}/final-ranking`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+        },
+    });
+
+    if (!response.ok) {
+        throw new Error("No se pudo obtener el ranking final");
+    }
+
+    return response.json();
 }

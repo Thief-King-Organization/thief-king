@@ -3,7 +3,7 @@ import { createStompClient } from "../../realtime/stompClient";
 import { makeBet, getTableState, acknowledgeRoundSummary, type RoundEventDTO, type TableStateDTO, 
   type BetUpdateEventDTO, playCard, type GataLadronaMode, type RoundScoreDTO } from "../../services/game";
 
-type UiPhase = "IDLE" | "SHUFFLING" | "HAND_PREVIEW" | "BETTING" | "GAMEPLAY" | "SCORE_SUMMARY";
+type UiPhase = "IDLE" | "SHUFFLING" | "HAND_PREVIEW" | "BETTING" | "GAMEPLAY" | "SCORE_SUMMARY" | "GAME_FINISHED";
 
 export function useGame(gameId: number) {
   const [tableState, setTableState] = useState<TableStateDTO | null>(null);
@@ -13,6 +13,7 @@ export function useGame(gameId: number) {
   const [betEvent, setBetEvent] = useState<BetUpdateEventDTO | null>(null);
   const [uiPhase, setUiPhase] = useState<UiPhase>("IDLE");
   const [roundScores, setRoundScores] = useState<RoundScoreDTO[] | null>(null);
+  const [gameFinished, setGameFinished] = useState(false);
 
   const previewTimeoutRef = useRef<number | null>(null);
   const scoreSummaryTimeoutRef = useRef<number | null>(null);
@@ -50,7 +51,7 @@ export function useGame(gameId: number) {
     try {
       await acknowledgeRoundSummary(gameId);
     } catch {
-      // Si el backend ya avanzó, no se rompe na
+      // Si el backend ya avanzó, no se rompe nada
     }
   }, [gameId]);
 
@@ -108,7 +109,12 @@ export function useGame(gameId: number) {
         setRoundEvent(event);
 
         clearTimers();
-
+        if (event.fase === "GAME_FINISHED") {
+          setGameFinished(true);
+          setUiPhase("IDLE");
+          setRoundScores(null);
+          return;
+        }
         if (event.fase === "SHUFFLING") {
           setUiPhase("SHUFFLING");
           return;
@@ -196,6 +202,7 @@ export function useGame(gameId: number) {
     betEvent,
     uiPhase,
     roundScores,
+    gameFinished,
     submittingBet,
     makeBetAction,
     submittingPlayCard,
