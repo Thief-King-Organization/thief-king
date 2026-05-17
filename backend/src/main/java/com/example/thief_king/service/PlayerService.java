@@ -46,9 +46,9 @@ public class PlayerService {
     }
 
     @Transactional
-    public void save(Player jugador) {
+    public void save(Player player) {
         try {
-            playerRepository.save(jugador);
+            playerRepository.save(player);
         } catch (Exception e) {
             throw new ResponseStatusException(CONFLICT, "Error saving user", e);
         }
@@ -92,12 +92,12 @@ public class PlayerService {
 
     @Transactional(readOnly = true)
     public ProfileResponseDTO getProfileByEmail(String email) {
-        Player jugador = playerRepository.findByEmail(email)
+        Player player = playerRepository.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Ladrón no encontrado"
                 ));
 
-        return playerMapper.toProfileResponse(jugador);
+        return playerMapper.toProfileResponse(player);
     }
 
     @Transactional(readOnly = true)
@@ -120,29 +120,29 @@ public class PlayerService {
 
     @Transactional
     public ProfileResponseDTO updateProfile(String emailActual, UpdateProfileRequestDTO request) {
-        Player jugador = playerRepository.findByEmail(emailActual)
+        Player player = playerRepository.findByEmail(emailActual)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
 
-        if (request.email() != null && !request.email().equals(jugador.getEmail())) {
-            if (playerRepository.existsByEmailAndIdNot(request.email(), jugador.getId())) {
+        if (request.email() != null && !request.email().equals(player.getEmail())) {
+            if (playerRepository.existsByEmailAndIdNot(request.email(), player.getId())) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "El email ya está en uso por otro usuario.");
             }
-            jugador.setEmail(request.email());
+            player.setEmail(request.email());
         }
 
-        if (request.alias() != null && !request.alias().equals(jugador.getAlias())) {
-            if (playerRepository.existsByAliasAndIdNot(request.alias(), jugador.getId())) {
+        if (request.alias() != null && !request.alias().equals(player.getAlias())) {
+            if (playerRepository.existsByAliasAndIdNot(request.alias(), player.getId())) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "El alias ya está en uso por otro usuario.");
             }
-            jugador.setAlias(request.alias());
+            player.setAlias(request.alias());
         }
 
-        if (request.name() != null) jugador.setName(request.name());
-        if (request.surname() != null) jugador.setSurname(request.surname());
+        if (request.name() != null) player.setName(request.name());
+        if (request.surname() != null) player.setSurname(request.surname());
 
-        playerRepository.save(jugador);
+        playerRepository.save(player);
         
-        return playerMapper.toProfileResponse(jugador);
+        return playerMapper.toProfileResponse(player);
     }
 
     @Transactional
@@ -151,21 +151,21 @@ public class PlayerService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Las contraseñas no coinciden.");
         }
 
-        Player jugador = playerRepository.findByEmail(email)
+        Player player = playerRepository.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado."));
 
-        if (!passwordEncoder.matches(request.oldPassword(), jugador.getPassword())) {
+        if (!passwordEncoder.matches(request.oldPassword(), player.getPassword())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "La contraseña actual es incorrecta.");
         }
 
-        jugador.setPassword(passwordEncoder.encode(request.newPassword()));
-        playerRepository.save(jugador);
+        player.setPassword(passwordEncoder.encode(request.newPassword()));
+        playerRepository.save(player);
     }
 
     @Transactional
     public void deleteByEmail(String email) {
-        Player jugador = playerRepository.findByEmail(email)
+        Player player = playerRepository.findByEmail(email)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
-        playerRepository.delete(jugador);
+        playerRepository.delete(player);
     }
 }

@@ -15,19 +15,19 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class Deck {
   private List<Card> cards;
 
-  public static Deck createFullDeck(List<CardType> tipoCartas) {
+  public static Deck createFullDeck(List<CardType> cardTypes) {
     AtomicInteger idCounter = new AtomicInteger(1);
-    List<Card> cartas = new ArrayList<>();
-    for (CardType tipo : tipoCartas) {
-      cartas.add(Card.builder()
+    List<Card> cards = new ArrayList<>();
+    for (CardType cardType : cardTypes) {
+      cards.add(Card.builder()
           .id(idCounter.getAndIncrement())
-          .cardType(tipo)
+          .cardType(cardType)
           .build());
     }
-    Deck mazo = new Deck();
-    mazo.setCards(cartas);
-    mazo.shuffle();
-    return mazo;
+    Deck deck = new Deck();
+    deck.setCards(cards);
+    deck.shuffle();
+    return deck;
   }
 
   public void shuffle() {

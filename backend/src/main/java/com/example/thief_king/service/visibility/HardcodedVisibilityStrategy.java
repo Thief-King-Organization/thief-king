@@ -16,10 +16,10 @@ import java.util.List;
 @Service
 public class HardcodedVisibilityStrategy implements CardVisibilityPolicy {
 
-    private final CardTypeRepository tipoCartaRepository;
+    private final CardTypeRepository cardTypeRepository;
 
-    public HardcodedVisibilityStrategy(CardTypeRepository tipoCartaRepository) {
-        this.tipoCartaRepository = tipoCartaRepository;
+    public HardcodedVisibilityStrategy(CardTypeRepository cardTypeRepository) {
+        this.cardTypeRepository = cardTypeRepository;
     }
 
     @Override
@@ -31,7 +31,7 @@ public class HardcodedVisibilityStrategy implements CardVisibilityPolicy {
         List<Card> visibleCards = new ArrayList<>(hand.getCards());
 
         if (playerIndex == 0 && visibleCards != null && !visibleCards.isEmpty()) {
-            CardType gata = tipoCartaRepository.findById("GATA_LADRONA")
+            CardType gata = cardTypeRepository.findById("GATA_LADRONA")
                 .orElseThrow(() -> new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
                     "No existe el tipo de carta NEGRO_14"
@@ -47,7 +47,7 @@ public class HardcodedVisibilityStrategy implements CardVisibilityPolicy {
         }
 
         if (playerIndex == 1 && visibleCards != null && !visibleCards.isEmpty()) {
-            CardType widow1 = tipoCartaRepository.findById("VIUDA_NEGRA_1")
+            CardType widow1 = cardTypeRepository.findById("VIUDA_NEGRA_1")
                 .orElseThrow(() -> new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
                     "No existe el tipo de carta VIUDA_NEGRA_1"
@@ -63,7 +63,7 @@ public class HardcodedVisibilityStrategy implements CardVisibilityPolicy {
         }
 
         if (playerIndex == 2 && visibleCards != null && !visibleCards.isEmpty()) {
-            CardType gata = tipoCartaRepository.findById("VIUDA_NEGRA_2")
+            CardType gata = cardTypeRepository.findById("VIUDA_NEGRA_2")
                 .orElseThrow(() -> new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
                     "No existe el tipo de carta NEGRO_14"

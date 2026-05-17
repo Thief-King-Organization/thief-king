@@ -8,14 +8,14 @@ import com.example.thief_king.model.entity.rol.Player;
 @Component
 public class PlayerMapper {
     
-    public ProfileResponseDTO toProfileResponse(Player jugador) {
-        if (jugador == null) return null;
+    public ProfileResponseDTO toProfileResponse(Player player) {
+        if (player == null) return null;
         return new ProfileResponseDTO(
-            jugador.getId(),
-            jugador.getName(),
-            jugador.getSurname(),
-            jugador.getEmail(),
-            jugador.getAlias()
+            player.getId(),
+            player.getName(),
+            player.getSurname(),
+            player.getEmail(),
+            player.getAlias()
         );
     }
 }

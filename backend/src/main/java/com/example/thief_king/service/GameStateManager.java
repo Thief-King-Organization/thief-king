@@ -16,34 +16,34 @@ public class GameStateManager {
 
   private final ConcurrentHashMap<Long, GameState> activeGames = new ConcurrentHashMap<>();
 
-  public GameState createGame(Long partidaId, List<PlayerOnGame> jugadores, List<CardType> tipoCartas) {
-    Deck mazo = Deck.createFullDeck(tipoCartas);
+  public GameState createGame(Long gameId, List<PlayerOnGame> players, List<CardType> cardTypes) {
+    Deck deck = Deck.createFullDeck(cardTypes);
 
-    int numeroRonda = 1;
-    Round ronda = createRound(numeroRonda, jugadores.size(), mazo);
+    int roundNumber = 1;
+    Round round = createRound(roundNumber, players.size(), deck);
 
-    GameState estado = GameState.builder()
-        .gameId(partidaId)
-        .players(jugadores)
-        .deck(mazo)
-        .currentRound(ronda)
-        .roundNumber(numeroRonda)
+    GameState gameState = GameState.builder()
+        .gameId(gameId)
+        .players(players)
+        .deck(deck)
+        .currentRound(round)
+        .roundNumber(roundNumber)
         .build();
 
-    activeGames.put(partidaId, estado);
-    return estado;
+    activeGames.put(gameId, gameState);
+    return gameState;
   }
 
-  public GameState getGame(Long partidaId) {
-    GameState game = activeGames.get(partidaId);
+  public GameState getGame(Long gameId) {
+    GameState game = activeGames.get(gameId);
     if (game == null){
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error al obtener el estado del juego");
     }
     return game;
   }
 
-  public void deleteGame(Long partidaId) {
-    activeGames.remove(partidaId);
+  public void deleteGame(Long gameId) {
+    activeGames.remove(gameId);
   }
 
   private Round createRound(int roundNumber, int numPlayers, Deck deck) {
@@ -76,26 +76,26 @@ public class GameStateManager {
       .build();
 }
 
-  public GameState advanceRound(Long partidaId) {
-    GameState estadoJuego = activeGames.get(partidaId);
+  public GameState advanceRound(Long gameId) {
+    GameState gameState = activeGames.get(gameId);
 
-    if (estadoJuego == null) {
-      throw new IllegalArgumentException("No existe un juego activo para la partida " + partidaId);
+    if (gameState == null) {
+      throw new IllegalArgumentException("No existe un juego activo para la partida " + gameId);
     }
 
-    int siguienteRonda = estadoJuego.getRoundNumber() + 1;
-    int numeroJugadores = estadoJuego.getPlayers().size();
+    int nextRound = gameState.getRoundNumber() + 1;
+    int numPlayers = gameState.getPlayers().size();
 
-    Round nuevaRonda = createRound(
-        siguienteRonda,
-        numeroJugadores,
-        estadoJuego.getDeck()
+    Round newRound = createRound(
+        nextRound,
+        numPlayers,
+        gameState.getDeck()
     );
 
-    estadoJuego.setRoundNumber(siguienteRonda);
-    estadoJuego.setCurrentRound(nuevaRonda);
+    gameState.setRoundNumber(nextRound);
+    gameState.setCurrentRound(newRound);
 
-    return estadoJuego;
+    return gameState;
   }
 
   public boolean areAllBetsDone(Round round, int numPlayers) {

@@ -14,46 +14,46 @@ import com.example.thief_king.model.enums.ScoringMethod;
 @Component
 public class GameMapper {
 
-    public PublicGameDTO toPublicGameDTO(Game partida) {
-        if (partida == null) return null;
+    public PublicGameDTO toPublicGameDTO(Game game) {
+        if (game == null) return null;
         return new PublicGameDTO(
-            partida.getId(),
-            partida.getMaxPlayers(),
-            partida.getParticipations().size(),
-            partida.getHost().getAlias(),
-            partida.getScoringMethod() != null ? partida.getScoringMethod() : ScoringMethod.CLASSIC
+            game.getId(),
+            game.getMaxPlayers(),
+            game.getParticipations().size(),
+            game.getHost().getAlias(),
+            game.getScoringMethod() != null ? game.getScoringMethod() : ScoringMethod.CLASSIC
           );
     }
 
-    public PublicGameDTO toPublicGameDTO(Game partida, int jugadoresActuales) {
-        if (partida == null) return null;
+    public PublicGameDTO toPublicGameDTO(Game game, int currentPlayers) {
+        if (game == null) return null;
         return new PublicGameDTO(
-            partida.getId(),
-            partida.getMaxPlayers(),
-            jugadoresActuales,
-            partida.getHost().getAlias(),
-            partida.getScoringMethod() != null ? partida.getScoringMethod() : ScoringMethod.CLASSIC);
+            game.getId(),
+            game.getMaxPlayers(),
+            currentPlayers,
+            game.getHost().getAlias(),
+            game.getScoringMethod() != null ? game.getScoringMethod() : ScoringMethod.CLASSIC);
     }
 
-    public PlayerInLobbyDTO toPlayerInLobbyDTO(Participation participacion) {
-        if (participacion == null) return null;
+    public PlayerInLobbyDTO toPlayerInLobbyDTO(Participation participation) {
+        if (participation == null) return null;
         return new PlayerInLobbyDTO(
-            participacion.getPlayer().getAlias(),
-            Boolean.TRUE.equals(participacion.getIsHost()));
+            participation.getPlayer().getAlias(),
+            Boolean.TRUE.equals(participation.getIsHost()));
     }
 
-    public LobbyDTO toLobbyDTO(Game partida, List<Participation> participaciones) {
-        if (partida == null) return null;
-        List<PlayerInLobbyDTO> players = participaciones.stream()
+    public LobbyDTO toLobbyDTO(Game game, List<Participation> participations) {
+        if (game == null) return null;
+        List<PlayerInLobbyDTO> players = participations.stream()
             .map(this::toPlayerInLobbyDTO)
             .toList();
         return new LobbyDTO(
-            partida.getId(),
-            partida.getMaxPlayers(),
-            Boolean.TRUE.equals(partida.getIsPrivate()),
-            partida.getCode(),
-            partida.getState().name(),
-            partida.getHost().getAlias(),
+            game.getId(),
+            game.getMaxPlayers(),
+            Boolean.TRUE.equals(game.getIsPrivate()),
+            game.getCode(),
+            game.getState().name(),
+            game.getHost().getAlias(),
             players);
     }
 }

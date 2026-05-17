@@ -42,18 +42,18 @@ public class TableStateService {
   }
 
   public List<PlayerTableStateDTO> buildPlayerTableStates(Game game, Player currentPlayer) {
-    GameState estadoJuego = gameStateManager.getGame(game.getId());
-    if (estadoJuego == null) {
+    GameState gameState = gameStateManager.getGame(game.getId());
+    if (gameState == null) {
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error al obtener el estado del juego");
     }
 
-    Round rondaActual = estadoJuego.getCurrentRound();
-    if (rondaActual == null) {
+    Round currentRound = gameState.getCurrentRound();
+    if (currentRound == null) {
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "La partida no tiene ronda activa");
     }
 
-    Integer myPlayerIndex = findPlayerIndex(estadoJuego, currentPlayer.getId());
-    return buildPlayerTableStates(estadoJuego, rondaActual, myPlayerIndex);
+    Integer myPlayerIndex = findPlayerIndex(gameState, currentPlayer.getId());
+    return buildPlayerTableStates(gameState, currentRound, myPlayerIndex);
   }
 
   private Integer findPlayerIndex(GameState estadoJuego, Integer jugadorId) {
@@ -68,55 +68,55 @@ public class TableStateService {
   private List<PlayerTableStateDTO> buildPlayerTableStates(
       GameState estadoJuego, Round rondaActual, Integer myPlayerIndex) {
 
-    List<PlayerTableStateDTO> jugadores = new ArrayList<>();
-    List<PlayerOnGame> jugadoresEnPartida = estadoJuego.getPlayers();
+    List<PlayerTableStateDTO> players = new ArrayList<>();
+    List<PlayerOnGame> playersInGame = estadoJuego.getPlayers();
 
-    for (int i = 0; i < jugadoresEnPartida.size(); i++) {
-      PlayerOnGame jugador = jugadoresEnPartida.get(i);
-      Integer jugadorIndex = i;
+    for (int i = 0; i < playersInGame.size(); i++) {
+      PlayerOnGame player = playersInGame.get(i);
+      Integer playerIndex = i;
 
-      Hand mano = rondaActual.getHands().stream()
-          .filter(m -> m.getPlayerIndex().equals(jugadorIndex))
+      Hand hand = rondaActual.getHands().stream()
+          .filter(m -> m.getPlayerIndex().equals(playerIndex))
           .findFirst()
           .orElseThrow(() -> new ResponseStatusException(
               HttpStatus.INTERNAL_SERVER_ERROR,
-              "No se encontró la mano del jugador " + jugador.alias()
+              "No se encontró la mano del jugador " + player.alias()
           ));
 
       // Apply visibility policy only for other players' hands, not for current player
-      List<Card> visibleCards = jugadorIndex.equals(myPlayerIndex)
-          ? mano.getCards()
-          : cardVisibilityPolicy.getVisibleCards(jugadorIndex, mano, rondaActual);
+      List<Card> visibleCards = playerIndex.equals(myPlayerIndex)
+          ? hand.getCards()
+          : cardVisibilityPolicy.getVisibleCards(playerIndex, hand, rondaActual);
 
-      Integer apuesta = rondaActual.getBets() != null
-          ? rondaActual.getBets().get(jugadorIndex)
+      Integer bet = rondaActual.getBets() != null
+          ? rondaActual.getBets().get(playerIndex)
           : null;
 
-      CardDTO cartaEnMesa = findCartaEnMesaDTO(
+      CardDTO cardOnTable = findCardOnTableDTO(
           rondaActual.getCurrentTrick(),
-          jugadorIndex
+          playerIndex
       );
 
       Integer wonTricks = rondaActual.getWonTricks() != null
-          ? rondaActual.getWonTricks().getOrDefault(jugadorIndex, 0)
+          ? rondaActual.getWonTricks().getOrDefault(playerIndex, 0)
           : 0;
 
       PlayerTableStateDTO playerState = gameStateMapper.toPlayerTableStateDTO(
-          jugador,
-          jugadorIndex,
-          mano,
+          player,
+          playerIndex,
+          hand,
           visibleCards,
           myPlayerIndex,
           rondaActual.getTurn(),
-          apuesta,
+          bet,
           wonTricks,
-          cartaEnMesa
+          cardOnTable
       );
 
-      jugadores.add(playerState);
+      players.add(playerState);
     }
 
-    return jugadores;
+    return players;
   }
 
   public Play findWinningPlay(Trick currentTrick) {
@@ -126,12 +126,12 @@ public class TableStateService {
     return gameRules.determineTrickWinner(currentTrick);
   }
 
-  public CardDTO findCartaEnMesaDTO(Trick bazaActual, Integer jugadorIndex) {
-    if (bazaActual == null || bazaActual.getPlays() == null || bazaActual.getPlays().isEmpty()) {
+  public CardDTO findCardOnTableDTO(Trick currentTrick, Integer jugadorIndex) {
+    if (currentTrick == null || currentTrick.getPlays() == null || currentTrick.getPlays().isEmpty()) {
       return null;
     }
 
-    return bazaActual.getPlays().stream()
+    return currentTrick.getPlays().stream()
         .filter(jugada -> jugadorIndex.equals(jugada.getPlayerIndex()))
         .map(Play::getPlayedCard)
         .map(gameStateMapper::toCardDTO)

@@ -18,17 +18,17 @@ import static org.springframework.http.HttpStatus.CONFLICT;
 
 @Service
 public class AuthService {
-  private final PlayerService jugadorService;
+  private final PlayerService playerService;
   private final PasswordEncoder passwordEncoder;
   private final JwtService jwtService;
-  private final PlayerMapper jugadorMapper;
+  private final PlayerMapper playerMapper;
 
-  public AuthService(PlayerService jugadorService, PasswordEncoder passwordEncoder, JwtService jwtService,
-      PlayerMapper jugadorMapper) {
-    this.jugadorService = jugadorService;
+  public AuthService(PlayerService playerService, PasswordEncoder passwordEncoder, JwtService jwtService,
+      PlayerMapper playerMapper) {
+    this.playerService = playerService;
     this.passwordEncoder = passwordEncoder;
     this.jwtService = jwtService;
-    this.jugadorMapper = jugadorMapper;
+    this.playerMapper = playerMapper;
   }
 
   @Transactional
@@ -36,16 +36,16 @@ public class AuthService {
     String email = req.email().trim().toLowerCase();
     String alias = req.alias().trim();
 
-    if (jugadorService.existsByEmail(email)) {
+    if (playerService.existsByEmail(email)) {
       throw new ResponseStatusException(CONFLICT, "El email ya está en uso.");
     }
-    if (jugadorService.existsByAlias(alias)) {
+    if (playerService.existsByAlias(alias)) {
       throw new ResponseStatusException(CONFLICT, "El alias ya está en uso.");
     }
 
     String hash = passwordEncoder.encode(req.password());
 
-    Player jugador = new Player(
+    Player player = new Player(
         null,
         req.name().trim(),
         req.surname().trim(),
@@ -53,28 +53,28 @@ public class AuthService {
         hash,
         alias);
 
-    jugadorService.save(jugador);
-    Player saved = jugadorService.getPlayerByEmail(email).orElseThrow();
-    return jugadorMapper.toProfileResponse(saved);
+    playerService.save(player);
+    Player saved = playerService.getPlayerByEmail(email).orElseThrow();
+    return playerMapper.toProfileResponse(saved);
   }
 
   public AuthResponseDTO login(LoginRequestDTO req) {
-    String identificador = req.id().trim();
+    String identifier = req.id().trim();
     String password = req.password();
 
-    Player jugador = (identificador.contains("@"))
-        ? jugadorService.getPlayerByEmail(identificador.trim().toLowerCase())
+    Player player = (identifier.contains("@"))
+        ? playerService.getPlayerByEmail(identifier.trim().toLowerCase())
             .orElseThrow(() -> new ResponseStatusException(UNAUTHORIZED, "Credenciales inválidas."))
-        : jugadorService.getPlayerByAlias(identificador)
+        : playerService.getPlayerByAlias(identifier)
             .orElseThrow(() -> new ResponseStatusException(UNAUTHORIZED, "Credenciales inválidas."));
 
-    if (!passwordEncoder.matches(password, jugador.getPassword())) {
+    if (!passwordEncoder.matches(password, player.getPassword())) {
       throw new ResponseStatusException(UNAUTHORIZED, "Credenciales inválidas.");
     }
 
-    String token = jwtService.generateTokenFromEmail(jugador.getEmail());
+    String token = jwtService.generateTokenFromEmail(player.getEmail());
 
-    ProfileResponseDTO profile = jugadorMapper.toProfileResponse(jugador);
+    ProfileResponseDTO profile = playerMapper.toProfileResponse(player);
 
     return new AuthResponseDTO(token, profile);
   }

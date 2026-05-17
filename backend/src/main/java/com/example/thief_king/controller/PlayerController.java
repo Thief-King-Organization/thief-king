@@ -18,20 +18,20 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/player")
 public class PlayerController {
 
-    private final PlayerService jugadorService;
-    private final PlayerMapper jugadorMapper;
+    private final PlayerService playerService;
+    private final PlayerMapper playerMapper;
 
     public PlayerController(PlayerService playerService, PlayerMapper playerMapper) {
-        this.jugadorService = playerService;
-        this.jugadorMapper = playerMapper;
+        this.playerService = playerService;
+        this.playerMapper = playerMapper;
     }
 
     @GetMapping("/profile")
     public ResponseEntity<ProfileResponseDTO> getProfile(Authentication authentication) {
-        Player player = jugadorService.getPlayerByEmail(authentication.getName())
+        Player player = playerService.getPlayerByEmail(authentication.getName())
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
             
-        return ResponseEntity.ok(jugadorMapper.toProfileResponse(player));
+        return ResponseEntity.ok(playerMapper.toProfileResponse(player));
     }
 
     @PutMapping("/profile")
@@ -39,7 +39,7 @@ public class PlayerController {
             Authentication authentication,
             @RequestBody @Valid UpdateProfileRequestDTO request) {
         
-        ProfileResponseDTO response = jugadorService.updateProfile(authentication.getName(), request);
+        ProfileResponseDTO response = playerService.updateProfile(authentication.getName(), request);
         return ResponseEntity.ok(response);
     }
     
@@ -48,13 +48,13 @@ public class PlayerController {
             Authentication authentication,
             @RequestBody @Valid ChangePasswordRequestDTO request) {
         
-        jugadorService.changePassword(authentication.getName(), request);
+        playerService.changePassword(authentication.getName(), request);
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping
     public ResponseEntity<Void> deleteAccount(Authentication authentication) {
-    jugadorService.deleteByEmail(authentication.getName());
+    playerService.deleteByEmail(authentication.getName());
     return ResponseEntity.noContent().build();
 }
 

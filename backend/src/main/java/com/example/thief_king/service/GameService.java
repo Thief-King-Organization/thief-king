@@ -47,29 +47,29 @@ public class GameService {
 
   private final GameRepository gameRepository;
   private final PlayerService playerService;
-  private final ParticipationService participacionService;
+  private final ParticipationService participationService;
   private final GameEventPublisher gameEventPublisher;
-  private final GameMapper partidaMapper;
+  private final GameMapper gameMapper;
   private final GameStateManager gameStateManager;
-  private final CardTypeRepository tipoCartaRepository;
+  private final CardTypeRepository cardTypeRepository;
   private final ScheduledExecutorService roundEventsScheduler = Executors.newSingleThreadScheduledExecutor();
   private final GameRulesInterface gameRules;
   private final ScoreService scoreService;
   private final TableStateService tableStateService;
   private final GameStateMapper gameStateMapper;
 
-  public GameService(GameRepository partidaRepository, PlayerService jugadorService,
-      ParticipationService participacionService, GameEventPublisher gameEventPublisher,
-      GameMapper partidaMapper, GameStateManager gameStateManager,
-      CardTypeRepository tipoCartaRepository, GameRulesInterface gameRules, ScoreService scoreService,
+  public GameService(GameRepository gameRepository, PlayerService playerService,
+      ParticipationService participationService, GameEventPublisher gameEventPublisher,
+      GameMapper gameMapper, GameStateManager gameStateManager,
+      CardTypeRepository cardTypeRepository, GameRulesInterface gameRules, ScoreService scoreService,
       TableStateService tableStateService, GameStateMapper gameStateMapper) {
-    this.gameRepository = partidaRepository;
-    this.playerService = jugadorService;
-    this.participacionService = participacionService;
+    this.gameRepository = gameRepository;
+    this.playerService = playerService;
+    this.participationService = participationService;
     this.gameEventPublisher = gameEventPublisher;
-    this.partidaMapper = partidaMapper;
+    this.gameMapper = gameMapper;
     this.gameStateManager = gameStateManager;
-    this.tipoCartaRepository = tipoCartaRepository;
+    this.cardTypeRepository = cardTypeRepository;
     this.gameRules = gameRules;
     this.scoreService = scoreService;
     this.tableStateService = tableStateService;
@@ -102,10 +102,10 @@ public class GameService {
 
     game = gameRepository.save(game);
 
-    crearParticipacion(host, game, true);
+    createParticipation(host, game, true);
 
     if (!Boolean.TRUE.equals(dto.isPrivate())) {
-      gameEventPublisher.created(partidaMapper.toPublicGameDTO(game, 1));
+      gameEventPublisher.created(gameMapper.toPublicGameDTO(game, 1));
     }
     return game.getId();
   }
@@ -114,129 +114,129 @@ public class GameService {
   public List<PublicGameDTO> findAllPublicGamesInLobbyState() {
     List<Game> publicGames = gameRepository.findAllPublicGamesInLobbyState();
     return publicGames.stream()
-        .map(partidaMapper::toPublicGameDTO)
+        .map(gameMapper::toPublicGameDTO)
         .toList();
   }
 
   @Transactional
   public void joinPublicGame(String email, Long partidaId) {
-    Game partida = gameRepository.findById(partidaId)
+    Game game = gameRepository.findById(partidaId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, GAME_NOT_FOUND));
-    int jugadoresActuales = partida.getParticipations().size();
+    int currentPlayers = game.getParticipations().size();
 
-    joinGame(partida, email);
+    joinGame(game, email);
 
-    gameEventPublisher.playerJoined(partidaMapper.toPublicGameDTO(partida, jugadoresActuales + 1));
+    gameEventPublisher.playerJoined(gameMapper.toPublicGameDTO(game, currentPlayers + 1));
   }
 
   @Transactional
   public Game joinPrivateGame(String email, String codigo) {
-    Game partida = gameRepository.findByCode(codigo)
+    Game game = gameRepository.findByCode(codigo)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Código de partida no válido"));
 
-    joinGame(partida, email);
+    joinGame(game, email);
 
-    return partida;
+    return game;
   }
 
   @Transactional(readOnly = true)
   public LobbyDTO getLobbyData(Long gameId) {
-    Game partida = gameRepository.findById(gameId)
+    Game game = gameRepository.findById(gameId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, GAME_NOT_FOUND));
-    return buildLobbyDTO(partida);
+    return buildLobbyDTO(game);
   }
 
   @Transactional
   public void leaveGame(String email, Long gameId) {
-    Game partida = gameRepository.findById(gameId)
+    Game game = gameRepository.findById(gameId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, GAME_NOT_FOUND));
 
-    Player jugador = playerService.getPlayerByEmail(email)
+    Player player = playerService.getPlayerByEmail(email)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USER_NOT_FOUND));
 
-    ParticipationId participacionId = new ParticipationId(jugador.getId(), partida.getId());
-    if (Boolean.FALSE.equals(participacionService.existsById(participacionId))) {
+    ParticipationId participationId = new ParticipationId(player.getId(), game.getId());
+    if (Boolean.FALSE.equals(participationService.existsById(participationId))) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "No estás en esta partida");
     }
 
-    participacionService.deleteById(participacionId);
-    participacionService.flush();
+    participationService.deleteById(participationId);
+    participationService.flush();
 
-    long remaining = participacionService.countByGameId(partida.getId());
+    long remaining = participationService.countByGameId(game.getId());
 
     if (remaining == 0) {
-      gameRepository.delete(partida);
-      if (!Boolean.TRUE.equals(partida.getIsPrivate())) {
-        gameEventPublisher.gameRemoved(partida.getId());
+      gameRepository.delete(game);
+      if (!Boolean.TRUE.equals(game.getIsPrivate())) {
+        gameEventPublisher.gameRemoved(game.getId());
       }
     } else {
-      if (Boolean.TRUE.equals(jugador.getId().equals(partida.getHost().getId()))) {
-        Participation newHost = participacionService.findFirstByGameId(partida.getId());
+      if (Boolean.TRUE.equals(player.getId().equals(game.getHost().getId()))) {
+        Participation newHost = participationService.findFirstByGameId(game.getId());
         if (newHost != null) {
           newHost.setIsHost(true);
-          participacionService.save(newHost);
-          partida.setHost(newHost.getPlayer());
-          gameRepository.save(partida);
+          participationService.save(newHost);
+          game.setHost(newHost.getPlayer());
+          gameRepository.save(game);
         }
       }
 
-      if (!Boolean.TRUE.equals(partida.getIsPrivate())) {
-        gameEventPublisher.playerLeft(partidaMapper.toPublicGameDTO(partida, (int) remaining));
+      if (!Boolean.TRUE.equals(game.getIsPrivate())) {
+        gameEventPublisher.playerLeft(gameMapper.toPublicGameDTO(game, (int) remaining));
       }
-      gameEventPublisher.lobbyUpdated(partida.getId(), buildLobbyDTO(partida));
+      gameEventPublisher.lobbyUpdated(game.getId(), buildLobbyDTO(game));
     }
   }
 
   @Transactional
   public void startGame(String email, Long gameId) {
-    Game partida = gameRepository.findById(gameId)
+    Game game = gameRepository.findById(gameId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, GAME_NOT_FOUND));
 
-    if (partida.getState() != GameStateEnum.LOBBY) {
+    if (game.getState() != GameStateEnum.LOBBY) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "La partida no está en fase de espera");
     }
 
-    Player jugador = playerService.getPlayerByEmail(email)
+    Player player = playerService.getPlayerByEmail(email)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USER_NOT_FOUND));
 
-    if (!jugador.getId().equals(partida.getHost().getId())) {
+    if (!player.getId().equals(game.getHost().getId())) {
       throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Solo el anfitrión puede iniciar la partida");
     }
 
-    List<Participation> participaciones = participacionService.findAllByGameId(gameId);
-    if (participaciones.size() < 3) {
+    List<Participation> participations = participationService.findAllByGameId(gameId);
+    if (participations.size() < 3) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "Se necesitan al menos 3 jugadores");
     }
 
-    partida.setState(GameStateEnum.IN_PROGRESS);
-    partida.setCurrentRound(1);
-    partida.setCurrentTurn(0);
-    gameRepository.save(partida);
+    game.setState(GameStateEnum.IN_PROGRESS);
+    game.setCurrentRound(1);
+    game.setCurrentTurn(0);
+    gameRepository.save(game);
 
-    List<PlayerOnGame> jugadoresEnPartida = participaciones.stream()
+    List<PlayerOnGame> playersInGame = participations.stream()
         .map(p -> new PlayerOnGame(p.getPlayer().getId(), p.getPlayer().getAlias(), 0))
         .toList();
 
-    List<CardType> tipoCartas = tipoCartaRepository.findAll();
-    gameStateManager.createGame(gameId, jugadoresEnPartida, tipoCartas);
+    List<CardType> cardTypes = cardTypeRepository.findAll();
+    gameStateManager.createGame(gameId, playersInGame, cardTypes);
 
-    if (!Boolean.TRUE.equals(partida.getIsPrivate())) {
-      gameEventPublisher.gameRemoved(partida.getId());
+    if (!Boolean.TRUE.equals(game.getIsPrivate())) {
+      gameEventPublisher.gameRemoved(game.getId());
     }
     gameEventPublisher.gameStarted(gameId);
 
-    final int rondaInicial = 1;
+    final int initialRound = 1;
 
-    gameEventPublisher.roundPhase(gameId, rondaInicial, "SHUFFLING");
+    gameEventPublisher.roundPhase(gameId, initialRound, "SHUFFLING");
 
     roundEventsScheduler.schedule(
-        () -> gameEventPublisher.roundPhase(gameId, rondaInicial, "DEALT"),
+        () -> gameEventPublisher.roundPhase(gameId, initialRound, "DEALT"),
         1,
         TimeUnit.SECONDS
     );
 
     roundEventsScheduler.schedule(
-        () -> gameEventPublisher.roundPhase(gameId, rondaInicial, "BETS"),
+        () -> gameEventPublisher.roundPhase(gameId, initialRound, "BETS"),
         1500,
         TimeUnit.MILLISECONDS
     );
@@ -251,34 +251,34 @@ public class GameService {
 
   @Transactional(readOnly = true)
   public TableStateDTO getTableState(String email, Long gameId) {
-    Game partida = gameRepository.findById(gameId)
+    Game game = gameRepository.findById(gameId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, GAME_NOT_FOUND));
 
-    if (partida.getState() != GameStateEnum.IN_PROGRESS) {
+    if (game.getState() != GameStateEnum.IN_PROGRESS) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "La partida no está en curso");
     }
 
-    Player jugador = playerService.getPlayerByEmail(email)
+    Player player = playerService.getPlayerByEmail(email)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USER_NOT_FOUND));
 
-    GameState estadoJuego = gameStateManager.getGame(gameId);
-    if (estadoJuego == null) {
+    GameState gameState = gameStateManager.getGame(gameId);
+    if (gameState == null) {
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error al obtener el estado del juego");
     }
 
-    Round rondaActual = estadoJuego.getCurrentRound();
-    if (rondaActual == null) {
+    Round currentRound = gameState.getCurrentRound();
+    if (currentRound == null) {
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "La partida no tiene ronda activa");
     }
 
     // Delegate player table states to TableStateService (includes card visibility)
-    List<PlayerTableStateDTO> jugadores = tableStateService.buildPlayerTableStates(partida, jugador);
+    List<PlayerTableStateDTO> players = tableStateService.buildPlayerTableStates(game, player);
 
     // Get my hand via TableStateService to apply visibility policy
-    List<CardDTO> miManoDTO = getMyHandWithVisibility(partida, jugador);
+    List<CardDTO> myHandDTO = getMyHandWithVisibility(game, player);
 
     // Winning play
-    Play winningPlay = tableStateService.findWinningPlay(rondaActual.getCurrentTrick());
+    Play winningPlay = tableStateService.findWinningPlay(currentRound.getCurrentTrick());
     Integer winningPlayerIndex = winningPlay != null ? winningPlay.getPlayerIndex() : null;
     CardDTO actualWinningCardDTO = winningPlay != null
         ? gameStateMapper.toCardDTO(winningPlay.getPlayedCard())
@@ -286,21 +286,21 @@ public class GameService {
 
     // Winning player alias
     String winningPlayerAlias = winningPlayerIndex != null
-        ? estadoJuego.getPlayers().get(winningPlayerIndex).alias()
+        ? gameState.getPlayers().get(winningPlayerIndex).alias()
         : null;
 
     // Round results
-    List<RoundScoreDTO> roundResults = scoreService.calculateAllPlayersRoundPoints(estadoJuego, partida, rondaActual);
+    List<RoundScoreDTO> roundResults = scoreService.calculateAllPlayersRoundPoints(gameState, game, currentRound);
 
     return new TableStateDTO(
         gameId,
-        estadoJuego.getRoundNumber(),
-        rondaActual.getRoundPhase() != null ? rondaActual.getRoundPhase().name() : null,
-        rondaActual.getCurrentTrick() != null ? rondaActual.getCurrentTrick().getTurn() : null,
-        rondaActual.getTurn(),
-        rondaActual.getLeader(),
-        jugadores,
-        miManoDTO,
+        gameState.getRoundNumber(),
+        currentRound.getRoundPhase() != null ? currentRound.getRoundPhase().name() : null,
+        currentRound.getCurrentTrick() != null ? currentRound.getCurrentTrick().getTurn() : null,
+        currentRound.getTurn(),
+        currentRound.getLeader(),
+        players,
+        myHandDTO,
         actualWinningCardDTO,
         winningPlayerAlias,
         winningPlayerIndex,
@@ -308,24 +308,24 @@ public class GameService {
     );
   }
 
-  private List<CardDTO> getMyHandWithVisibility(Game partida, Player jugador) {
-    GameState estadoJuego = gameStateManager.getGame(partida.getId());
-    Round rondaActual = estadoJuego.getCurrentRound();
+  private List<CardDTO> getMyHandWithVisibility(Game game, Player player) {
+    GameState gameState = gameStateManager.getGame(game.getId());
+    Round currentRound = gameState.getCurrentRound();
 
-    Integer myPlayerIndex = findPlayerIndex(estadoJuego, jugador.getId());
+    Integer myPlayerIndex = findPlayerIndex(gameState, player.getId());
 
-    Hand miMano = rondaActual.getHands().stream()
-        .filter(mano -> mano.getPlayerIndex().equals(myPlayerIndex))
+    Hand myHand = currentRound.getHands().stream()
+        .filter(hand -> hand.getPlayerIndex().equals(myPlayerIndex))
         .findFirst()
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No se encontró la mano del jugador"));
 
     // Return player's cards directly without visibility transformation
-    return gameStateMapper.toCardDTOList(miMano.getCards());
+    return gameStateMapper.toCardDTOList(myHand.getCards());
   }
 
-  public Integer findPlayerIndex(GameState estadoJuego, Integer jugadorId) {
-    for (int i = 0; i < estadoJuego.getPlayers().size(); i++) {
-      if (estadoJuego.getPlayers().get(i).playerId().equals(jugadorId)) {
+  public Integer findPlayerIndex(GameState gameState, Integer playerId) {
+    for (int i = 0; i < gameState.getPlayers().size(); i++) {
+      if (gameState.getPlayers().get(i).playerId().equals(playerId)) {
         return i;
       }
     }
@@ -333,123 +333,123 @@ public class GameService {
     throw new ResponseStatusException(HttpStatus.NOT_FOUND, "El jugador no pertenece a esta partida");
   }
 
-  private LobbyDTO buildLobbyDTO(Game partida) {
-    List<Participation> participaciones = participacionService.findAllByGameId(partida.getId());
-    return partidaMapper.toLobbyDTO(partida, participaciones);
+  private LobbyDTO buildLobbyDTO(Game game) {
+    List<Participation> participations = participationService.findAllByGameId(game.getId());
+    return gameMapper.toLobbyDTO(game, participations);
   }
 
-  private void crearParticipacion(Player jugador, Game partida, Boolean esAnfitrion) {
-    Participation participacion = Participation.builder()
-        .id(new ParticipationId(jugador.getId(), partida.getId()))
-        .player(jugador)
-        .game(partida)
-        .isHost(Boolean.TRUE.equals(esAnfitrion))
+  private void createParticipation(Player player, Game game, Boolean isHost) {
+    Participation participation = Participation.builder()
+        .id(new ParticipationId(player.getId(), game.getId()))
+        .player(player)
+        .game(game)
+        .isHost(Boolean.TRUE.equals(isHost))
         .build();
-    participacionService.save(participacion);
+    participationService.save(participation);
   }
 
   private String generarCodigo() {
     return UUID.randomUUID().toString().substring(0, 10).toUpperCase();
   }
 
-  private void joinGame(Game partida, String email) {
-    Player jugador = playerService.getPlayerByEmail(email)
+  private void joinGame(Game game, String email) {
+    Player player = playerService.getPlayerByEmail(email)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USER_NOT_FOUND));
 
-    errorAlUnirseAPartida(jugador, partida);
+    validateJoinGame(player, game);
 
-    crearParticipacion(jugador, partida, false);
-    gameEventPublisher.lobbyUpdated(partida.getId(), buildLobbyDTO(partida));
+    createParticipation(player, game, false);
+    gameEventPublisher.lobbyUpdated(game.getId(), buildLobbyDTO(game));
   }
 
-  private void errorAlUnirseAPartida(Player jugador, Game partida) {
-    int jugadoresActuales = partida.getParticipations().size();
-    ParticipationId participacionId = new ParticipationId(jugador.getId(), partida.getId());
+  private void validateJoinGame(Player player, Game game) {
+    int currentPlayers = game.getParticipations().size();
+    ParticipationId participationId = new ParticipationId(player.getId(), game.getId());
 
-    if (gameRepository.isPlayerInActiveGame(jugador.getEmail())) {
+    if (gameRepository.isPlayerInActiveGame(player.getEmail())) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya estás en una partida activa");
     }
-    if (partida.getState() != GameStateEnum.LOBBY) {
+    if (game.getState() != GameStateEnum.LOBBY) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "La partida no está en fase de espera");
     }
-    if (jugadoresActuales >= partida.getMaxPlayers()) {
+    if (currentPlayers >= game.getMaxPlayers()) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "La partida está llena");
     }
-    if (Boolean.TRUE.equals(participacionService.existsById(participacionId))) {
+    if (Boolean.TRUE.equals(participationService.existsById(participationId))) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya estás en esta partida");
     }
   }
 
   @Transactional(readOnly = true)
   public HandDTO getMyHand(String email, Long gameId) {
-    Game partida = gameRepository.findById(gameId)
+    Game game = gameRepository.findById(gameId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, GAME_NOT_FOUND));
 
-    if (partida.getState() != GameStateEnum.IN_PROGRESS) {
+    if (game.getState() != GameStateEnum.IN_PROGRESS) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "La partida no está en curso");
     }
-    Player jugador = playerService.getPlayerByEmail(email)
+    Player player = playerService.getPlayerByEmail(email)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USER_NOT_FOUND));
 
-    GameState estadoJuego = gameStateManager.getGame(gameId);
-    if (estadoJuego == null) {
+    GameState gameState = gameStateManager.getGame(gameId);
+    if (gameState == null) {
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error al obtener el estado del juego");
     }
 
-    Integer jugadorIndex = findPlayerIndex(estadoJuego, jugador.getId());
-    Round rondaActual = estadoJuego.getCurrentRound();
+    Integer playerIndex = findPlayerIndex(gameState, player.getId());
+    Round currentRound = gameState.getCurrentRound();
 
-    Hand miMano = rondaActual.getHands().stream()
-        .filter(mano -> mano.getPlayerIndex().equals(jugadorIndex))
+    Hand myHand = currentRound.getHands().stream()
+        .filter(hand -> hand.getPlayerIndex().equals(playerIndex))
         .findFirst()
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No se encontró la mano del jugador"));
 
     // Return player's cards directly without visibility transformation
-    List<CardDTO> cartas = gameStateMapper.toCardDTOList(miMano.getCards());
+    List<CardDTO> cards = gameStateMapper.toCardDTOList(myHand.getCards());
 
     return new HandDTO(
         gameId,
-        estadoJuego.getRoundNumber(),
-        cartas
+        gameState.getRoundNumber(),
+        cards
     );
   }
 
   @Transactional
   public void nextRound(String email, Long gameId) {
-    Game partida = gameRepository.findById(gameId)
+    Game game = gameRepository.findById(gameId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, GAME_NOT_FOUND));
-    Player jugador = playerService.getPlayerByEmail(email)
+    Player player = playerService.getPlayerByEmail(email)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USER_NOT_FOUND));
-    List<Player> jugadores = partida.getParticipations().stream()
+    List<Player> players = game.getParticipations().stream()
         .map(Participation::getPlayer)
         .toList();
-    boolean perteneceALaPartida = jugadores.stream()
-        .anyMatch(j -> j.getId().equals(jugador.getId()));
+    boolean isPartOfGame = players.stream()
+        .anyMatch(j -> j.getId().equals(player.getId()));
 
-    if (partida.getState() != GameStateEnum.IN_PROGRESS) {
+    if (game.getState() != GameStateEnum.IN_PROGRESS) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "La partida no está en curso");
     }
-    if (!perteneceALaPartida) {
+    if (!isPartOfGame) {
       throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No perteneces a esta partida");
     }
 
-    if (!partida.getHost().getId().equals(jugador.getId())) {
+    if (!game.getHost().getId().equals(player.getId())) {
       throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Solo el admin puede avanzar de ronda");
     }
 
-    GameState estadoJuego = gameStateManager.advanceRound(gameId);
-    Integer rondaActual = estadoJuego.getRoundNumber();
+    GameState gameState = gameStateManager.advanceRound(gameId);
+    Integer currentRound = gameState.getRoundNumber();
 
-    gameEventPublisher.roundPhase(gameId, rondaActual, "SHUFFLING");
+    gameEventPublisher.roundPhase(gameId, currentRound, "SHUFFLING");
 
     roundEventsScheduler.schedule(
-        () -> gameEventPublisher.roundPhase(gameId, rondaActual, "DEALT"),
+        () -> gameEventPublisher.roundPhase(gameId, currentRound, "DEALT"),
         1,
         TimeUnit.SECONDS
     );
 
     roundEventsScheduler.schedule(
-        () -> gameEventPublisher.roundPhase(gameId, rondaActual, "APUESTAS"),
+        () -> gameEventPublisher.roundPhase(gameId, currentRound, "APUESTAS"),
         1500,
         TimeUnit.MILLISECONDS
     );
