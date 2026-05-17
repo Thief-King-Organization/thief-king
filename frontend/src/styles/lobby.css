@@ -323,10 +323,11 @@
 
 .lobby-btn.primary:disabled {
     background: var(--tk-text-muted);
-    color: var(--tk-text-muted);
+    color: var(--tk-text-dark);
     cursor: not-allowed;
     box-shadow: none;
     transform: none;
+    opacity: 0.7;
 }
 
 /* --- ANIMATIONS --- */
