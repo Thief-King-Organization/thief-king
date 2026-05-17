@@ -105,7 +105,7 @@ class TableStateServiceTest {
   void playerIndex_0_ve_GATA() {
     // GIVEN
     Game game = createGame(1L);
-    Player currentPlayer = createPlayer(100);
+    Player currentPlayer = createPlayer(101); // Not player 0, so visibility is applied to player 0
 
     GameState gameState = createGameStateWith3Players();
     when(gameStateManager.getGame(game.getId())).thenReturn(gameState);
@@ -118,15 +118,32 @@ class TableStateServiceTest {
     when(cardVisibilityPolicy.getVisibleCards(eq(0), any(Hand.class), any(Round.class)))
         .thenReturn(gataCards);
 
-    // Other players get regular cards
+    // Other players get regular cards (player 1 is current player, so only player 2 needs visibility)
     CardType regularType = createCardType("NEGRO_1", CardCategory.NUMERO, 1);
     Card regularCard = createCard(1, regularType);
-    when(cardVisibilityPolicy.getVisibleCards(eq(1), any(Hand.class), any(Round.class)))
-        .thenReturn(List.of(regularCard));
     when(cardVisibilityPolicy.getVisibleCards(eq(2), any(Hand.class), any(Round.class)))
         .thenReturn(List.of(regularCard));
 
-    // Mock gameStateMapper to return correct visible cards
+    // Stub toCardDTO to return proper CardDTO based on input card
+    when(gameStateMapper.toCardDTO(any())).thenAnswer(invocation -> {
+      Card card = invocation.getArgument(0);
+      return new CardDTO(
+          card.getId(),
+          card.getCardType().getId(),
+          card.getCardType().getCategory().name(),
+          card.getCardType().getSuit().name(),
+          card.getCardType().getNumber(),
+          card.getCardType().getDescription()
+      );
+    });
+
+    // Catch-all stub for non-zero player indices
+    when(gameStateMapper.toPlayerTableStateDTO(any(), anyInt(), any(), any(), anyInt(), anyInt(), any(), anyInt(), any()))
+        .thenReturn(new PlayerTableStateDTO(
+            100, "Player1", 0, 3, 0, 2, false, false, null
+        ));
+
+    // Mock gameStateMapper to return correct visible cards for player 0
     when(gameStateMapper.toPlayerTableStateDTO(any(), eq(0), any(), any(), anyInt(), anyInt(), any(), anyInt(), any()))
         .thenAnswer(invocation -> {
           PlayerOnGame player = invocation.getArgument(0);
@@ -169,8 +186,31 @@ class TableStateServiceTest {
     Card widow1Card = createCard(-999, widow1Type);
     List<Card> widow1Cards = List.of(widow1Card);
 
+    // Catch-all for other player indices (before specific stub)
+    when(cardVisibilityPolicy.getVisibleCards(anyInt(), any(Hand.class), any(Round.class)))
+        .thenReturn(createTestCards("TEST"));
+
     when(cardVisibilityPolicy.getVisibleCards(eq(1), any(Hand.class), any(Round.class)))
         .thenReturn(widow1Cards);
+
+    // Stub toCardDTO to return proper CardDTO based on input card
+    when(gameStateMapper.toCardDTO(any())).thenAnswer(invocation -> {
+      Card card = invocation.getArgument(0);
+      return new CardDTO(
+          card.getId(),
+          card.getCardType().getId(),
+          card.getCardType().getCategory().name(),
+          card.getCardType().getSuit().name(),
+          card.getCardType().getNumber(),
+          card.getCardType().getDescription()
+      );
+    });
+
+    // Catch-all stub for non-player-1 indices
+    when(gameStateMapper.toPlayerTableStateDTO(any(), anyInt(), any(), any(), anyInt(), anyInt(), any(), anyInt(), any()))
+        .thenReturn(new PlayerTableStateDTO(
+            100, "Player1", 0, 3, 0, 2, false, false, null
+        ));
 
     // Mock gameStateMapper for player 1
     when(gameStateMapper.toPlayerTableStateDTO(any(), eq(1), any(), any(), anyInt(), anyInt(), any(), anyInt(), any()))
@@ -215,8 +255,31 @@ class TableStateServiceTest {
     Card widow2Card = createCard(-999, widow2Type);
     List<Card> widow2Cards = List.of(widow2Card);
 
+    // Catch-all for other player indices (before specific stub)
+    when(cardVisibilityPolicy.getVisibleCards(anyInt(), any(Hand.class), any(Round.class)))
+        .thenReturn(createTestCards("TEST"));
+
     when(cardVisibilityPolicy.getVisibleCards(eq(2), any(Hand.class), any(Round.class)))
         .thenReturn(widow2Cards);
+
+    // Stub toCardDTO to return proper CardDTO based on input card
+    when(gameStateMapper.toCardDTO(any())).thenAnswer(invocation -> {
+      Card card = invocation.getArgument(0);
+      return new CardDTO(
+          card.getId(),
+          card.getCardType().getId(),
+          card.getCardType().getCategory().name(),
+          card.getCardType().getSuit().name(),
+          card.getCardType().getNumber(),
+          card.getCardType().getDescription()
+      );
+    });
+
+    // Catch-all stub for non-player-2 indices
+    when(gameStateMapper.toPlayerTableStateDTO(any(), anyInt(), any(), any(), anyInt(), anyInt(), any(), anyInt(), any()))
+        .thenReturn(new PlayerTableStateDTO(
+            100, "Player1", 0, 3, 0, 2, false, false, null
+        ));
 
     // Mock gameStateMapper for player 2
     when(gameStateMapper.toPlayerTableStateDTO(any(), eq(2), any(), any(), anyInt(), anyInt(), any(), anyInt(), any()))
