@@ -4,6 +4,7 @@ import com.example.thief_king.mapper.GameMapper;
 import com.example.thief_king.model.dto.CreateGameDTO;
 import com.example.thief_king.model.dto.LobbyDTO;
 import com.example.thief_king.model.dto.PublicGameDTO;
+import com.example.thief_king.model.dto.game.CardDTO;
 import com.example.thief_king.model.dto.game.HandDTO;
 import com.example.thief_king.model.dto.game.PlayerTableStateDTO;
 import com.example.thief_king.model.dto.game.TableStateDTO;
@@ -80,7 +81,7 @@ class GameServiceTest {
   @Mock
   private TableStateService tableStateService;
 
-  @Mock
+  @Spy
   private GameStateMapper gameStateMapper;
 
   @Spy
@@ -1181,10 +1182,17 @@ class GameServiceTest {
         .currentRound(currentRound)
         .build();
 
+    when(tableStateService.findWinningPlay(trick)).thenReturn(trick.getPlays().get(0));
+    when(tableStateService.buildPlayerTableStates(eq(game), eq(host)))
+        .thenReturn(List.of(
+            new PlayerTableStateDTO(host.getId(), "host", 0, 2, 0, 1, true, false, null),
+            new PlayerTableStateDTO(player2.getId(), "player2", 1, 1, 0, 0, false, true,
+                new CardDTO(301, "purple-9", "NUMERO", "MORADO", 9, "Purple nine"))
+        ));
+
     when(gameRepository.findById(gameId)).thenReturn(Optional.of(game));
     when(playerService.getPlayerByEmail(HOST_EMAIL)).thenReturn(Optional.of(host));
     when(gameStateManager.getGame(gameId)).thenReturn(gameState);
-    when(gameRules.determineTrickWinner(trick)).thenReturn(trick.getPlays().get(0));
 
     // WHEN
     TableStateDTO result = gameService.getTableState(HOST_EMAIL, gameId);
@@ -1449,10 +1457,11 @@ class GameServiceTest {
         .currentRound(currentRound)
         .build();
 
+    when(tableStateService.findWinningPlay(trick)).thenReturn(winningPlay);
+
     when(gameRepository.findById(gameId)).thenReturn(Optional.of(game));
     when(playerService.getPlayerByEmail(HOST_EMAIL)).thenReturn(Optional.of(host));
     when(gameStateManager.getGame(gameId)).thenReturn(gameState);
-    when(gameRules.determineTrickWinner(trick)).thenReturn(winningPlay);
 
     TableStateDTO result = gameService.getTableState(HOST_EMAIL, gameId);
 
@@ -1466,7 +1475,7 @@ class GameServiceTest {
     assertEquals(1, result.winningPlayerIndex());
     assertEquals("player2", result.winningPlayerAlias());
 
-    verify(gameRules).determineTrickWinner(trick);
+    verify(tableStateService).findWinningPlay(trick);
   }
 
   // End tests carta ganadora C1.10

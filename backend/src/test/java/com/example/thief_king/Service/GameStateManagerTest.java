@@ -15,6 +15,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.springframework.web.server.ResponseStatusException;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class GameStateManagerTest {
@@ -94,7 +96,7 @@ class GameStateManagerTest {
 
   @Test
   void obtenerJuegoDevuelveNullSiNoExiste() {
-    assertNull(gameStateManager.getGame(999L));
+    assertThrows(ResponseStatusException.class, () -> gameStateManager.getGame(999L));
   }
 
   @Test
@@ -103,7 +105,7 @@ class GameStateManagerTest {
     assertNotNull(gameStateManager.getGame(PARTIDA_ID));
 
     gameStateManager.eliminarJuego(PARTIDA_ID);
-    assertNull(gameStateManager.getGame(PARTIDA_ID));
+    assertThrows(ResponseStatusException.class, () -> gameStateManager.getGame(PARTIDA_ID));
   }
 
   private List<CardType> crearTipoCartasCompletas() {
