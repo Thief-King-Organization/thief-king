@@ -103,7 +103,7 @@ class GameServiceTest {
     String email = host.getEmail();
     Long expectedGameId = PARTIDA_ID;
 
-    when(gameRepository.isJugadorInActiveGame(email)).thenReturn(false);
+    when(gameRepository.isPlayerInActiveGame(email)).thenReturn(false);
     when(playerService.getPlayerByEmail(email)).thenReturn(Optional.of(host));
 
     when(gameRepository.save(any(Game.class))).thenAnswer(i -> {
@@ -146,7 +146,7 @@ class GameServiceTest {
     String email = anfitrion.getEmail();
     Long gameId = PARTIDA_ID;
 
-    when(gameRepository.isJugadorInActiveGame(email)).thenReturn(false);
+    when(gameRepository.isPlayerInActiveGame(email)).thenReturn(false);
     when(playerService.getPlayerByEmail(email)).thenReturn(Optional.of(anfitrion));
     when(gameRepository.save(any(Game.class))).thenAnswer(i -> {
       Game p = i.getArgument(0);
@@ -173,7 +173,7 @@ class GameServiceTest {
     String email = "busy@test.com";
     CreateGameDTO dto = new CreateGameDTO(4, false);
 
-    when(gameRepository.isJugadorInActiveGame(email)).thenReturn(true);
+    when(gameRepository.isPlayerInActiveGame(email)).thenReturn(true);
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
@@ -191,7 +191,7 @@ class GameServiceTest {
     String email = "ghost@test.com";
     CreateGameDTO dto = new CreateGameDTO(4, false);
 
-    when(gameRepository.isJugadorInActiveGame(email)).thenReturn(false);
+    when(gameRepository.isPlayerInActiveGame(email)).thenReturn(false);
     when(playerService.getPlayerByEmail(email)).thenReturn(Optional.empty());
 
     // WHEN & THEN
@@ -209,7 +209,7 @@ class GameServiceTest {
     Player anfitrion = createHost();
     String email = anfitrion.getEmail();
 
-    when(gameRepository.isJugadorInActiveGame(email)).thenReturn(false);
+    when(gameRepository.isPlayerInActiveGame(email)).thenReturn(false);
     when(playerService.getPlayerByEmail(email)).thenReturn(Optional.of(anfitrion));
 
     when(gameRepository.save(any(Game.class))).thenAnswer(i -> {
@@ -244,7 +244,7 @@ class GameServiceTest {
     Player anfitrion = createHost();
     String email = anfitrion.getEmail();
 
-    when(gameRepository.isJugadorInActiveGame(email)).thenReturn(false);
+    when(gameRepository.isPlayerInActiveGame(email)).thenReturn(false);
     when(playerService.getPlayerByEmail(email)).thenReturn(Optional.of(anfitrion));
 
     when(gameRepository.save(any(Game.class))).thenAnswer(i -> {
@@ -272,7 +272,7 @@ class GameServiceTest {
     JoinSetup s = prepareJoinSetup(false);
     when(gameRepository.findById(s.partida().getId())).thenReturn(Optional.of(s.partida()));
 
-    gameService.unirseAPartidaPublica(s.email(), s.partida().getId());
+    gameService.joinPublicGame(s.email(), s.partida().getId());
 
     ArgumentCaptor<Participation> captor = ArgumentCaptor.forClass(Participation.class);
     verify(participationService).save(captor.capture());
@@ -289,9 +289,9 @@ class GameServiceTest {
   void joinPartidaPrivadaCorrectly() {
     String validCode = VALID_CODE_10;
     JoinSetup s = prepareJoinSetup(true);
-    when(gameRepository.findByCodigo(validCode)).thenReturn(Optional.of(s.partida()));
+    when(gameRepository.findByCode(validCode)).thenReturn(Optional.of(s.partida()));
 
-    gameService.unirseAPartidaPrivada(s.email(), validCode);
+    gameService.joinPrivateGame(s.email(), validCode);
 
     ArgumentCaptor<Participation> captor = ArgumentCaptor.forClass(Participation.class);
     verify(participationService).save(captor.capture());
@@ -310,11 +310,11 @@ class GameServiceTest {
 
     when(gameRepository.findById(partidaId)).thenReturn(Optional.of(partida));
     when(playerService.getPlayerByEmail(email)).thenReturn(Optional.of(jugador));
-    when(gameRepository.isJugadorInActiveGame(email)).thenReturn(true);
+    when(gameRepository.isPlayerInActiveGame(email)).thenReturn(true);
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> gameService.unirseAPartidaPublica(email, partidaId));
+        () -> gameService.joinPublicGame(email, partidaId));
 
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
     assertEquals("Ya estás en una partida activa", ex.getReason());
@@ -339,11 +339,11 @@ class GameServiceTest {
 
     when(gameRepository.findById(partidaId)).thenReturn(Optional.of(partida));
     when(playerService.getPlayerByEmail(email)).thenReturn(Optional.of(jugador));
-    when(gameRepository.isJugadorInActiveGame(email)).thenReturn(false);
+    when(gameRepository.isPlayerInActiveGame(email)).thenReturn(false);
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> gameService.unirseAPartidaPublica(email, partidaId));
+        () -> gameService.joinPublicGame(email, partidaId));
 
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
     assertEquals("La partida está llena", ex.getReason());
@@ -366,7 +366,7 @@ class GameServiceTest {
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> gameService.unirseAPartidaPublica(email, partidaId));
+        () -> gameService.joinPublicGame(email, partidaId));
 
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
     assertEquals("La partida no está en fase de espera", ex.getReason());
@@ -387,7 +387,7 @@ class GameServiceTest {
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> gameService.abandonarPartida(email, gameId));
+        () -> gameService.leaveGame(email, gameId));
 
     assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
     assertEquals("Partida no encontrada", ex.getReason());
@@ -407,7 +407,7 @@ class GameServiceTest {
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> gameService.abandonarPartida(PLAYER_EMAIL, gameId));
+        () -> gameService.leaveGame(PLAYER_EMAIL, gameId));
 
     assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
     assertEquals("Usuario no encontrado", ex.getReason());
@@ -429,7 +429,7 @@ class GameServiceTest {
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> gameService.abandonarPartida(PLAYER_EMAIL, gameId));
+        () -> gameService.leaveGame(PLAYER_EMAIL, gameId));
 
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
     assertEquals("No estás en esta partida", ex.getReason());
@@ -446,10 +446,10 @@ class GameServiceTest {
     when(gameRepository.findById(gameId)).thenReturn(Optional.of(partida));
     when(playerService.getPlayerByEmail(HOST_EMAIL)).thenReturn(Optional.of(anfitrion));
     when(participationService.existsById(any(ParticipationId.class))).thenReturn(true);
-    when(participationService.countByPartidaId(gameId)).thenReturn(0L);
+    when(participationService.countByGameId(gameId)).thenReturn(0L);
 
     // WHEN
-    gameService.abandonarPartida(HOST_EMAIL, gameId);
+    gameService.leaveGame(HOST_EMAIL, gameId);
 
     // THEN
     verify(participationService).deleteById(any(ParticipationId.class));
@@ -470,10 +470,10 @@ class GameServiceTest {
     when(gameRepository.findById(gameId)).thenReturn(Optional.of(partida));
     when(playerService.getPlayerByEmail(HOST_EMAIL)).thenReturn(Optional.of(anfitrion));
     when(participationService.existsById(any(ParticipationId.class))).thenReturn(true);
-    when(participationService.countByPartidaId(gameId)).thenReturn(0L);
+    when(participationService.countByGameId(gameId)).thenReturn(0L);
 
     // WHEN
-    gameService.abandonarPartida(HOST_EMAIL, gameId);
+    gameService.leaveGame(HOST_EMAIL, gameId);
 
     // THEN
     verify(gameRepository).delete(partida);
@@ -492,11 +492,11 @@ class GameServiceTest {
     when(gameRepository.findById(gameId)).thenReturn(Optional.of(partida));
     when(playerService.getPlayerByEmail(PLAYER_EMAIL)).thenReturn(Optional.of(jugador));
     when(participationService.existsById(any(ParticipationId.class))).thenReturn(true);
-    when(participationService.countByPartidaId(gameId)).thenReturn(1L);
-    when(participationService.findAllByPartidaId(gameId)).thenReturn(java.util.List.of());
+    when(participationService.countByGameId(gameId)).thenReturn(1L);
+    when(participationService.findAllByGameId(gameId)).thenReturn(java.util.List.of());
 
     // WHEN
-    gameService.abandonarPartida(PLAYER_EMAIL, gameId);
+    gameService.leaveGame(PLAYER_EMAIL, gameId);
 
     // THEN
     verify(participationService).deleteById(any(ParticipationId.class));
@@ -517,11 +517,11 @@ class GameServiceTest {
     when(gameRepository.findById(gameId)).thenReturn(Optional.of(partida));
     when(playerService.getPlayerByEmail(PLAYER_EMAIL)).thenReturn(Optional.of(jugador));
     when(participationService.existsById(any(ParticipationId.class))).thenReturn(true);
-    when(participationService.countByPartidaId(gameId)).thenReturn(1L);
-    when(participationService.findAllByPartidaId(gameId)).thenReturn(java.util.List.of());
+    when(participationService.countByGameId(gameId)).thenReturn(1L);
+    when(participationService.findAllByGameId(gameId)).thenReturn(java.util.List.of());
 
     // WHEN
-    gameService.abandonarPartida(PLAYER_EMAIL, gameId);
+    gameService.leaveGame(PLAYER_EMAIL, gameId);
 
     // THEN
     verify(participationService).deleteById(any(ParticipationId.class));
@@ -544,12 +544,12 @@ class GameServiceTest {
     when(gameRepository.findById(gameId)).thenReturn(Optional.of(partida));
     when(playerService.getPlayerByEmail(HOST_EMAIL)).thenReturn(Optional.of(anfitrion));
     when(participationService.existsById(any(ParticipationId.class))).thenReturn(true);
-    when(participationService.countByPartidaId(gameId)).thenReturn(1L);
-    when(participationService.findFirstByPartidaId(gameId)).thenReturn(newHostParticipacion);
-    when(participationService.findAllByPartidaId(gameId)).thenReturn(java.util.List.of(newHostParticipacion));
+    when(participationService.countByGameId(gameId)).thenReturn(1L);
+    when(participationService.findFirstByGameId(gameId)).thenReturn(newHostParticipacion);
+    when(participationService.findAllByGameId(gameId)).thenReturn(java.util.List.of(newHostParticipacion));
 
     // WHEN
-    gameService.abandonarPartida(HOST_EMAIL, gameId);
+    gameService.leaveGame(HOST_EMAIL, gameId);
 
     // THEN
     verify(participationService).deleteById(any(ParticipationId.class));
@@ -652,7 +652,7 @@ class GameServiceTest {
     Participation participacion = createParticipation(anfitrion, partida, true);
 
     when(gameRepository.findById(gameId)).thenReturn(Optional.of(partida));
-    when(participationService.findAllByPartidaId(gameId)).thenReturn(java.util.List.of(participacion));
+    when(participationService.findAllByGameId(gameId)).thenReturn(java.util.List.of(participacion));
 
     // WHEN
     LobbyDTO result = gameService.getLobbyData(gameId);
@@ -733,7 +733,7 @@ class GameServiceTest {
     assertEquals("Partida no encontrada", ex.getReason());
 
     verify(gameRepository, never()).save(any());
-    verify(gameStateManager, never()).crearJuego(anyLong(), any(), any());
+    verify(gameStateManager, never()).createGame(anyLong(), any(), any());
     verify(publicGamesEvents, never()).gameStarted(anyLong());
   }
 
@@ -754,7 +754,7 @@ class GameServiceTest {
 
     verify(playerService, never()).getPlayerByEmail(anyString());
     verify(gameRepository, never()).save(any());
-    verify(gameStateManager, never()).crearJuego(anyLong(), any(), any());
+    verify(gameStateManager, never()).createGame(anyLong(), any(), any());
   }
 
   @Test
@@ -774,7 +774,7 @@ class GameServiceTest {
     assertEquals("Usuario no encontrado", ex.getReason());
 
     verify(gameRepository, never()).save(any());
-    verify(gameStateManager, never()).crearJuego(anyLong(), any(), any());
+    verify(gameStateManager, never()).createGame(anyLong(), any(), any());
   }
 
   @Test
@@ -794,9 +794,9 @@ class GameServiceTest {
     assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
     assertEquals("Solo el anfitrión puede iniciar la partida", ex.getReason());
 
-    verify(participationService, never()).findAllByPartidaId(anyLong());
+    verify(participationService, never()).findAllByGameId(anyLong());
     verify(gameRepository, never()).save(any());
-    verify(gameStateManager, never()).crearJuego(anyLong(), any(), any());
+    verify(gameStateManager, never()).createGame(anyLong(), any(), any());
   }
 
   @Test
@@ -811,7 +811,7 @@ class GameServiceTest {
 
     when(gameRepository.findById(game.getId())).thenReturn(Optional.of(game));
     when(playerService.getPlayerByEmail(HOST_EMAIL)).thenReturn(Optional.of(host));
-    when(participationService.findAllByPartidaId(game.getId())).thenReturn(List.of(p1, p2));
+    when(participationService.findAllByGameId(game.getId())).thenReturn(List.of(p1, p2));
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
@@ -821,7 +821,7 @@ class GameServiceTest {
     assertEquals("Se necesitan al menos 3 jugadores", ex.getReason());
 
     verify(gameRepository, never()).save(any());
-    verify(gameStateManager, never()).crearJuego(anyLong(), any(), any());
+    verify(gameStateManager, never()).createGame(anyLong(), any(), any());
     verify(publicGamesEvents, never()).gameStarted(anyLong());
   }
 
@@ -849,7 +849,7 @@ class GameServiceTest {
 
     when(gameRepository.findById(gameId)).thenReturn(Optional.of(game));
     when(playerService.getPlayerByEmail(HOST_EMAIL)).thenReturn(Optional.of(host));
-    when(participationService.findAllByPartidaId(gameId)).thenReturn(participations);
+    when(participationService.findAllByGameId(gameId)).thenReturn(participations);
     when(cardTypeRepository.findAll()).thenReturn(cardTypes);
     when(gameRepository.save(any(Game.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -868,7 +868,7 @@ class GameServiceTest {
     @SuppressWarnings("unchecked")
     ArgumentCaptor<List<CardType>> cardTypesCaptor = ArgumentCaptor.forClass(List.class);
 
-    verify(gameStateManager).crearJuego(eq(gameId), playersCaptor.capture(), cardTypesCaptor.capture());
+    verify(gameStateManager).createGame(eq(gameId), playersCaptor.capture(), cardTypesCaptor.capture());
 
     List<PlayerOnGame> playersInGame = playersCaptor.getValue();
     assertEquals(3, playersInGame.size());
@@ -912,7 +912,7 @@ class GameServiceTest {
 
     when(gameRepository.findById(gameId)).thenReturn(Optional.of(game));
     when(playerService.getPlayerByEmail(HOST_EMAIL)).thenReturn(Optional.of(host));
-    when(participationService.findAllByPartidaId(gameId)).thenReturn(List.of(p1, p2, p3));
+    when(participationService.findAllByGameId(gameId)).thenReturn(List.of(p1, p2, p3));
     when(cardTypeRepository.findAll()).thenReturn(cardTypes);
     when(gameRepository.save(any(Game.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -920,7 +920,7 @@ class GameServiceTest {
     gameService.startGame(HOST_EMAIL, gameId);
 
     // THEN
-    verify(gameStateManager).crearJuego(eq(gameId), anyList(), eq(cardTypes));
+    verify(gameStateManager).createGame(eq(gameId), anyList(), eq(cardTypes));
     verify(publicGamesEvents, never()).gameRemoved(anyLong());
     verify(publicGamesEvents).gameStarted(gameId);
     verify(publicGamesEvents).roundPhase(gameId, 1, "SHUFFLING");
@@ -1569,11 +1569,11 @@ class GameServiceTest {
     Participation existente = createParticipation(anfitrion, partida, true);
     partida.setParticipations(java.util.List.of(existente));
 
-    when(gameRepository.isJugadorInActiveGame(email)).thenReturn(false);
+    when(gameRepository.isPlayerInActiveGame(email)).thenReturn(false);
     when(playerService.getPlayerByEmail(email)).thenReturn(Optional.of(jugador));
     when(participationService.existsById(any(ParticipationId.class))).thenReturn(false);
     doAnswer(i -> i.getArgument(0)).when(participationService).save(any(Participation.class));
-    when(participationService.findAllByPartidaId(partidaId)).thenReturn(java.util.List.of(existente));
+    when(participationService.findAllByGameId(partidaId)).thenReturn(java.util.List.of(existente));
 
     return new JoinSetup(email, jugador, anfitrion, partida, existente);
   }

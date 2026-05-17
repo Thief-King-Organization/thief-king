@@ -27,37 +27,37 @@ class MazoTest {
 
   @Test
   void mazoCompletoTiene70Cartas() {
-    Deck mazo = Deck.crearMazoCompleto(tipoCartas);
-    assertEquals(70, mazo.cartasRestantes());
+    Deck mazo = Deck.createFullDeck(tipoCartas);
+    assertEquals(70, mazo.remainingCards());
   }
 
   @Test
   void robarReduceCartasEnUno() {
-    Deck mazo = Deck.crearMazoCompleto(tipoCartas);
-    int antes = mazo.cartasRestantes();
+    Deck mazo = Deck.createFullDeck(tipoCartas);
+    int antes = mazo.remainingCards();
 
-    Card carta = mazo.robar();
+    Card carta = mazo.draw();
 
     assertNotNull(carta);
     assertNotNull(carta.getCardType());
-    assertEquals(antes - 1, mazo.cartasRestantes());
+    assertEquals(antes - 1, mazo.remainingCards());
   }
 
   @Test
   void robarDeMazoVacioLanzaExcepcion() {
     Deck mazo = Deck.builder().cards(new ArrayList<>()).build();
 
-    assertThrows(IllegalStateException.class, mazo::robar);
+    assertThrows(IllegalStateException.class, mazo::draw);
   }
 
   @Test
   void barajarCambiaOrden() {
-    Deck mazo1 = Deck.crearMazoCompleto(tipoCartas);
+    Deck mazo1 = Deck.createFullDeck(tipoCartas);
     List<Integer> idsAntes = mazo1.getCards().stream().map(Card::getId).toList();
 
     boolean orderChanged = false;
     for (int i = 0; i < 10; i++) {
-      mazo1.barajar();
+      mazo1.shuffle();
       List<Integer> idsDespues = mazo1.getCards().stream().map(Card::getId).toList();
       if (!idsAntes.equals(idsDespues)) {
         orderChanged = true;
@@ -69,7 +69,7 @@ class MazoTest {
 
   @Test
   void todasLasCartasTienenIdUnico() {
-    Deck mazo = Deck.crearMazoCompleto(tipoCartas);
+    Deck mazo = Deck.createFullDeck(tipoCartas);
     Set<Integer> ids = new HashSet<>();
     for (Card c : mazo.getCards()) {
       assertTrue(ids.add(c.getId()), "Duplicate card ID found: " + c.getId());

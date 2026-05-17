@@ -39,7 +39,7 @@ public class GameController {
   }
 
   @PostMapping
-  public ResponseEntity<Map<String, Long>> crearPartida(
+  public ResponseEntity<Map<String, Long>> createGame(
       Authentication authentication,
       @RequestBody @Valid CreateGameDTO dto) {
 
@@ -56,18 +56,18 @@ public class GameController {
   }
 
   @PostMapping("/{id}/join")
-  public ResponseEntity<Void> unirseAPartida(
+  public ResponseEntity<Void> joinGame(
       Authentication authentication,
       @PathVariable Long id) {
-    gameService.unirseAPartidaPublica(authentication.getName(), id);
+    gameService.joinPublicGame(authentication.getName(), id);
     return ResponseEntity.noContent().build();
   }
 
   @PostMapping("/join-by-code")
-  public ResponseEntity<JoinGameResponse> unirseAPartidaPrivada(
+  public ResponseEntity<JoinGameResponse> joinPrivateGame(
       Authentication authentication,
       @RequestBody @Valid JoinByCodeRequestDTO request) {
-    Game partida = gameService.unirseAPartidaPrivada(authentication.getName(), request.code());
+    Game partida = gameService.joinPrivateGame(authentication.getName(), request.code());
     return ResponseEntity.ok(new JoinGameResponse(partida.getId()));
   }
 
@@ -80,7 +80,7 @@ public class GameController {
   public ResponseEntity<Void> leaveGame(
       Authentication authentication,
       @PathVariable Long id) {
-    gameService.abandonarPartida(authentication.getName(), id);
+    gameService.leaveGame(authentication.getName(), id);
     return ResponseEntity.noContent().build();
   }
 

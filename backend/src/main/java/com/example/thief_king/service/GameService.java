@@ -42,8 +42,8 @@ import java.util.concurrent.TimeUnit;
 @Service
 public class GameService {
 
-  private static final String USUARIO_NO_ENCONTRADO = "Usuario no encontrado";
-  private static final String PARTIDA_NO_ENCONTRADA = "Partida no encontrada";
+  private static final String USER_NOT_FOUND = "Usuario no encontrado";
+  private static final String GAME_NOT_FOUND = "Partida no encontrada";
 
   private final GameRepository gameRepository;
   private final PlayerService playerService;
@@ -78,17 +78,17 @@ public class GameService {
 
   public Game findById(Long id) {
     return gameRepository.findById(id)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PARTIDA_NO_ENCONTRADA));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, GAME_NOT_FOUND));
   }
 
   @Transactional
   public Long createGame(String email, CreateGameDTO dto) {
-    if (gameRepository.isJugadorInActiveGame(email)) {
+    if (gameRepository.isPlayerInActiveGame(email)) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya estás en una partida activa");
     }
 
     Player host = playerService.getPlayerByEmail(email)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USUARIO_NO_ENCONTRADO));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USER_NOT_FOUND));
 
     Game game = Game.builder()
         .maxPlayers(dto.maxPlayers())
@@ -119,22 +119,22 @@ public class GameService {
   }
 
   @Transactional
-  public void unirseAPartidaPublica(String email, Long partidaId) {
+  public void joinPublicGame(String email, Long partidaId) {
     Game partida = gameRepository.findById(partidaId)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PARTIDA_NO_ENCONTRADA));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, GAME_NOT_FOUND));
     int jugadoresActuales = partida.getParticipations().size();
 
-    unirseAPartida(partida, email);
+    joinGame(partida, email);
 
     gameEventPublisher.playerJoined(partidaMapper.toPublicGameDTO(partida, jugadoresActuales + 1));
   }
 
   @Transactional
-  public Game unirseAPartidaPrivada(String email, String codigo) {
-    Game partida = gameRepository.findByCodigo(codigo)
+  public Game joinPrivateGame(String email, String codigo) {
+    Game partida = gameRepository.findByCode(codigo)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Código de partida no válido"));
 
-    unirseAPartida(partida, email);
+    joinGame(partida, email);
 
     return partida;
   }
@@ -142,17 +142,17 @@ public class GameService {
   @Transactional(readOnly = true)
   public LobbyDTO getLobbyData(Long gameId) {
     Game partida = gameRepository.findById(gameId)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PARTIDA_NO_ENCONTRADA));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, GAME_NOT_FOUND));
     return buildLobbyDTO(partida);
   }
 
   @Transactional
-  public void abandonarPartida(String email, Long gameId) {
+  public void leaveGame(String email, Long gameId) {
     Game partida = gameRepository.findById(gameId)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PARTIDA_NO_ENCONTRADA));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, GAME_NOT_FOUND));
 
     Player jugador = playerService.getPlayerByEmail(email)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USUARIO_NO_ENCONTRADO));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USER_NOT_FOUND));
 
     ParticipationId participacionId = new ParticipationId(jugador.getId(), partida.getId());
     if (Boolean.FALSE.equals(participacionService.existsById(participacionId))) {
@@ -162,7 +162,7 @@ public class GameService {
     participacionService.deleteById(participacionId);
     participacionService.flush();
 
-    long remaining = participacionService.countByPartidaId(partida.getId());
+    long remaining = participacionService.countByGameId(partida.getId());
 
     if (remaining == 0) {
       gameRepository.delete(partida);
@@ -171,7 +171,7 @@ public class GameService {
       }
     } else {
       if (Boolean.TRUE.equals(jugador.getId().equals(partida.getHost().getId()))) {
-        Participation newHost = participacionService.findFirstByPartidaId(partida.getId());
+        Participation newHost = participacionService.findFirstByGameId(partida.getId());
         if (newHost != null) {
           newHost.setIsHost(true);
           participacionService.save(newHost);
@@ -190,20 +190,20 @@ public class GameService {
   @Transactional
   public void startGame(String email, Long gameId) {
     Game partida = gameRepository.findById(gameId)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PARTIDA_NO_ENCONTRADA));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, GAME_NOT_FOUND));
 
     if (partida.getState() != GameStateEnum.LOBBY) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "La partida no está en fase de espera");
     }
 
     Player jugador = playerService.getPlayerByEmail(email)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USUARIO_NO_ENCONTRADO));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USER_NOT_FOUND));
 
     if (!jugador.getId().equals(partida.getHost().getId())) {
       throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Solo el anfitrión puede iniciar la partida");
     }
 
-    List<Participation> participaciones = participacionService.findAllByPartidaId(gameId);
+    List<Participation> participaciones = participacionService.findAllByGameId(gameId);
     if (participaciones.size() < 3) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "Se necesitan al menos 3 jugadores");
     }
@@ -218,7 +218,7 @@ public class GameService {
         .toList();
 
     List<CardType> tipoCartas = tipoCartaRepository.findAll();
-    gameStateManager.crearJuego(gameId, jugadoresEnPartida, tipoCartas);
+    gameStateManager.createGame(gameId, jugadoresEnPartida, tipoCartas);
 
     if (!Boolean.TRUE.equals(partida.getIsPrivate())) {
       gameEventPublisher.gameRemoved(partida.getId());
@@ -252,14 +252,14 @@ public class GameService {
   @Transactional(readOnly = true)
   public TableStateDTO getTableState(String email, Long gameId) {
     Game partida = gameRepository.findById(gameId)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PARTIDA_NO_ENCONTRADA));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, GAME_NOT_FOUND));
 
     if (partida.getState() != GameStateEnum.IN_PROGRESS) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "La partida no está en curso");
     }
 
     Player jugador = playerService.getPlayerByEmail(email)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USUARIO_NO_ENCONTRADO));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USER_NOT_FOUND));
 
     GameState estadoJuego = gameStateManager.getGame(gameId);
     if (estadoJuego == null) {
@@ -334,7 +334,7 @@ public class GameService {
   }
 
   private LobbyDTO buildLobbyDTO(Game partida) {
-    List<Participation> participaciones = participacionService.findAllByPartidaId(partida.getId());
+    List<Participation> participaciones = participacionService.findAllByGameId(partida.getId());
     return partidaMapper.toLobbyDTO(partida, participaciones);
   }
 
@@ -352,9 +352,9 @@ public class GameService {
     return UUID.randomUUID().toString().substring(0, 10).toUpperCase();
   }
 
-  private void unirseAPartida(Game partida, String email) {
+  private void joinGame(Game partida, String email) {
     Player jugador = playerService.getPlayerByEmail(email)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USUARIO_NO_ENCONTRADO));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USER_NOT_FOUND));
 
     errorAlUnirseAPartida(jugador, partida);
 
@@ -366,7 +366,7 @@ public class GameService {
     int jugadoresActuales = partida.getParticipations().size();
     ParticipationId participacionId = new ParticipationId(jugador.getId(), partida.getId());
 
-    if (gameRepository.isJugadorInActiveGame(jugador.getEmail())) {
+    if (gameRepository.isPlayerInActiveGame(jugador.getEmail())) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya estás en una partida activa");
     }
     if (partida.getState() != GameStateEnum.LOBBY) {
@@ -383,13 +383,13 @@ public class GameService {
   @Transactional(readOnly = true)
   public HandDTO getMyHand(String email, Long gameId) {
     Game partida = gameRepository.findById(gameId)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PARTIDA_NO_ENCONTRADA));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, GAME_NOT_FOUND));
 
     if (partida.getState() != GameStateEnum.IN_PROGRESS) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "La partida no está en curso");
     }
     Player jugador = playerService.getPlayerByEmail(email)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USUARIO_NO_ENCONTRADO));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USER_NOT_FOUND));
 
     GameState estadoJuego = gameStateManager.getGame(gameId);
     if (estadoJuego == null) {
@@ -417,9 +417,9 @@ public class GameService {
   @Transactional
   public void nextRound(String email, Long gameId) {
     Game partida = gameRepository.findById(gameId)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PARTIDA_NO_ENCONTRADA));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, GAME_NOT_FOUND));
     Player jugador = playerService.getPlayerByEmail(email)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USUARIO_NO_ENCONTRADO));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USER_NOT_FOUND));
     List<Player> jugadores = partida.getParticipations().stream()
         .map(Participation::getPlayer)
         .toList();
@@ -437,7 +437,7 @@ public class GameService {
       throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Solo el admin puede avanzar de ronda");
     }
 
-    GameState estadoJuego = gameStateManager.avanzarRonda(gameId);
+    GameState estadoJuego = gameStateManager.advanceRound(gameId);
     Integer rondaActual = estadoJuego.getRoundNumber();
 
     gameEventPublisher.roundPhase(gameId, rondaActual, "SHUFFLING");

@@ -16,8 +16,8 @@ public class GameStateManager {
 
   private final ConcurrentHashMap<Long, GameState> activeGames = new ConcurrentHashMap<>();
 
-  public GameState crearJuego(Long partidaId, List<PlayerOnGame> jugadores, List<CardType> tipoCartas) {
-    Deck mazo = Deck.crearMazoCompleto(tipoCartas);
+  public GameState createGame(Long partidaId, List<PlayerOnGame> jugadores, List<CardType> tipoCartas) {
+    Deck mazo = Deck.createFullDeck(tipoCartas);
 
     int numeroRonda = 1;
     Round ronda = createRound(numeroRonda, jugadores.size(), mazo);
@@ -42,7 +42,7 @@ public class GameStateManager {
     return game;
   }
 
-  public void eliminarJuego(Long partidaId) {
+  public void deleteGame(Long partidaId) {
     activeGames.remove(partidaId);
   }
 
@@ -52,7 +52,7 @@ public class GameStateManager {
   for (int i = 0; i < numPlayers; i++) {
     List<Card> playerCards = new ArrayList<>();
     for (int j = 0; j < roundNumber; j++) {
-      playerCards.add(deck.robar());
+      playerCards.add(deck.draw());
     }
 
     hands.add(Hand.builder()
@@ -76,7 +76,7 @@ public class GameStateManager {
       .build();
 }
 
-  public GameState avanzarRonda(Long partidaId) {
+  public GameState advanceRound(Long partidaId) {
     GameState estadoJuego = activeGames.get(partidaId);
 
     if (estadoJuego == null) {

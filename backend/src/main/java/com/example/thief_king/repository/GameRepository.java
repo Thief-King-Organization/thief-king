@@ -15,7 +15,7 @@ public interface GameRepository extends JpaRepository<Game, Long> {
   @Query("SELECT COUNT(p) > 0 FROM Participation p " +
       "WHERE p.player.email = :email " +
       "AND p.game.state IN ('LOBBY', 'IN_PROGRESS')")
-  boolean isJugadorInActiveGame(@Param("email") String email);
+  boolean isPlayerInActiveGame(@Param("email") String email);
 
   @Query("SELECT p.game.id FROM Participation p " +
       "WHERE p.player.email = :email " +
@@ -26,7 +26,7 @@ public interface GameRepository extends JpaRepository<Game, Long> {
   List<Game> findAllPublicGamesInLobbyState();
 
   @Query("SELECT g FROM Game g WHERE g.code = :code")
-  Optional<Game> findByCodigo(@Param("code") String code);
+  Optional<Game> findByCode(@Param("code") String code);
 
   List<Game> findByState(GameStateEnum state);
 }

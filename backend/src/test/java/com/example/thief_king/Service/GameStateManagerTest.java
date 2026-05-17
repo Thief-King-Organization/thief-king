@@ -39,7 +39,7 @@ class GameStateManagerTest {
 
   @Test
   void crearJuegoCreaEstadoConJugadoresCorrectos() {
-    GameState state = gameStateManager.crearJuego(PARTIDA_ID, players, cardTypes);
+    GameState state = gameStateManager.createGame(PARTIDA_ID, players, cardTypes);
 
     assertNotNull(state);
     assertEquals(PARTIDA_ID, state.getGameId());
@@ -49,7 +49,7 @@ class GameStateManagerTest {
 
   @Test
   void crearJuegoRepartaUnaCartaPorJugadorEnRonda1() {
-    GameState state = gameStateManager.crearJuego(PARTIDA_ID, players, cardTypes);
+    GameState state = gameStateManager.createGame(PARTIDA_ID, players, cardTypes);
 
     assertEquals(3, state.getCurrentRound().getHands().size());
     for (var hand : state.getCurrentRound().getHands()) {
@@ -59,7 +59,7 @@ class GameStateManagerTest {
 
   @Test
   void crearJuegoCartasRepartidasSonUnicas() {
-    GameState state = gameStateManager.crearJuego(PARTIDA_ID, players, cardTypes);
+    GameState state = gameStateManager.createGame(PARTIDA_ID, players, cardTypes);
 
     Set<Integer> cartasRepartidas = new HashSet<>();
     for (var hand : state.getCurrentRound().getHands()) {
@@ -73,21 +73,21 @@ class GameStateManagerTest {
 
   @Test
   void crearJuegoMazoTieneCartasRestantesCorrectas() {
-    GameState state = gameStateManager.crearJuego(PARTIDA_ID, players, cardTypes);
+    GameState state = gameStateManager.createGame(PARTIDA_ID, players, cardTypes);
 
-    assertEquals(67, state.getDeck().cartasRestantes());
+    assertEquals(67, state.getDeck().remainingCards());
   }
 
   @Test
   void crearJuegoFaseEsApuestas() {
-    GameState state = gameStateManager.crearJuego(PARTIDA_ID, players, cardTypes);
+    GameState state = gameStateManager.createGame(PARTIDA_ID, players, cardTypes);
 
     assertEquals(RoundPhase.BETS, state.getCurrentRound().getRoundPhase());
   }
 
   @Test
   void obtenerJuegoDevuelveEstadoCreado() {
-    gameStateManager.crearJuego(PARTIDA_ID, players, cardTypes);
+    gameStateManager.createGame(PARTIDA_ID, players, cardTypes);
 
     GameState retrieved = gameStateManager.getGame(PARTIDA_ID);
     assertNotNull(retrieved);
@@ -101,10 +101,10 @@ class GameStateManagerTest {
 
   @Test
   void eliminarJuegoEliminaElEstado() {
-    gameStateManager.crearJuego(PARTIDA_ID, players, cardTypes);
+    gameStateManager.createGame(PARTIDA_ID, players, cardTypes);
     assertNotNull(gameStateManager.getGame(PARTIDA_ID));
 
-    gameStateManager.eliminarJuego(PARTIDA_ID);
+    gameStateManager.deleteGame(PARTIDA_ID);
     assertThrows(ResponseStatusException.class, () -> gameStateManager.getGame(PARTIDA_ID));
   }
 

@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class Deck {
   private List<Card> cards;
 
-  public static Deck crearMazoCompleto(List<CardType> tipoCartas) {
+  public static Deck createFullDeck(List<CardType> tipoCartas) {
     AtomicInteger idCounter = new AtomicInteger(1);
     List<Card> cartas = new ArrayList<>();
     for (CardType tipo : tipoCartas) {
@@ -26,22 +26,22 @@ public class Deck {
     }
     Deck mazo = new Deck();
     mazo.setCards(cartas);
-    mazo.barajar();
+    mazo.shuffle();
     return mazo;
   }
 
-  public void barajar() {
+  public void shuffle() {
     Collections.shuffle(cards);
   }
 
-  public Card robar() {
+  public Card draw() {
     if (cards.isEmpty()) {
       throw new IllegalStateException("El mazo está vacío");
     }
     return cards.remove(cards.size() - 1);
   }
 
-  public int cartasRestantes() {
+  public int remainingCards() {
     return cards.size();
   }
 }
