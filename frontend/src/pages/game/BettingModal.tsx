@@ -12,7 +12,7 @@ type BettingModalProps = {
   readonly onConfirmBet: () => void;
   readonly isBetDisabled: (bet: number) => boolean;
   readonly submittingBet: boolean;
-  readonly myHand: { id: number; tipoId: string }[];
+  readonly myHand: { id: number; betTypeId: string }[];
   readonly previousBet: { alias: string; amount: number } | null;
   readonly nonValidBet: number | null;
   readonly allPlayers: PlayerTableStateDTO[];
@@ -83,8 +83,8 @@ export function BettingModal({
               <img
                 key={card.id}
                 className="betting-hand-card"
-                src={`/cards/${card.tipoId}.png`}
-                alt={`Card ${card.tipoId}`}
+                src={`/cards/${card.betTypeId}.png`}
+                alt={`Card ${card.betTypeId}`}
               />
             ))}
           </div>

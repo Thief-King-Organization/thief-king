@@ -6,14 +6,14 @@ export type SeatPosition = {
 export function getPolygonSeatPositions(totalOpponents: number): SeatPosition[] {
   switch (totalOpponents) {
     case 2:
-      // Dos vértices arriba izquierda / arriba derecha
+      // Two vertices: top-left / top-right
       return [
         { x: -320, y: -120 },
         { x: 320, y: -120 },
       ];
 
     case 3:
-      // Triángulo: izquierda, arriba, derecha
+      // Triangle: left, top, right
       return [
         { x: -350, y: 0 },
         { x: 0, y: -260 },
@@ -21,7 +21,7 @@ export function getPolygonSeatPositions(totalOpponents: number): SeatPosition[] 
       ];
 
     case 4:
-      // Trapecio: dos laterales y dos arriba
+      // Trapezoid: two sides, two top
       return [
         { x: -390, y: 40 },
         { x: -160, y: -240 },
@@ -30,7 +30,7 @@ export function getPolygonSeatPositions(totalOpponents: number): SeatPosition[] 
       ];
 
     case 5:
-      // Pentágono abierto
+      // Open pentagon
       return [
         { x: -360, y: 140 },
         { x: -360, y: -180 },
@@ -40,7 +40,7 @@ export function getPolygonSeatPositions(totalOpponents: number): SeatPosition[] 
       ];
 
     case 6:
-      // Hexágono abierto
+      // Open hexagon
       return [
         { x: -360, y: 90 },
         { x: -260, y: -20 },
@@ -51,7 +51,7 @@ export function getPolygonSeatPositions(totalOpponents: number): SeatPosition[] 
       ];
 
     case 7:
-      // Heptágono abierto
+      // Open heptagon
       return [
         { x: -370, y: 110 },
         { x: -280, y: 20 },

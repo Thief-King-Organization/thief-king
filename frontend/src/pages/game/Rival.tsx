@@ -3,13 +3,13 @@ import type { PlayerTableStateDTO } from "../../services/game";
 import { type SeatPosition } from "../../utils/game";
 
 type RivalProps = {
-  readonly jugador: PlayerTableStateDTO;
+  readonly player: PlayerTableStateDTO;
   readonly position: SeatPosition;
   readonly isActive: boolean;
 };
 
 
-export function Rival({ jugador, position, isActive }: RivalProps) {
+export function Rival({ player, position, isActive }: RivalProps) {
   return (
     <div
       className={`player ${isActive ? "player--active" : ""}`}
@@ -20,15 +20,15 @@ export function Rival({ jugador, position, isActive }: RivalProps) {
       }}
     >
       <div className="cards-back">
-        {Array.from({ length: jugador.cardsLeft }).map((_, i) => (
-          <div key={`${jugador.playerIndex}-card-${i}`} className="card-back" />
+        {Array.from({ length: player.cardsLeft }).map((_, i) => (
+          <div key={`${player.playerIndex}-card-${i}`} className="card-back" />
         ))}
       </div>
 
       <div className="player-name">
-        <span>{jugador.alias}</span>
-        {jugador.bet !== null && (
-          <span className="player-bet-badge">{jugador.bet}</span>
+        <span>{player.alias}</span>
+        {player.bet !== null && (
+          <span className="player-bet-badge">{player.bet}</span>
         )}
       </div>
 

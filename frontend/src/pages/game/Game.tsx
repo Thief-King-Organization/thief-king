@@ -233,7 +233,7 @@ export default function Game() {
         {rivals.map((player, index) => (
           <Rival
             key={player.playerIndex}
-            jugador={player}
+            player={player}
             position={positions[index]}
             isActive={player.playerIndex === currentPlayer?.playerIndex}
           />

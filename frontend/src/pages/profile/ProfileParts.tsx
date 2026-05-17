@@ -60,7 +60,7 @@ export const ProfileEditMode: React.FC<EditProps> = ({ form, setForm, errors }) 
             <span>Nombre</span>
             <input className="guild-input" value={form.name} 
                     onChange={e => setForm({...form, name: e.target.value})} />
-            {errors.nombre && <span className="error-text">{errors.nombre}</span>}
+            {errors.name && <span className="error-text">{errors.name}</span>}
         </div>
         <div className="info-field">
             <span>Apellidos</span>

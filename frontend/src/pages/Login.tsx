@@ -66,7 +66,7 @@ export default function Login() {
                         type="text"
                         placeholder="Email o Alias del Ladrón"
                         value={form.id}
-                        onChange={(e) => update("identificador", e.target.value)}
+                        onChange={(e) => update("id", e.target.value)}
                         required
                     />
                 </div>
