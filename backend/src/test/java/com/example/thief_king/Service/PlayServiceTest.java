@@ -3,7 +3,7 @@ package com.example.thief_king.service;
 import com.example.thief_king.model.entity.partida.*;
 import com.example.thief_king.model.entity.records.PlayerOnGame;
 import com.example.thief_king.model.entity.rol.Player;
-import com.example.thief_king.model.enums.GameStateEnum;
+import com.example.thief_king.model.enums.CardCategory;
 import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.model.enums.ScoringMethod;
 import com.example.thief_king.repository.GameRepository;
@@ -231,7 +231,7 @@ class PlayServiceTest {
     round.setCurrentTrick(trick);
     round.setHands(List.of(
         hand(),
-        hand(card(10))
+        hand(card(10), card(20))
     ));
 
     GameState state = createGameState(round);
@@ -245,20 +245,18 @@ class PlayServiceTest {
     doNothing().when(gameStateValidator).validateRoundInPlayingPhase(round);
     doNothing().when(gameStateValidator).validatePlayerTurn(round, 1);
     when(gameStateValidator.getCurrentRoundOrThrow(state)).thenReturn(round);
+    when(game.getScoringMethod()).thenReturn(ScoringMethod.CLASSIC);
+    when(classicRules.determineTrickWinner(any(Trick.class))).thenReturn(
+        Play.builder().playerIndex(0).build()
+    );
 
     playService.playCard(PLAYER_EMAIL, GAME_ID, 10, null);
 
     assertNotNull(round.getCurrentTrick());
     assertEquals(2, round.getCurrentTrick().getTurn());
     assertEquals(RoundPhase.GAME, round.getRoundPhase());
-    doNothing().when(gameStateValidator).validateRoundInPlayingPhase(round);
-    doNothing().when(gameStateValidator).validatePlayerTurn(round, 1);
-    when(gameStateValidator.getCurrentRoundOrThrow(state)).thenReturn(round);
-    when(classicRules.determineTrickWinner(any(Trick.class))).thenReturn(
-        Play.builder().playerIndex(0).build()
-    );
 
-    playService.playCard(PLAYER_EMAIL, GAME_ID, 10, null);
+    playService.playCard(PLAYER_EMAIL, GAME_ID, 20, null);
 
     assertNotNull(round.getCurrentTrick());
     assertEquals(2, round.getCurrentTrick().getTurn());
@@ -300,13 +298,15 @@ class PlayServiceTest {
     doNothing().when(gameStateValidator).validateRoundInPlayingPhase(round);
     doNothing().when(gameStateValidator).validatePlayerTurn(round, 1);
     when(gameStateValidator.getCurrentRoundOrThrow(state)).thenReturn(round);
+    when(game.getScoringMethod()).thenReturn(ScoringMethod.CLASSIC);
     when(classicRules.determineTrickWinner(any(Trick.class))).thenReturn(
          Play.builder().playerIndex(0).build()
      );
     playService.playCard(PLAYER_EMAIL, GAME_ID, 10, null);
 
     assertEquals(RoundPhase.PUNCTUATION, round.getRoundPhase());
-    assertNull(round.getCurrentTrick());
+    assertNotNull(round.getCurrentTrick());
+    assertTrue(round.getCurrentTrick().getIsClosed());
     assertNull(round.getTurn());
   }
 
@@ -315,11 +315,7 @@ class PlayServiceTest {
   // ─────────────────────────────────────────────
 
   private Game createGame() {
-    Game game = mock(Game.class);
-    when(game.getScoringMethod()).thenReturn(ScoringMethod.CLASSIC);
-    when(game.getId()).thenReturn(GAME_ID);
-    when(game.getState()).thenReturn(GameStateEnum.IN_PROGRESS);
-    return game;
+    return mock(Game.class);
   }
 
   private Player createPlayer() {
@@ -369,6 +365,14 @@ class PlayServiceTest {
   private Card card(int id) {
     return Card.builder()
         .id(id)
+        .cardType(createTestCardType())
         .build();
+  }
+
+  private CardType createTestCardType() {
+    CardType type = new CardType();
+    type.setId("TEST_CARD");
+    type.setCategory(CardCategory.NUMERO);
+    return type;
   }
 }
