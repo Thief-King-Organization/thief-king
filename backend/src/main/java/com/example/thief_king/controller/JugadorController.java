@@ -1,11 +1,12 @@
 package com.example.thief_king.controller;
 
 import com.example.thief_king.model.entity.rol.Player;
+import com.example.thief_king.service.player.PlayerService;
 import com.example.thief_king.mapper.JugadorMapper;
 import com.example.thief_king.model.dto.ChangePasswordRequestDTO;
 import com.example.thief_king.model.dto.ProfileResponseDTO;
 import com.example.thief_king.model.dto.UpdateProfileRequestDTO;
-import com.example.thief_king.service.PlayerService; 
+
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;

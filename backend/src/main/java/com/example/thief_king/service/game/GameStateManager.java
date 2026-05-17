@@ -1,0 +1,93 @@
+package com.example.thief_king.service.game;
+
+import com.example.thief_king.model.dto.game.RoundScoreDTO;
+import com.example.thief_king.model.entity.partida.*;
+import com.example.thief_king.model.entity.records.PlayerOnGame;
+import com.example.thief_king.model.enums.GameStateEnum;
+import com.example.thief_king.model.enums.RoundPhase;
+import com.example.thief_king.repository.GameRepository;
+import com.example.thief_king.service.game.round.RoundFactory;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+
+@Service
+public class GameStateManager {
+
+  private final ConcurrentHashMap<Long, GameState> activeGames = new ConcurrentHashMap<>();
+  private final RoundFactory roundFactory;
+  private final GameRepository gameRepository;
+  private final GameEventPublisher gameEventPublisher;
+  
+  public GameStateManager(RoundFactory roundFactory, GameRepository gameRepository, GameEventPublisher gameEventPublisher) {
+    this.roundFactory = roundFactory;
+    this.gameRepository = gameRepository;
+    this.gameEventPublisher = gameEventPublisher;
+  }
+  public GameState createGame(Long partidaId, List<PlayerOnGame> jugadores, List<CardType> tipoCartas) {
+    Deck mazo = Deck.crearMazoCompleto(tipoCartas);
+
+    int numeroRonda = 1;
+    Round ronda = roundFactory.createRound(numeroRonda, jugadores.size(), mazo);
+
+    GameState estado = GameState.builder()
+        .gameId(partidaId)
+        .players(jugadores)
+        .deck(mazo)
+        .currentRound(ronda)
+        .roundNumber(numeroRonda)
+        .cardTypes(tipoCartas)
+        .build();
+
+    activeGames.put(partidaId, estado);
+    return estado;
+  }
+
+  public GameState getGameState(Long partidaId) {
+    GameState game = activeGames.get(partidaId);
+    if (game == null){
+      throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error al obtener el estado del juego");
+    }
+    return game;
+  }
+
+  public void eliminarJuego(Long partidaId) {
+    activeGames.remove(partidaId);
+  }
+
+  public void replaceCurrentRound(Long gameId, Round round) {
+
+    GameState gameState = getGameState(gameId);
+
+    gameState.setRoundNumber(round.getRoundNumber());
+    gameState.setCurrentRound(round);
+  }
+
+  public void applyRoundScores(Long gameId, List<RoundScoreDTO> roundScores) {
+
+    GameState gameState = getGameState(gameId);
+
+    List<PlayerOnGame> updatedPlayers = gameState.getPlayers().stream()
+      .map(player -> {RoundScoreDTO score = roundScores.stream()
+        .filter(s -> s.alias().equals(player.alias()))
+        .findFirst()
+        .orElseThrow();
+        
+        return new PlayerOnGame(player.jugadorId(), player.alias(), score.accumulatedScore());
+      }).toList();
+
+    gameState.setPlayers(updatedPlayers);
+  }
+
+  public void finishGame(Game game, GameState gameState) {
+    game.setEstado(GameStateEnum.FINALIZADA);
+    gameRepository.save(game);
+
+    gameEventPublisher.roundPhase(game.getId(), gameState.getCurrentRound().getRoundNumber(), "GAME_FINISHED");
+  }
+
+}

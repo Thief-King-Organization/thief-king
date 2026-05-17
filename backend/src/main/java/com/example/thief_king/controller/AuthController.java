@@ -8,7 +8,7 @@ import com.example.thief_king.model.dto.AuthResponseDTO;
 import com.example.thief_king.model.dto.LoginRequestDTO;
 import com.example.thief_king.model.dto.ProfileResponseDTO;
 import com.example.thief_king.model.dto.RegisterRequestDTO;
-import com.example.thief_king.service.AuthService;
+import com.example.thief_king.service.auth.AuthService;
 
 @RestController
 @RequestMapping("/api/auth")

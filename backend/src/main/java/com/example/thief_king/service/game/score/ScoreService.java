@@ -1,4 +1,4 @@
-package com.example.thief_king.service.game;
+package com.example.thief_king.service.game.score;
 
 import org.springframework.stereotype.Service;
 
@@ -10,7 +10,7 @@ import com.example.thief_king.model.entity.partida.Round;
 import com.example.thief_king.model.entity.partida.Trick;
 import com.example.thief_king.model.entity.records.PlayerOnGame;
 import com.example.thief_king.model.enums.ScoringMethod;
-import com.example.thief_king.service.GameStateManager;
+import com.example.thief_king.service.game.GameStateManager;
 import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
 
 import java.util.ArrayList;

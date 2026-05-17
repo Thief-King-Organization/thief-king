@@ -1,4 +1,4 @@
-package com.example.thief_king.service;
+package com.example.thief_king.service.player;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -7,6 +7,7 @@ import com.example.thief_king.mapper.JugadorMapper;
 import com.example.thief_king.model.dto.ChangePasswordRequestDTO;
 import com.example.thief_king.model.dto.ProfileResponseDTO;
 import com.example.thief_king.model.dto.UpdateProfileRequestDTO;
+import com.example.thief_king.model.entity.partida.GameState;
 import com.example.thief_king.model.entity.rol.Player;
 import com.example.thief_king.repository.PlayerRepository;
 
@@ -167,5 +168,15 @@ public class PlayerService {
         Player jugador = playerRepository.findByEmail(email)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
         playerRepository.delete(jugador);
+    }
+
+    public Integer findPlayerIndex(GameState estadoJuego, Integer jugadorId) {
+      for (int i = 0; i < estadoJuego.getPlayers().size(); i++) {
+        if (estadoJuego.getPlayers().get(i).jugadorId().equals(jugadorId)) {
+          return i;
+        }
+      }
+
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "El jugador no pertenece a esta partida");
     }
 }

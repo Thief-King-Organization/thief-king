@@ -6,6 +6,7 @@ import com.example.thief_king.model.entity.records.PlayerOnGame;
 import com.example.thief_king.model.enums.CardCategory;
 import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.model.enums.Suit;
+import com.example.thief_king.service.game.GameStateManager;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,7 +28,7 @@ class GameStateManagerTest {
 
   @BeforeEach
   void setUp() {
-    gameStateManager = new GameStateManager();
+    gameStateManager = new GameStateManager(null, null, null);
     tipoCartas = crearTipoCartasCompletas();
     jugadores = List.of(
         new PlayerOnGame(1, "Player1", 0),
@@ -37,7 +38,7 @@ class GameStateManagerTest {
 
   @Test
   void crearJuegoCreaEstadoConJugadoresCorrectos() {
-    GameState estado = gameStateManager.crearJuego(PARTIDA_ID, jugadores, tipoCartas);
+    GameState estado = gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
 
     assertNotNull(estado);
     assertEquals(PARTIDA_ID, estado.getGameId());
@@ -47,7 +48,7 @@ class GameStateManagerTest {
 
   @Test
   void crearJuegoRepartaUnaCartaPorJugadorEnRonda1() {
-    GameState estado = gameStateManager.crearJuego(PARTIDA_ID, jugadores, tipoCartas);
+    GameState estado = gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
 
     assertEquals(3, estado.getCurrentRound().getHands().size());
     for (var mano : estado.getCurrentRound().getHands()) {
@@ -57,7 +58,7 @@ class GameStateManagerTest {
 
   @Test
   void crearJuegoCartasRepartidasSonUnicas() {
-    GameState estado = gameStateManager.crearJuego(PARTIDA_ID, jugadores, tipoCartas);
+    GameState estado = gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
 
     Set<Integer> cartasRepartidas = new HashSet<>();
     for (var mano : estado.getCurrentRound().getHands()) {
@@ -71,39 +72,39 @@ class GameStateManagerTest {
 
   @Test
   void crearJuegoMazoTieneCartasRestantesCorrectas() {
-    GameState estado = gameStateManager.crearJuego(PARTIDA_ID, jugadores, tipoCartas);
+    GameState estado = gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
 
     assertEquals(67, estado.getDeck().cartasRestantes());
   }
 
   @Test
   void crearJuegoFaseEsApuestas() {
-    GameState estado = gameStateManager.crearJuego(PARTIDA_ID, jugadores, tipoCartas);
+    GameState estado = gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
 
     assertEquals(RoundPhase.APUESTAS, estado.getCurrentRound().getRoundPhase());
   }
 
   @Test
   void obtenerJuegoDevuelveEstadoCreado() {
-    gameStateManager.crearJuego(PARTIDA_ID, jugadores, tipoCartas);
+    gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
 
-    GameState retrieved = gameStateManager.getGame(PARTIDA_ID);
+    GameState retrieved = gameStateManager.getGameState(PARTIDA_ID);
     assertNotNull(retrieved);
     assertEquals(PARTIDA_ID, retrieved.getGameId());
   }
 
   @Test
   void obtenerJuegoDevuelveNullSiNoExiste() {
-    assertNull(gameStateManager.getGame(999L));
+    assertNull(gameStateManager.getGameState(999L));
   }
 
   @Test
   void eliminarJuegoEliminaElEstado() {
-    gameStateManager.crearJuego(PARTIDA_ID, jugadores, tipoCartas);
-    assertNotNull(gameStateManager.getGame(PARTIDA_ID));
+    gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
+    assertNotNull(gameStateManager.getGameState(PARTIDA_ID));
 
     gameStateManager.eliminarJuego(PARTIDA_ID);
-    assertNull(gameStateManager.getGame(PARTIDA_ID));
+    assertNull(gameStateManager.getGameState(PARTIDA_ID));
   }
 
   private List<CardType> crearTipoCartasCompletas() {

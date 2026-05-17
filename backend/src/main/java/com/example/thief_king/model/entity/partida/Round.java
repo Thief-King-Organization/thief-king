@@ -1,8 +1,11 @@
 package com.example.thief_king.model.entity.partida;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
+import com.example.thief_king.model.entity.records.PlayerOnGame;
 import com.example.thief_king.model.enums.RoundPhase;
 
 import lombok.*;
@@ -23,4 +26,7 @@ public class Round {
   private List<Hand> hands;
   private List<RoundResult> results;
   private Map<Integer, Integer> wonTricks;
+
+  @Builder.Default
+  private Set<Integer> summaryAcknowledgements = new HashSet<>();
 }

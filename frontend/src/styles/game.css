@@ -75,6 +75,45 @@
   box-shadow: var(--tk-glow-gold);
 }
 
+.round-badge--final {
+  border-color: #ff4d4d;
+  color: #ffdfdf;
+  background:
+    linear-gradient(180deg, rgba(95, 12, 12, 0.92), rgba(36, 5, 5, 0.95));
+  box-shadow:
+    0 0 16px rgba(255, 77, 77, 0.35),
+    inset 0 0 18px rgba(255, 77, 77, 0.16);
+  animation: finalRoundPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes finalRoundPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 16px rgba(255, 77, 77, 0.35),
+      inset 0 0 18px rgba(255, 77, 77, 0.16);
+  }
+
+  50% {
+    transform: scale(1.035);
+    box-shadow:
+      0 0 26px rgba(255, 77, 77, 0.55),
+      inset 0 0 24px rgba(255, 77, 77, 0.24);
+  }
+}
+
+.trick-badge-text {
+  font-family: 'Pirata One', cursive;
+  color: var(--tk-gold-bright);
+  font-size: 24px;
+  letter-spacing: 2px;
+  background: rgba(10, 10, 12, 0.85);
+  padding: 8px 20px;
+  border-radius: 8px;
+  border: 1px solid var(--tk-gold-muted);
+  box-shadow: var(--tk-glow-gold);
+}
+
 .player {
   position: absolute;
   left: 50%;
@@ -1215,6 +1254,36 @@
   border-radius: 4px;
 }
 
+.score-summary-overlay--enter {
+  animation: scoreOverlayFade 0.25s ease-out both;
+}
+
+.score-summary-panel--enter {
+  animation: scoreSummaryEnter 0.45s ease-out both;
+}
+
+@keyframes scoreOverlayFade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scoreSummaryEnter {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 /* Updated grid: Jugador | Apuesta | Bazas | Puntos | Bonus Cartas | Bonus Ronda | Total */
 .score-summary-table {
   margin: 1.5rem 0;
@@ -1398,3 +1467,21 @@
   );
   box-shadow: 0 0 14px rgba(120, 25, 25, 0.14);
 }
+
+.player-won-tricks-badge {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 24px;
+  height: 24px;
+  margin-left: 6px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(20, 20, 26, 0.95);
+  border: 1px solid var(--tk-gold-muted);
+  color: var(--tk-gold-bright);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+

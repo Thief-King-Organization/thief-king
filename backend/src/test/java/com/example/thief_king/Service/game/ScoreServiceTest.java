@@ -17,6 +17,8 @@ import com.example.thief_king.model.enums.ScoringMethod;
 import com.example.thief_king.model.enums.Suit;
 import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
 import com.example.thief_king.service.game.rules.services.ClassicThiefKingRulesService;
+import com.example.thief_king.service.game.score.ScoreService;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

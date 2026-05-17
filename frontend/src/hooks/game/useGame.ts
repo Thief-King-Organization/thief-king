@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createStompClient } from "../../realtime/stompClient";
-import { makeBet, getTableState, type RoundEventDTO, type TableStateDTO, 
+import { makeBet, getTableState, acknowledgeRoundSummary, type RoundEventDTO, type TableStateDTO, 
   type BetUpdateEventDTO, playCard, type GataLadronaMode, type RoundScoreDTO } from "../../services/game";
 
-type UiPhase = "IDLE" | "SHUFFLING" | "HAND_PREVIEW" | "BETTING" | "GAMEPLAY" | "SCORE_SUMMARY";
+type UiPhase = "IDLE" | "SHUFFLING" | "HAND_PREVIEW" | "BETTING" | "GAMEPLAY" | "SCORE_SUMMARY" | "GAME_FINISHED";
 
 export function useGame(gameId: number) {
   const [tableState, setTableState] = useState<TableStateDTO | null>(null);
@@ -13,13 +13,15 @@ export function useGame(gameId: number) {
   const [betEvent, setBetEvent] = useState<BetUpdateEventDTO | null>(null);
   const [uiPhase, setUiPhase] = useState<UiPhase>("IDLE");
   const [roundScores, setRoundScores] = useState<RoundScoreDTO[] | null>(null);
+  const [gameFinished, setGameFinished] = useState(false);
 
   const previewTimeoutRef = useRef<number | null>(null);
   const scoreSummaryTimeoutRef = useRef<number | null>(null);
   const scoreDelayTimeoutRef = useRef<number | null>(null);
+  const scoreAcknowledgedRef = useRef(false);
   const [submittingPlayCard, setSubmittingPlayCard] = useState(false);
   
-  const SCORE_SUMMARY_DURATION = 3000000;
+  const SCORE_SUMMARY_DURATION = 30000;
   const PREVIEW_DURATION = 2500;
 
   const loadState = useCallback(async () => {
@@ -31,15 +33,27 @@ export function useGame(gameId: number) {
     }
   }, [gameId]);
 
-  const dismissScoreSummary = useCallback(() => {
+  const dismissScoreSummary = useCallback(async () => {
+    if (scoreAcknowledgedRef.current) {
+      return;
+    }
+
+    scoreAcknowledgedRef.current = true;
+
     if (scoreSummaryTimeoutRef.current) {
       window.clearTimeout(scoreSummaryTimeoutRef.current);
       scoreSummaryTimeoutRef.current = null;
     }
-    setUiPhase("BETTING");
+
     setRoundScores(null);
-    loadState();
-  }, [loadState]);
+    setUiPhase("IDLE");
+
+    try {
+      await acknowledgeRoundSummary(gameId);
+    } catch {
+      // Si el backend ya avanzó, no se rompe nada
+    }
+  }, [gameId]);
 
   const clearTimers = () => {
     if (previewTimeoutRef.current) {
@@ -95,7 +109,12 @@ export function useGame(gameId: number) {
         setRoundEvent(event);
 
         clearTimers();
-
+        if (event.fase === "GAME_FINISHED") {
+          setGameFinished(true);
+          setUiPhase("IDLE");
+          setRoundScores(null);
+          return;
+        }
         if (event.fase === "SHUFFLING") {
           setUiPhase("SHUFFLING");
           return;
@@ -144,16 +163,17 @@ export function useGame(gameId: number) {
 
       client.subscribe(`/topic/game/${gameId}/score`, async (msg) => {
         const scores: RoundScoreDTO[] = JSON.parse(msg.body);
-        scoreDelayTimeoutRef.current = window.setTimeout(() => {
-        setRoundScores(scores);
-        setUiPhase("SCORE_SUMMARY");
 
-        scoreSummaryTimeoutRef.current = window.setTimeout(() => {
-          setUiPhase("BETTING");
-          setRoundScores(null);
-          loadState();
-        }, SCORE_SUMMARY_DURATION);
-      }, PREVIEW_DURATION);
+        scoreAcknowledgedRef.current = false;
+
+        scoreDelayTimeoutRef.current = window.setTimeout(() => {
+          setRoundScores(scores);
+          setUiPhase("SCORE_SUMMARY");
+
+          scoreSummaryTimeoutRef.current = window.setTimeout(() => {
+            void dismissScoreSummary();
+          }, SCORE_SUMMARY_DURATION);
+        }, PREVIEW_DURATION);
       });
 
       client.subscribe(`/topic/game/${gameId}/bets`, async (msg) => {
@@ -173,7 +193,7 @@ export function useGame(gameId: number) {
       clearTimers();
       client.deactivate();
     };
-  }, [gameId, loadState]);
+  }, [gameId, loadState, dismissScoreSummary]);
 
   return {
     tableState,
@@ -182,6 +202,7 @@ export function useGame(gameId: number) {
     betEvent,
     uiPhase,
     roundScores,
+    gameFinished,
     submittingBet,
     makeBetAction,
     submittingPlayCard,

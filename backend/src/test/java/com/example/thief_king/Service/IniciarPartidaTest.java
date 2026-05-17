@@ -8,8 +8,13 @@ import com.example.thief_king.model.entity.partida.Game;
 import com.example.thief_king.model.entity.partida.CardType;
 import com.example.thief_king.model.entity.rol.Player;
 import com.example.thief_king.model.enums.GameStateEnum;
-import com.example.thief_king.repository.PartidaRepository;
+import com.example.thief_king.repository.GameRepository;
 import com.example.thief_king.repository.TipoCartaRepository;
+import com.example.thief_king.service.game.GameEventPublisher;
+import com.example.thief_king.service.game.GameService;
+import com.example.thief_king.service.game.GameStateManager;
+import com.example.thief_king.service.participation.ParticipacionService;
+import com.example.thief_king.service.player.PlayerService;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -34,7 +39,7 @@ import static org.mockito.Mockito.*;
 class IniciarPartidaTest {
 
   @Mock
-  private PartidaRepository partidaRepository;
+  private GameRepository partidaRepository;
 
   @Mock
   private PlayerService jugadorService;
@@ -75,7 +80,7 @@ class IniciarPartidaTest {
     when(jugadorService.getJugadorByEmail(HOST_EMAIL)).thenReturn(Optional.of(anfitrion));
     when(participacionService.findAllByPartidaId(PARTIDA_ID)).thenReturn(List.of(p1, p2));
     when(tipoCartaRepository.findAll()).thenReturn(List.of(new CardType()));
-    when(gameStateManager.crearJuego(anyLong(), any(), any())).thenReturn(
+    when(gameStateManager.createGame(anyLong(), any(), any())).thenReturn(
         GameState.builder().gameId(PARTIDA_ID).build());
 
     // WHEN
@@ -90,7 +95,7 @@ class IniciarPartidaTest {
     assertEquals(1, saved.getRondaActual());
     assertEquals(0, saved.getTurnoActual());
 
-    verify(gameStateManager).crearJuego(eq(PARTIDA_ID), any(), any());
+    verify(gameStateManager).createGame(eq(PARTIDA_ID), any(), any());
     verify(gameEventPublisher).gameRemoved(PARTIDA_ID);
     verify(gameEventPublisher).gameStarted(PARTIDA_ID);
   }
@@ -109,7 +114,7 @@ class IniciarPartidaTest {
     when(jugadorService.getJugadorByEmail(HOST_EMAIL)).thenReturn(Optional.of(anfitrion));
     when(participacionService.findAllByPartidaId(PARTIDA_ID)).thenReturn(List.of(p1, p2));
     when(tipoCartaRepository.findAll()).thenReturn(List.of(new CardType()));
-    when(gameStateManager.crearJuego(anyLong(), any(), any())).thenReturn(
+    when(gameStateManager.createGame(anyLong(), any(), any())).thenReturn(
         GameState.builder().gameId(PARTIDA_ID).build());
 
     // WHEN
@@ -128,7 +133,7 @@ class IniciarPartidaTest {
         () -> partidaService.startGame(HOST_EMAIL, PARTIDA_ID));
 
     assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
-    verify(gameStateManager, never()).crearJuego(any(), any(), any());
+    verify(gameStateManager, never()).createGame(any(), any(), any());
   }
 
   @Test
@@ -143,7 +148,7 @@ class IniciarPartidaTest {
 
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
     assertEquals("La partida no está en fase de espera", ex.getReason());
-    verify(gameStateManager, never()).crearJuego(any(), any(), any());
+    verify(gameStateManager, never()).createGame(any(), any(), any());
   }
 
   @Test
@@ -160,7 +165,7 @@ class IniciarPartidaTest {
 
     assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
     assertEquals("Solo el anfitrión puede iniciar la partida", ex.getReason());
-    verify(gameStateManager, never()).crearJuego(any(), any(), any());
+    verify(gameStateManager, never()).createGame(any(), any(), any());
   }
 
   @Test
@@ -178,7 +183,7 @@ class IniciarPartidaTest {
 
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
     assertEquals("Se necesitan al menos 2 jugadores", ex.getReason());
-    verify(gameStateManager, never()).crearJuego(any(), any(), any());
+    verify(gameStateManager, never()).createGame(any(), any(), any());
   }
 
   private Player crearJugador(String email, int id) {

@@ -17,4 +17,5 @@ public class GameState {
   private Deck deck;
   private Round currentRound;
   private Integer roundNumber;
+  List<CardType> cardTypes;
 }

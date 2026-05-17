@@ -18,7 +18,7 @@ export function RoundScoreSummary({
   const roundWinnerNames = roundWinners.map((score) => score.alias).join(", ");
 
   return (
-    <div className="score-summary-overlay" onClick={onDismiss}>
+    <div className="score-summary-overlay score-summary-panel--enter" onClick={onDismiss}>
       <div
         className="score-summary-panel"
         onClick={(e) => e.stopPropagation()}
@@ -29,14 +29,6 @@ export function RoundScoreSummary({
         <header className="score-summary-header-row">
           <span className="score-summary-kicker">Ronda {roundNumber}</span>
           <h2 id="score-summary-title">Resumen de Puntos</h2>
-          <button
-            type="button"
-            className="score-summary-dismiss"
-            onClick={onDismiss}
-            aria-label="Cerrar resumen"
-          >
-            X
-          </button>
         </header>
 
         <section className="score-summary-winners">
@@ -57,12 +49,13 @@ export function RoundScoreSummary({
 
           {roundScores.map((playerScore) => {
             const isPositive = playerScore.roundBasePoints >= 0;
+            const isLoser = playerScore.roundTotalPoints < 0;
             return (
               <div
                 key={playerScore.alias}
                className={`
                 score-summary-row
-                ${playerScore.isWinner ? "score-summary-row--winner" : playerScore.roundTotalPoints < 0 ? "score-summary-row--loser" : ""}
+                ${playerScore.isWinner ? "score-summary-row--winner" : isLoser ? "score-summary-row--loser" : ""}
                 
               `}
                 role="row"

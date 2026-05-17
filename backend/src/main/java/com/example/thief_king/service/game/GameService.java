@@ -1,10 +1,11 @@
-package com.example.thief_king.service;
+package com.example.thief_king.service.game;
 
 import com.example.thief_king.mapper.PartidaMapper;
 import com.example.thief_king.model.dto.CrearPartidaDTO;
 import com.example.thief_king.model.dto.LobbyDTO;
 import com.example.thief_king.model.dto.PublicGameDTO;
 import com.example.thief_king.model.dto.game.CardDTO;
+import com.example.thief_king.model.dto.game.FinalRankingDTO;
 import com.example.thief_king.model.dto.game.HandDTO;
 import com.example.thief_king.model.dto.game.PlayerTableStateDTO;
 import com.example.thief_king.model.dto.game.RoundScoreDTO;
@@ -22,10 +23,15 @@ import com.example.thief_king.model.entity.partida.CardType;
 import com.example.thief_king.model.entity.records.PlayerOnGame;
 import com.example.thief_king.model.entity.rol.Player;
 import com.example.thief_king.model.enums.GameStateEnum;
+import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.model.enums.ScoringMethod;
 import com.example.thief_king.repository.*;
-import com.example.thief_king.service.game.ScoreService;
+import com.example.thief_king.service.game.play.PlayService;
+import com.example.thief_king.service.game.round.RoundService;
 import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
+import com.example.thief_king.service.game.score.ScoreService;
+import com.example.thief_king.service.participation.ParticipacionService;
+import com.example.thief_king.service.player.PlayerService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -33,6 +39,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Executors;
@@ -45,7 +52,7 @@ public class GameService {
   private static final String USUARIO_NO_ENCONTRADO = "Usuario no encontrado";
   private static final String PARTIDA_NO_ENCONTRADA = "Partida no encontrada";
 
-  private final PartidaRepository partidaRepository;
+  private final GameRepository partidaRepository;
   private final PlayerService jugadorService;
   private final ParticipacionService participacionService;
   private final GameEventPublisher gameEventPublisher;
@@ -55,11 +62,14 @@ public class GameService {
   private final ScheduledExecutorService roundEventsScheduler = Executors.newSingleThreadScheduledExecutor();
   private final GameRulesInterface gameRules;
   private final ScoreService scoreService;
+  private final RoundService roundService;
+  private final PlayerService playerService;
 
-  public GameService(PartidaRepository partidaRepository, PlayerService jugadorService,
+  public GameService(GameRepository partidaRepository, PlayerService jugadorService,
       ParticipacionService participacionService, GameEventPublisher gameEventPublisher,
       PartidaMapper partidaMapper, GameStateManager gameStateManager,
-      TipoCartaRepository tipoCartaRepository, GameRulesInterface gameRules, ScoreService scoreService) {
+      TipoCartaRepository tipoCartaRepository, GameRulesInterface gameRules, ScoreService scoreService,
+      RoundService roundService, PlayerService playerService) {
     this.partidaRepository = partidaRepository;
     this.jugadorService = jugadorService;
     this.participacionService = participacionService;
@@ -69,11 +79,17 @@ public class GameService {
     this.tipoCartaRepository = tipoCartaRepository;
     this.gameRules = gameRules;
     this.scoreService = scoreService;
+    this.roundService = roundService;
+    this.playerService = playerService;
   }
 
   public Game findById(Long id) {
     return partidaRepository.findById(id)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PARTIDA_NO_ENCONTRADA));
+  }
+
+  public void save(Game game) {
+    partidaRepository.save(game);
   }
 
   @Transactional
@@ -95,7 +111,7 @@ public class GameService {
         .scoringMethod(dto.scoringMethod() != null ? dto.scoringMethod() : ScoringMethod.CLASSIC)
         .build();
 
-    partida = partidaRepository.save(partida);
+    this.save(partida);
 
     crearParticipacion(anfitrion, partida, true);
 
@@ -171,7 +187,7 @@ public class GameService {
           newHost.setIsHost(true);
           participacionService.save(newHost);
           partida.setAnfitrion(newHost.getPlayer());
-          partidaRepository.save(partida);
+          this.save(partida);
         }
       }
 
@@ -206,14 +222,14 @@ public class GameService {
     partida.setEstado(GameStateEnum.EN_CURSO);
     partida.setRondaActual(1);
     partida.setTurnoActual(0);
-    partidaRepository.save(partida);
+    this.save(partida);
 
     List<PlayerOnGame> jugadoresEnPartida = participaciones.stream()
         .map(p -> new PlayerOnGame(p.getPlayer().getId(), p.getPlayer().getAlias(), 0))
         .toList();
 
     List<CardType> tipoCartas = tipoCartaRepository.findAll();
-    gameStateManager.crearJuego(gameId, jugadoresEnPartida, tipoCartas);
+    gameStateManager.createGame(gameId, jugadoresEnPartida, tipoCartas);
 
     if (!Boolean.TRUE.equals(partida.getEsPrivada())) {
       gameEventPublisher.gameRemoved(partida.getId());
@@ -231,7 +247,19 @@ public class GameService {
     );
 
     roundEventsScheduler.schedule(
-        () -> gameEventPublisher.roundPhase(gameId, rondaInicial, "BETS"),
+        () -> {
+          GameState gameState = gameStateManager.getGameState(gameId);
+          Round currentRound = gameState.getCurrentRound();
+
+          currentRound.setRoundPhase(RoundPhase.APUESTAS);
+          currentRound.setTurn(currentRound.getLeader());
+
+          partida.setTurnoActual(currentRound.getLeader());
+          this.save(partida);
+
+          gameEventPublisher.roundPhase(gameId, rondaInicial, "BETS");
+          gameEventPublisher.publishTableStateChanged(gameId);
+        },
         1500,
         TimeUnit.MILLISECONDS
     );
@@ -256,12 +284,12 @@ public class GameService {
     Player jugador = jugadorService.getJugadorByEmail(email)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USUARIO_NO_ENCONTRADO));
 
-    GameState estadoJuego = gameStateManager.getGame(gameId);
+    GameState estadoJuego = gameStateManager.getGameState(gameId);
     if (estadoJuego == null) {
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error al obtener el estado del juego");
     }
 
-    Integer miJugadorIndex = findPlayerIndex(estadoJuego, jugador.getId());
+    Integer miJugadorIndex = playerService.findPlayerIndex(estadoJuego, jugador.getId());
     Round rondaActual = estadoJuego.getCurrentRound();
 
     if (rondaActual == null) {
@@ -273,80 +301,27 @@ public class GameService {
         .findFirst()
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No se encontró la mano del jugador"));
 
-    List<PlayerTableStateDTO> jugadores = buildPlayerTableStates(
-        estadoJuego,
-        rondaActual,
-        miJugadorIndex
-    );
+    List<PlayerTableStateDTO> jugadores = buildPlayerTableStates(estadoJuego, rondaActual, miJugadorIndex);
 
-    if (miJugadorIndex == 0 && miMano.getCards() != null && !miMano.getCards().isEmpty()) {
-      CardType gata = tipoCartaRepository.findById("GATA_LADRONA")
-          .orElseThrow(() -> new ResponseStatusException(
-              HttpStatus.INTERNAL_SERVER_ERROR,
-              "No existe el tipo de carta NEGRO_14"
-          ));
-
-      miMano.getCards().set(
-          0,
-          Card.builder()
-              .id(-999)
-              .cardType(gata)
-              .build()
-      );
-    }
-
-    if (miJugadorIndex == 1 && miMano.getCards() != null && !miMano.getCards().isEmpty()) {
-      CardType widow1 = tipoCartaRepository.findById("VIUDA_NEGRA_1")
-          .orElseThrow(() -> new ResponseStatusException(
-              HttpStatus.INTERNAL_SERVER_ERROR,
-              "No existe el tipo de carta VIUDA_NEGRA_1"
-          ));
-
-      miMano.getCards().set(
-          0,
-          Card.builder()
-              .id(-999)
-              .cardType(widow1)
-              .build()
-      );
-    }
-
-    if (miJugadorIndex == 2 && miMano.getCards() != null && !miMano.getCards().isEmpty()) {
-      CardType gata = tipoCartaRepository.findById("VIUDA_NEGRA_2")
-          .orElseThrow(() -> new ResponseStatusException(
-              HttpStatus.INTERNAL_SERVER_ERROR,
-              "No existe el tipo de carta NEGRO_14"
-          ));
-
-      miMano.getCards().set(
-          0,
-          Card.builder()
-              .id(-999)
-              .cardType(gata)
-              .build()
-      );
-    }
-
-    List<CardDTO> miManoDTO = miMano.getCards().stream()
-        .map(this::toCardDTO)
-        .toList();
+    List<CardDTO> miManoDTO = miMano.getCards().stream().map(this::toCardDTO).toList();
 
     Play winningPlay = findWinningPlay(rondaActual.getCurrentTrick(), estadoJuego);
 
-    Integer winningPlayerIndex = winningPlay != null
-        ? winningPlay.getPlayerIndex()
-        : null;
+    Integer winningPlayerIndex = winningPlay != null ? winningPlay.getPlayerIndex() : null;
 
-    CardDTO actualWinningCardDTO = winningPlay != null
-        ? toCardDTO(winningPlay.getPlayedCard())
-        : null;
+    CardDTO actualWinningCardDTO = winningPlay != null ? toCardDTO(winningPlay.getPlayedCard()) : null;
 
-    String winningPlayerAlias = findAliasByPlayerIndex(
-        estadoJuego,
-        winningPlayerIndex
-    );
+    String winningPlayerAlias = findAliasByPlayerIndex(estadoJuego, winningPlayerIndex);
 
     List<RoundScoreDTO> roundResults = scoreService.calculateAllPlayersRoundPoints(estadoJuego, partida, rondaActual);
+
+    Play lastPlay = getLastPlay(rondaActual.getCurrentTrick());
+
+    Integer lastPlayedPlayerIndex = lastPlay != null ? lastPlay.getPlayerIndex() : null;
+
+    CardDTO lastPlayedCardDTO = lastPlay != null ? toCardDTO(lastPlay.getPlayedCard()) : null;
+
+    String lastPlayedPlayerAlias = findAliasByPlayerIndex(estadoJuego, lastPlayedPlayerIndex);
 
     return new TableStateDTO(
         gameId,
@@ -360,18 +335,19 @@ public class GameService {
         actualWinningCardDTO,
         winningPlayerAlias,
         winningPlayerIndex,
-        roundResults
+        roundResults,
+        lastPlayedCardDTO,
+        lastPlayedPlayerAlias,
+        lastPlayedPlayerIndex
     );
   }
 
-  public Integer findPlayerIndex(GameState estadoJuego, Integer jugadorId) {
-    for (int i = 0; i < estadoJuego.getPlayers().size(); i++) {
-      if (estadoJuego.getPlayers().get(i).jugadorId().equals(jugadorId)) {
-        return i;
-      }
+  private Play getLastPlay(Trick currentTrick) {
+    if (currentTrick == null || currentTrick.getPlays().isEmpty() || currentTrick.getPlays() == null) {
+      return null;
     }
 
-    throw new ResponseStatusException(HttpStatus.NOT_FOUND, "El jugador no pertenece a esta partida");
+    return currentTrick.getPlays().stream().max(Comparator.comparing(Play::getOrder)).orElse(null);
   }
 
   private Play findWinningPlay(Trick currentTrick, GameState estadoJuego) {
@@ -428,9 +404,13 @@ public class GameService {
           rondaActual.getCurrentTrick(),
           jugadorIndex
       );
-      Integer wonTricks = rondaActual.getWonTricks() != null
-          ? rondaActual.getWonTricks().getOrDefault(jugadorIndex, 0)
-          : 0;
+      Integer wonTricks = null;
+
+      if (jugadorIndex.equals(miJugadorIndex)) {
+        wonTricks = rondaActual.getWonTricks() != null
+            ? rondaActual.getWonTricks().getOrDefault(jugadorIndex, 0)
+            : 0;
+      }
       jugadores.add(new PlayerTableStateDTO(
           jugador.jugadorId(),
           jugador.alias(),
@@ -518,12 +498,12 @@ public class GameService {
     Player jugador = jugadorService.getJugadorByEmail(email)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USUARIO_NO_ENCONTRADO));
 
-    GameState estadoJuego = gameStateManager.getGame(gameId);
+    GameState estadoJuego = gameStateManager.getGameState(gameId);
     if (estadoJuego == null) {
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error al obtener el estado del juego");
     }
 
-    Integer jugadorIndex = findPlayerIndex(estadoJuego, jugador.getId());
+    Integer jugadorIndex = playerService.findPlayerIndex(estadoJuego, jugador.getId());
 
     final int jugadorIndexFinal = jugadorIndex;
     Hand miMano = estadoJuego.getCurrentRound().getHands().stream()
@@ -553,45 +533,39 @@ public class GameService {
     );
   }
 
-  @Transactional
-  public void nextRound(String email, Long gameId) {
+  public void nextRound(Long gameId) {
+    roundService.advanceToNextRound(gameId);
+  }
+
+  @Transactional(readOnly = true)
+  public FinalRankingDTO getFinalRanking(String email, Long gameId) {
     Game partida = partidaRepository.findById(gameId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PARTIDA_NO_ENCONTRADA));
+
     Player jugador = jugadorService.getJugadorByEmail(email)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USUARIO_NO_ENCONTRADO));
-    List<Player> jugadores = partida.getParticipations().stream()
-        .map(Participation::getPlayer)
-        .toList();
-    boolean perteneceALaPartida = jugadores.stream()
-        .anyMatch(j -> j.getId().equals(jugador.getId()));
 
-    if (partida.getEstado() != GameStateEnum.EN_CURSO) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "La partida no está en curso");
-    }
-    if (!perteneceALaPartida) {
+    GameState estadoJuego = gameStateManager.getGameState(gameId);
+
+    boolean playerBelongsToGame = estadoJuego.getPlayers().stream()
+        .anyMatch(player -> player.jugadorId().equals(jugador.getId()));
+
+    if (!playerBelongsToGame) {
       throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No perteneces a esta partida");
     }
 
-    if (!partida.getAnfitrion().getId().equals(jugador.getId())) {
-      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Solo el admin puede avanzar de ronda");
+    Round rondaActual = estadoJuego.getCurrentRound();
+
+    if (rondaActual == null) {
+      throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "La partida no tiene ronda activa");
     }
 
-    GameState estadoJuego = gameStateManager.avanzarRonda(gameId);
-    Integer rondaActual = estadoJuego.getRoundNumber();
+    List<RoundScoreDTO> ranking = scoreService
+        .calculateAllPlayersRoundPoints(estadoJuego, partida, rondaActual)
+        .stream()
+        .sorted(Comparator.comparing(RoundScoreDTO::accumulatedScore).reversed())
+        .toList();
 
-    gameEventPublisher.roundPhase(gameId, rondaActual, "SHUFFLING");
-
-    roundEventsScheduler.schedule(
-        () -> gameEventPublisher.roundPhase(gameId, rondaActual, "DEALT"),
-        1,
-        TimeUnit.SECONDS
-    );
-
-    roundEventsScheduler.schedule(
-        () -> gameEventPublisher.roundPhase(gameId, rondaActual, "APUESTAS"),
-        1500,
-        TimeUnit.MILLISECONDS
-    );
+    return new FinalRankingDTO(gameId, ranking);
   }
-
 }

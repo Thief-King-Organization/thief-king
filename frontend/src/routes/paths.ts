@@ -6,4 +6,5 @@ export const PATHS = {
     LOBBY: "/lobby/:gameId",
     GAMES: "/games/public",
     GAME: "/game/:gameId",
+    RANKING: "/game/:gameId/ranking",
 } as const;
