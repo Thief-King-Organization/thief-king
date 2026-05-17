@@ -73,7 +73,7 @@ export default function Game() {
 
   const navigate = useNavigate();
   
-  const MAX_ROUNDS = 3;
+  const MAX_ROUNDS = 10;
   const isFinalRound = tableState?.ronda === MAX_ROUNDS;
 
   const {

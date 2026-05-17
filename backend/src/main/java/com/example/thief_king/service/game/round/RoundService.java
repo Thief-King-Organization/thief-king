@@ -25,6 +25,7 @@ import com.example.thief_king.service.game.score.ScoreService;
 @Service
 public class RoundService {
 
+  private static final int MAX_ROUNDS = 10;
   private final GameStateManager gameStateManager;
   private final RoundFactory roundFactory;
   private final ScoreService scoreService;
@@ -63,7 +64,7 @@ public class RoundService {
 
     List<RoundScoreDTO> roundScores = calculateAndApplyScores(game, gameState, currentRound);
 
-    if (currentRound.getRoundNumber() >= 3) {
+    if (currentRound.getRoundNumber() >= MAX_ROUNDS) {
       gameStateManager.finishGame(game, gameState);
       return;
     }
