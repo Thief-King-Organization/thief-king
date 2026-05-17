@@ -16,7 +16,7 @@ export type HandDTO = {
 export type RoundEventDTO = {
     gameId: number;
     round: number;
-    phase: "SHUFFLING" | "DEALT" | "BETS" | "GAMEPLAY" | "SCORE_SUMMARY";
+    phase: "SHUFFLING" | "DEALT" | "BETS" | "GAME" | "SCORE_SUMMARY";
 };
 
 export type BetDTO = {
@@ -26,7 +26,7 @@ export type BetDTO = {
 export type BetUpdateEventDTO = {
   gameId: number;
   roundNumber: number;
-  phase: "BETS" | "GAMEPLAY";
+  phase: "BETS" | "GAME";
   currentTurn: number | null;
   lastPlayerIndex: number;
   lastBetAmount: number;

@@ -56,7 +56,7 @@ export default function Game() {
   const rivals = rotatedPlayers.slice(1);
   const positions = getPolygonSeatPositions(rivals.length);
 
-  const isBettingPhase = tableState?.roundPhase === "APUESTAS";
+  const isBettingPhase = tableState?.roundPhase === "BETS";
   const isMyTurn = Boolean(isBettingPhase && me?.isTurn && me.bet === null);
 
   const {

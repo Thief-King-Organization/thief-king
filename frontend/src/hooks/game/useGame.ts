@@ -3,7 +3,7 @@ import { createStompClient } from "../../realtime/stompClient";
 import { makeBet, getTableState, type RoundEventDTO, type TableStateDTO, 
   type BetUpdateEventDTO, playCard, type GataLadronaMode, type RoundScoreDTO } from "../../services/game";
 
-type UiPhase = "IDLE" | "SHUFFLING" | "HAND_PREVIEW" | "BETTING" | "GAMEPLAY" | "SCORE_SUMMARY";
+type UiPhase = "IDLE" | "SHUFFLING" | "HAND_PREVIEW" | "BETTING" | "GAME" | "SCORE_SUMMARY";
 
 export function useGame(gameId: number) {
   const [tableState, setTableState] = useState<TableStateDTO | null>(null);
@@ -129,9 +129,9 @@ export function useGame(gameId: number) {
           return;
         }
 
-        if (event.phase === "GAMEPLAY") {
+        if (event.phase === "GAME") {
           await loadState();
-          setUiPhase("GAMEPLAY");
+          setUiPhase("GAME");
           return;
         }
 

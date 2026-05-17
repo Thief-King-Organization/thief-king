@@ -22,6 +22,7 @@ import com.example.thief_king.model.entity.partida.CardType;
 import com.example.thief_king.model.entity.records.PlayerOnGame;
 import com.example.thief_king.model.entity.rol.Player;
 import com.example.thief_king.model.enums.GameStateEnum;
+import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.model.enums.ScoringMethod;
 import com.example.thief_king.repository.*;
 import com.example.thief_king.service.game.ScoreService;
@@ -449,7 +450,7 @@ public class GameService {
     );
 
     roundEventsScheduler.schedule(
-        () -> gameEventPublisher.roundPhase(gameId, currentRound, "APUESTAS"),
+        () -> gameEventPublisher.roundPhase(gameId, currentRound, RoundPhase.BETS.name()),
         1500,
         TimeUnit.MILLISECONDS
     );

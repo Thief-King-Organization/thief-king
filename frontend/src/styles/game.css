@@ -584,7 +584,7 @@
   padding: 0 20px;
   border: 2px solid var(--tk-gold-muted);
   border-radius: 10px;
-  background: linear-gradient(180deg, var(--tk-gold-muted) 0%, var(--tk-red-blood) 100%);
+  background: var(--tk-gold-muted);
   color: var(--tk-text-dark);
   font-family: 'Pirata One', cursive;
   font-size: 16px;

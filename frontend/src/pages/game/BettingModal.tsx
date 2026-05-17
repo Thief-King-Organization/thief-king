@@ -1,5 +1,4 @@
-import "../../styles/game.css";
-import type { PlayerTableStateDTO } from "../../services/game";
+import type { CardDTO, PlayerTableStateDTO } from "../../services/game";
 
 type BettingModalProps = {
   readonly roundNumber: number;
@@ -12,7 +11,7 @@ type BettingModalProps = {
   readonly onConfirmBet: () => void;
   readonly isBetDisabled: (bet: number) => boolean;
   readonly submittingBet: boolean;
-  readonly myHand: { id: number; betTypeId: string }[];
+  readonly myHand: CardDTO[];
   readonly previousBet: { alias: string; amount: number } | null;
   readonly nonValidBet: number | null;
   readonly allPlayers: PlayerTableStateDTO[];
@@ -83,8 +82,8 @@ export function BettingModal({
               <img
                 key={card.id}
                 className="betting-hand-card"
-                src={`/cards/${card.betTypeId}.png`}
-                alt={`Card ${card.betTypeId}`}
+                src={`/cards/${card.typeId}.png`}
+                alt={`Card ${card.typeId}`}
               />
             ))}
           </div>

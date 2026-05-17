@@ -128,13 +128,9 @@ public class GameController {
   public ResponseEntity<Void> makeBet(
       Authentication authentication,
       @PathVariable Long id,
-      @RequestBody Map<String, Integer> body
+      @RequestBody @Valid BetDTO dto
   ) {
-    if (!body.containsKey("bet")) {
-      return ResponseEntity.badRequest().build();
-    }
-    int betAmount = body.get("bet");
-    betService.makeBet(authentication.getName(), id, new BetDTO(betAmount));
+    betService.makeBet(authentication.getName(), id, dto);
     return ResponseEntity.ok().build();
   }
 
