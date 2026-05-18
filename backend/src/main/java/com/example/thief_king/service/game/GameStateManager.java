@@ -93,8 +93,6 @@ public class GameStateManager {
     gameRepository.save(game);
 
     gameResultService.persistResults(game, gameState.getPlayers());
-
-    gameEventPublisher.roundPhase(game.getId(), gameState.getCurrentRound().getRoundNumber(), "GAME_FINISHED");
   }
 
 }

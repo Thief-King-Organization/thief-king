@@ -42,15 +42,23 @@ export default function Game() {
   const me = orderedPlayers.find((player) => player.esYo) ?? null;
   const currentPlayer = orderedPlayers.find((player) => player.esTurno) ?? null;
   const myIndex = orderedPlayers.findIndex((player) => player.esYo);
-  const activePlayerIndex = tableState?.turnoJugadorIndex ?? null;
-  const activePlayer = orderedPlayers.find(player => player.jugadorIndex === activePlayerIndex) || null;
   const isGameplayPhase = tableState?.faseRonda === "JUEGO";
 
-  const turnKey = tableState && activePlayerIndex !== null
-    ? `${tableState.ronda}-${tableState.bazaActual}-${activePlayerIndex}`
-    : null;
+  const turnKey =
+    tableState && currentPlayer
+      ? [
+          tableState.ronda,
+          tableState.bazaActual,
+          currentPlayer.jugadorIndex,
+        ].join("-")
+      : null;
 
-  const turnBannerPlayer = useTurnBanner({ activePlayer, isGameplayPhase, turnKey });
+  const turnBannerPlayer = useTurnBanner({
+    activePlayer: currentPlayer,
+    isGameplayPhase,
+    turnKey,
+  });
+
   const rotatedPlayers =
     myIndex >= 0
       ? [

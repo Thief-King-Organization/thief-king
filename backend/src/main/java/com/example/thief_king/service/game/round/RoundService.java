@@ -19,6 +19,7 @@ import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.repository.GameRepository;
 import com.example.thief_king.service.game.GameEventPublisher;
 import com.example.thief_king.service.game.GameStateManager;
+import com.example.thief_king.service.game.ranking.RankingService;
 import com.example.thief_king.service.game.score.ScoreService;
 
 
@@ -32,15 +33,18 @@ public class RoundService {
   private final GameEventPublisher gameEventPublisher;
   private final TaskScheduler roundEventsScheduler;
   private final GameRepository gameRepository;
+  private final RankingService rankingService;
 
   public RoundService(GameStateManager gameStateManager, RoundFactory roundFactory, ScoreService scoreService,
-    GameEventPublisher gameEventPublisher, TaskScheduler roundEventsScheduler, GameRepository gameRepository) {
+    GameEventPublisher gameEventPublisher, TaskScheduler roundEventsScheduler, GameRepository gameRepository,
+    RankingService rankingService) {
       this.gameStateManager = gameStateManager;
       this.roundFactory = roundFactory;
       this.scoreService = scoreService;
       this.gameEventPublisher = gameEventPublisher;
       this.roundEventsScheduler = roundEventsScheduler;
       this.gameRepository = gameRepository;
+      this.rankingService = rankingService;
   }
 
   @Transactional
@@ -65,6 +69,7 @@ public class RoundService {
     List<RoundScoreDTO> roundScores = calculateAndApplyScores(game, gameState, currentRound);
 
     if (currentRound.getRoundNumber() >= MAX_ROUNDS) {
+      gameEventPublisher.roundPhase(game.getId(), gameState.getCurrentRound().getRoundNumber(), "GAME_FINISHED");
       gameStateManager.finishGame(game, gameState);
       return;
     }
@@ -100,6 +105,7 @@ public class RoundService {
     
     List<RoundScoreDTO> roundScores = scoreService.calculateAllPlayersRoundPoints(gameState, game, currentRound);
 
+    rankingService.saveRoundResults(game, gameState, currentRound, roundScores);
     gameStateManager.applyRoundScores(game.getId(), roundScores);
 
     return roundScores;
