@@ -43,7 +43,7 @@ export default function Game() {
   const myIndex = orderedPlayers.findIndex((player) => player.isMe);
   const activePlayerIndex = tableState?.playerTurnIndex ?? null;
   const activePlayer = orderedPlayers.find(player => player.playerIndex === activePlayerIndex) || null;
-  const isGameplayPhase = tableState?.roundPhase === "JUEGO";
+  const isGameplayPhase = tableState?.roundPhase === "GAME";
   const turnBannerPlayer = useTurnBanner({ activePlayer, isGameplayPhase });
   const rotatedPlayers =
     myIndex >= 0
