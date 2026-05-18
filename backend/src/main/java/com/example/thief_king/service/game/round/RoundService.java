@@ -26,7 +26,7 @@ import com.example.thief_king.service.game.score.ScoreService;
 @Service
 public class RoundService {
 
-  private static final int MAX_ROUNDS = 1;
+  private static final int MAX_ROUNDS = 10;
   private final GameStateManager gameStateManager;
   private final RoundFactory roundFactory;
   private final ScoreService scoreService;
