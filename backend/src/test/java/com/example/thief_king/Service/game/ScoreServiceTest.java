@@ -15,13 +15,11 @@ import com.example.thief_king.model.enums.GameStateEnum;
 import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.model.enums.ScoringMethod;
 import com.example.thief_king.model.enums.Suit;
-import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
 import com.example.thief_king.service.game.rules.services.ClassicThiefKingRulesService;
 import com.example.thief_king.service.game.score.ScoreService;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -34,7 +32,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -155,9 +152,6 @@ class ScoreServiceTest {
   @Test
   void shouldMarkOnlyPlayerWithHighestRoundPointsAsWinner() {
     // Given
-    GameRulesInterface classicRules = mock(GameRulesInterface.class);
-    ScoreService scoreService = new ScoreService(Map.of("classicRules", classicRules));
-
     Game game = new Game();
     game.setScoringMethod(ScoringMethod.CLASSIC);
 
@@ -194,9 +188,6 @@ class ScoreServiceTest {
   @Test
   void shouldMarkMultiplePlayersAsWinnersWhenTheyTieWithHighestRoundPoints() {
     // Given
-    GameRulesInterface classicRules = mock(GameRulesInterface.class);
-    ScoreService scoreService = new ScoreService(Map.of("classicRules", classicRules));
-
     Game game = new Game();
     game.setScoringMethod(ScoringMethod.CLASSIC);
 
