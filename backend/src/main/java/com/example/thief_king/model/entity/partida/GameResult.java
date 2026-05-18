@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "game_results", indexes = {
-    @Index(name = "idx_player_fecha", columnList = "player_id, fecha_fin")
+    @Index(name = "idx_player_fecha", columnList = "player_id, end_date")
 })
 @Getter
 @Setter
