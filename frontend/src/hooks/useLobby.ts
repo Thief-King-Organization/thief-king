@@ -77,21 +77,6 @@ export function useLobby(gameId: number) {
     };
   }, [gameId]);
 
-  useEffect(() => {
-    return () => {
-      if (hasLeft.current) return;
-
-      const aliveMs = Date.now() - mountedAt.current;
-      if (aliveMs < 300) {
-        return;
-      }
-
-      hasLeft.current = true;
-      void leaveLobby(gameId).catch(() => {
-      });
-    };
-  }, [gameId]);
-
   const leave = useCallback(async (): Promise<boolean> => {
     setLeaving(true);
     try {

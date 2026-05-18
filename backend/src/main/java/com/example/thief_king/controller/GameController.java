@@ -15,6 +15,7 @@ import com.example.thief_king.model.entity.partida.Play;
 import com.example.thief_king.service.game.GameService;
 import com.example.thief_king.service.game.bet.BetService;
 import com.example.thief_king.service.game.play.PlayService;
+import com.example.thief_king.service.game.ranking.RankingService;
 import com.example.thief_king.service.game.round.RoundSummaryService;
 
 import jakarta.validation.Valid;
@@ -34,13 +35,15 @@ public class GameController {
   private final BetService betService;
   private final PlayService playService;
   private final RoundSummaryService roundSummaryService;
+  private final RankingService rankingService;
 
   public GameController(GameService gameService, BetService betService, PlayService playService, 
-    RoundSummaryService roundSummaryService) {
+    RoundSummaryService roundSummaryService, RankingService rankingService) {
       this.gameService = gameService;
       this.betService = betService;
       this.playService = playService;
       this.roundSummaryService = roundSummaryService;
+      this.rankingService = rankingService;
   }
 
   @PostMapping
@@ -167,6 +170,6 @@ public class GameController {
       Authentication authentication,
       @PathVariable Long id
     ) {
-      return ResponseEntity.ok(gameService.getFinalRanking(authentication.getName(), id));
+      return ResponseEntity.ok(rankingService.getFinalRanking(authentication.getName(), id));
   }
 }

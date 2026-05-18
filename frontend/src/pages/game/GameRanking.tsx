@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { getFinalRanking, type RoundScoreDTO } from "../../services/game";
+import { getFinalRanking, type RoundScoreDTO, type RankingAchievementDTO } from "../../services/game";
 import "../../styles/game-ranking.css";
 
 const REVEAL_DELAY = 900;
@@ -14,23 +14,27 @@ export default function GameRanking() {
   const [loading, setLoading] = useState(true);
   const [revealed, setRevealed] = useState<number[]>([]);
 
-  // 1. Carga de datos (Solo un useEffect para esto)
+  const [achievements, setAchievements] = useState<RankingAchievementDTO[]>([]);
+
   useEffect(() => {
     async function loadRanking() {
       try {
-        const data = await getFinalRanking(numericGameId);
+        const data = await loadRankingWithRetry(numericGameId);
+
         console.log("Ranking final recibido:", data);
-        setRanking(data.finalScores);
+
+        setRanking(data.finalScores ?? []);
+        setAchievements(data.achievements ?? []);
       } catch (error) {
         console.error("Error cargando ranking final:", error);
       } finally {
         setLoading(false);
       }
     }
+
     void loadRanking();
   }, [numericGameId]);
 
-  // 2. Animación de revelado
   useEffect(() => {
     if (ranking.length === 0) return;
 
@@ -59,7 +63,15 @@ export default function GameRanking() {
   }
 
   return (
-    <main className="ranking-page">
+    <main
+      className="ranking-page"
+      style={{
+        backgroundImage: `
+          linear-gradient(rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.76)),
+          url(/fondo_ranking.png)
+        `,
+      }}
+    >
       <h1 className="ranking-title">Top de ladrones</h1>
 
       {safeRanking.length === 0 && (
@@ -69,6 +81,7 @@ export default function GameRanking() {
       )}
 
       <section className="ranking-top" aria-label="Podio final">
+        
         <div className="ranking-first-slot">
           {first && (
             <TopPlayer player={first} position={1} revealed={revealed.includes(1)} />
@@ -88,30 +101,52 @@ export default function GameRanking() {
         </div>
       </section>
 
-      {rest.length > 0 && (
+      <section className="ranking-lower-content">
+        <section
+          className={`ranking-achievements ${
+            revealed.includes(1) ? "ranking-achievements--revealed" : ""
+          }`}
+        >
+          {achievements.map((achievement) => (
+            <AchievementCard
+              key={achievement.title}
+              title={achievement.title}
+              player={achievement.alias}
+              value={`${achievement.value} ${achievement.description}`}
+              icon={getAchievementIcon(achievement.title)}
+            />
+          ))}
+        </section>
+
         <section
           className={`ranking-rest ${revealed.includes(4) ? "ranking-rest--revealed" : ""}`}
           aria-label="Resto de jugadores"
         >
-          {rest.map((player, index) => (
-            <div key={player.alias} className="ranking-rest-row">
-              <span className="ranking-rest-position">{index + 4}.</span>
-              <span className="ranking-rest-name">{player.alias}</span>
-              <span className="ranking-rest-score">{player.accumulatedScore} pts</span>
+          {rest.length > 0 ? (
+            rest.map((player, index) => (
+              <div key={player.alias} className="ranking-rest-row">
+                <span className="ranking-rest-position">{index + 4}.</span>
+                <span className="ranking-rest-name">{player.alias}</span>
+                <span className="ranking-rest-score">{player.accumulatedScore} pts</span>
+              </div>
+            ))
+          ) : (
+            <div className="ranking-rest-empty">
+              No hay más jugadores
             </div>
-          ))}
+          )}
         </section>
-      )}
 
-      <button
-        type="button"
-        className="ranking-home-button"
-        onClick={() => navigate("/home", { replace: true })}
-      >
-        Volver al inicio
-      </button>
-    </main>
-  );
+      </section>
+            <button
+              type="button"
+              className="ranking-home-button"
+              onClick={() => navigate("/home", { replace: true })}
+            >
+              Volver al inicio
+            </button>
+          </main>
+        );
 }
 
 type TopPlayerProps = {
@@ -124,7 +159,8 @@ function TopPlayer({ player, position, revealed }: TopPlayerProps) {
   return (
     <article className={`top-player top-player--${position} ${revealed ? "top-player--revealed" : ""}`}>
       <div className="top-player-avatar">
-        <span>{position}</span>
+        {position === 1 && <span className="winner-crown">♛</span>}
+        <span className="top-player-position">{position}</span>
       </div>
 
       <div className="top-player-info">
@@ -133,4 +169,54 @@ function TopPlayer({ player, position, revealed }: TopPlayerProps) {
       </div>
     </article>
   );
+}
+
+type AchievementCardProps = {
+  icon: string;
+  title: string;
+  player: string;
+  value: string;
+};
+
+function getAchievementIcon(title: string): string {
+  if (title === "Maestro de bazas") return "⚔";
+  if (title === "Mayor botín") return "💰";
+  if (title === "Rey del desastre") return "☠";
+  return "✦";
+}
+
+function AchievementCard({ icon, title, player, value }: AchievementCardProps) {
+  return (
+    <article className="ranking-achievement-card">
+      <span className="ranking-achievement-icon">{icon}</span>
+
+      <div className="ranking-achievement-content">
+        <span className="ranking-achievement-title">{title}</span>
+        <strong>{player}</strong>
+        <span className="ranking-achievement-value">{value}</span>
+      </div>
+    </article>
+  );
+}
+
+async function loadRankingWithRetry(gameId: number) {
+  const MAX_ATTEMPTS = 5;
+  const RETRY_DELAY_MS = 400;
+
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    const data = await getFinalRanking(gameId);
+
+    const hasRanking =
+      Array.isArray(data.finalScores) && data.finalScores.length > 0;
+
+    if (hasRanking) {
+      return data;
+    }
+
+    if (attempt < MAX_ATTEMPTS) {
+      await new Promise((resolve) => window.setTimeout(resolve, RETRY_DELAY_MS));
+    }
+  }
+
+  return getFinalRanking(gameId);
 }
