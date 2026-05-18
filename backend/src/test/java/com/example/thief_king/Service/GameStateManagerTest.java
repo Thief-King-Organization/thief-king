@@ -7,9 +7,13 @@ import com.example.thief_king.model.enums.CardCategory;
 import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.model.enums.Suit;
 import com.example.thief_king.service.game.GameStateManager;
+import com.example.thief_king.service.game.result.GameResultService;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -18,7 +22,10 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@ExtendWith(MockitoExtension.class)
 class GameStateManagerTest {
+
+  @Mock private GameResultService gameResultService;
 
   private GameStateManager gameStateManager;
   private List<CardType> tipoCartas;
@@ -28,7 +35,7 @@ class GameStateManagerTest {
 
   @BeforeEach
   void setUp() {
-    gameStateManager = new GameStateManager(null, null, null);
+    gameStateManager = new GameStateManager(null, null, null, gameResultService);
     tipoCartas = crearTipoCartasCompletas();
     jugadores = List.of(
         new PlayerOnGame(1, "Player1", 0),

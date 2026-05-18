@@ -6,12 +6,14 @@ import com.example.thief_king.model.entity.records.PlayerOnGame;
 import com.example.thief_king.model.enums.GameStateEnum;
 import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.repository.GameRepository;
+import com.example.thief_king.service.game.result.GameResultService;
 import com.example.thief_king.service.game.round.RoundFactory;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -22,11 +24,13 @@ public class GameStateManager {
   private final RoundFactory roundFactory;
   private final GameRepository gameRepository;
   private final GameEventPublisher gameEventPublisher;
+  private final GameResultService gameResultService;
   
-  public GameStateManager(RoundFactory roundFactory, GameRepository gameRepository, GameEventPublisher gameEventPublisher) {
+  public GameStateManager(RoundFactory roundFactory, GameRepository gameRepository, GameEventPublisher gameEventPublisher, GameResultService gameResultService) {
     this.roundFactory = roundFactory;
     this.gameRepository = gameRepository;
     this.gameEventPublisher = gameEventPublisher;
+    this.gameResultService = gameResultService;
   }
   public GameState createGame(Long partidaId, List<PlayerOnGame> jugadores, List<CardType> tipoCartas) {
     Deck mazo = Deck.crearMazoCompleto(tipoCartas);
@@ -85,7 +89,10 @@ public class GameStateManager {
 
   public void finishGame(Game game, GameState gameState) {
     game.setEstado(GameStateEnum.FINALIZADA);
+    game.setEndDate(LocalDateTime.now());
     gameRepository.save(game);
+
+    gameResultService.persistResults(game, gameState.getPlayers());
 
     gameEventPublisher.roundPhase(game.getId(), gameState.getCurrentRound().getRoundNumber(), "GAME_FINISHED");
   }
