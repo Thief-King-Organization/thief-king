@@ -14,27 +14,41 @@ export function useTurnBanner({
 }: UseTurnBannerParams) {
   const [bannerPlayer, setBannerPlayer] = useState<PlayerTableStateDTO | null>(null);
 
-  const previousTurnKeyRef = useRef<string | null>(null);
+  const lastShownTurnKeyRef = useRef<string | null>(null);
+  const timeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!isGameplayPhase || !activePlayer || !turnKey) {
-      previousTurnKeyRef.current = null;
+    if (!isGameplayPhase) {
+      lastShownTurnKeyRef.current = null;
       setBannerPlayer(null);
+
+      if (timeoutRef.current !== null) {
+        window.clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+
       return;
     }
 
-    if (previousTurnKeyRef.current === turnKey) {
+    if (!activePlayer || !turnKey) {
       return;
     }
 
-    previousTurnKeyRef.current = turnKey;
+    if (lastShownTurnKeyRef.current === turnKey) {
+      return;
+    }
+
+    lastShownTurnKeyRef.current = turnKey;
     setBannerPlayer(activePlayer);
 
-    const timeoutId = window.setTimeout(() => {
-      setBannerPlayer(null);
-    }, 2000);
+    if (timeoutRef.current !== null) {
+      window.clearTimeout(timeoutRef.current);
+    }
 
-    return () => window.clearTimeout(timeoutId);
+    timeoutRef.current = window.setTimeout(() => {
+      setBannerPlayer(null);
+      timeoutRef.current = null;
+    }, 2000);
   }, [activePlayer, isGameplayPhase, turnKey]);
 
   return bannerPlayer;
