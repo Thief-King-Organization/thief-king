@@ -47,6 +47,7 @@ public class Game {
 
   private Integer rondaActual;
   private Integer turnoActual;
+  private LocalDateTime endDate;
 
   @OneToOne
   @JoinColumn(name = "host_id")
