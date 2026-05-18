@@ -536,36 +536,4 @@ public class GameService {
   public void nextRound(Long gameId) {
     roundService.advanceToNextRound(gameId);
   }
-
-  @Transactional(readOnly = true)
-  public FinalRankingDTO getFinalRanking(String email, Long gameId) {
-    Game partida = partidaRepository.findById(gameId)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PARTIDA_NO_ENCONTRADA));
-
-    Player jugador = jugadorService.getJugadorByEmail(email)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USUARIO_NO_ENCONTRADO));
-
-    GameState estadoJuego = gameStateManager.getGameState(gameId);
-
-    boolean playerBelongsToGame = estadoJuego.getPlayers().stream()
-        .anyMatch(player -> player.jugadorId().equals(jugador.getId()));
-
-    if (!playerBelongsToGame) {
-      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No perteneces a esta partida");
-    }
-
-    Round rondaActual = estadoJuego.getCurrentRound();
-
-    if (rondaActual == null) {
-      throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "La partida no tiene ronda activa");
-    }
-
-    List<RoundScoreDTO> ranking = scoreService
-        .calculateAllPlayersRoundPoints(estadoJuego, partida, rondaActual)
-        .stream()
-        .sorted(Comparator.comparing(RoundScoreDTO::accumulatedScore).reversed())
-        .toList();
-
-    return new FinalRankingDTO(gameId, ranking);
-  }
 }

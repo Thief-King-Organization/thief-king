@@ -12,6 +12,7 @@ import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.repository.GameRepository;
 import com.example.thief_king.service.game.GameEventPublisher;
 import com.example.thief_king.service.game.GameStateManager;
+import com.example.thief_king.service.game.ranking.RankingService;
 import com.example.thief_king.service.game.round.RoundFactory;
 import com.example.thief_king.service.game.round.RoundService;
 import com.example.thief_king.service.game.score.ScoreService;
@@ -45,6 +46,7 @@ class RoundServiceTest {
   @Mock private GameEventPublisher gameEventPublisher;
   @Mock private TaskScheduler roundEventsScheduler;
   @Mock private GameRepository gameRepository;
+  @Mock private RankingService rankingService;
 
   private RoundService roundService;
 
@@ -58,7 +60,8 @@ class RoundServiceTest {
         scoreService,
         gameEventPublisher,
         roundEventsScheduler,
-        gameRepository
+        gameRepository,
+        rankingService
     );
   }
 
@@ -128,6 +131,7 @@ class RoundServiceTest {
     verify(scoreService).calculateAllPlayersRoundPoints(gameState, game, currentRound);
     verify(gameStateManager).applyRoundScores(GAME_ID, scores);
     verify(gameStateManager).replaceCurrentRound(GAME_ID, nextRound);
+    verify(rankingService).saveRoundResults(game, gameState, currentRound, scores);
 
     assertEquals(2, game.getRondaActual());
     assertEquals(1, game.getTurnoActual());
@@ -225,6 +229,7 @@ class RoundServiceTest {
     roundService.advanceToNextRound(game);
 
     verify(scoreService).calculateAllPlayersRoundPoints(gameState, game, currentRound);
+    verify(rankingService).saveRoundResults(game, gameState, currentRound, createScores());
     verify(gameStateManager).applyRoundScores(GAME_ID, createScores());
     verify(gameStateManager).finishGame(game, gameState);
 

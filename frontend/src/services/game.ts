@@ -83,6 +83,15 @@ export type RoundScoreDTO = {
 export type FinalRankingDTO = {
   gameId: number;
   finalScores: RoundScoreDTO[];
+  totalRounds: number;
+  achievements: RankingAchievementDTO[];
+};
+
+export type RankingAchievementDTO = {
+  title: string;
+  alias: string;
+  value: number;
+  description: string;
 };
 
 export async function getMyHand(gameId: number): Promise<HandDTO> {

@@ -86,8 +86,6 @@ public class GameStateManager {
   public void finishGame(Game game, GameState gameState) {
     game.setEstado(GameStateEnum.FINALIZADA);
     gameRepository.save(game);
-
-    gameEventPublisher.roundPhase(game.getId(), gameState.getCurrentRound().getRoundNumber(), "GAME_FINISHED");
   }
 
 }
