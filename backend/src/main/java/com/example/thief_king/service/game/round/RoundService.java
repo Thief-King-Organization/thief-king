@@ -69,8 +69,8 @@ public class RoundService {
     List<RoundScoreDTO> roundScores = calculateAndApplyScores(game, gameState, currentRound);
 
     if (currentRound.getRoundNumber() >= MAX_ROUNDS) {
-      gameEventPublisher.roundPhase(game.getId(), gameState.getCurrentRound().getRoundNumber(), "GAME_FINISHED");
       gameStateManager.finishGame(game, gameState);
+      gameEventPublisher.roundPhase(game.getId(), gameState.getCurrentRound().getRoundNumber(), "GAME_FINISHED");
       return;
     }
     Round nextRound = createNextRound(gameState, currentRound);

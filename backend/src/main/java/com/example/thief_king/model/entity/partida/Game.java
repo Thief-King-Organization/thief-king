@@ -47,9 +47,10 @@ public class Game {
 
   private Integer rondaActual;
   private Integer turnoActual;
+  private LocalDateTime endDate;
 
-  @OneToOne
-  @JoinColumn(name = "host_id")
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "host_id", nullable = false)
   private Player anfitrion;
 
   @OneToMany(mappedBy = "game", cascade = CascadeType.ALL, orphanRemoval = true)

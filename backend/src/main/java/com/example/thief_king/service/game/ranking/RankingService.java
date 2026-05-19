@@ -66,10 +66,6 @@ public class RankingService {
     if (allResults.isEmpty()) {
       return new FinalRankingDTO(game.getId(), List.of(), 0, List.of());
     }
-    System.out.println("EMAIL -> " + email);
-System.out.println("GAME ID -> " + gameId);
-System.out.println("BELONGS -> " +
-    participacionRepository.existsPlayerInGame(email, gameId));
 
     Integer lastRoundNumber = allResults.stream().map(GameRoundResult::getRoundNumber).max(Integer::compareTo).orElse(0);
 
