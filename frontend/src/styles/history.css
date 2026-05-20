@@ -468,6 +468,69 @@
     border-bottom: none;
 }
 
+.history-top-actions {
+    position: absolute;
+    top: 1.2rem;
+    left: 1.2rem;
+    right: 1.2rem;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    z-index: 30;
+}
+
+.back-btn-profile {
+    position: fixed;
+    top: 2rem;
+    left: 2rem;
+    z-index: 999;
+}
+
+.back-btn-home {
+    position: fixed;
+    top: 2rem;
+    right: 2rem;
+    z-index: 999;
+}
+
+.back-btn-profile,
+.back-btn-home {
+    background: rgba(10, 10, 14, 0.92);
+    border: 1px solid var(--tk-gold-muted);
+    color: var(--tk-gold-muted);
+
+    padding: 0.55rem 1.2rem;
+
+    font-family: 'Cinzel', serif;
+    font-weight: bold;
+    font-size: 0.82rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+
+    cursor: pointer;
+
+    border-radius: 4px;
+
+    transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        transform 0.2s ease,
+        box-shadow 0.25s ease;
+}
+
+.back-btn-profile:hover,
+.back-btn-home:hover {
+    background: var(--tk-gold-muted);
+    color: #000;
+
+    box-shadow:
+        0 0 12px rgba(200, 169, 81, 0.35);
+
+    transform: translateY(-2px);
+}
+
 /* --- KEYFRAMES --- */
 @keyframes fadeIn {
     from {

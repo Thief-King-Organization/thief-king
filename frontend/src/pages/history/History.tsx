@@ -43,12 +43,25 @@ export default function History() {
     );
 
     return (
-        <div className="history-screen">
-            <button className="back-btn" onClick={() => navigate(PATHS.HOME)}>
-                ← VOLVER A LA GUARIDA
-            </button>
-            
+        <div className="history-screen">  
+            <div className="history-top-actions">
+                <button
+                    className="back-btn-profile"
+                    onClick={() => navigate(PATHS.PROFILE)}
+                >
+                    ← VOLVER AL PERFIL
+                </button>
+
+                <button
+                    className="back-btn-home"
+                    onClick={() => navigate(PATHS.HOME)}
+                >
+                    VOLVER A LA GUARIDA 
+                </button>
+            </div>
+
             <div className="history-container">
+
                 <header className="history-header">
                     <h1 className="history-title">Mis Golpes</h1>
                     <div className="divider-gold" />
