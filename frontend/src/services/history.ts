@@ -30,6 +30,6 @@ export async function getGameHistory(filters?: HistoryFilters): Promise<GameHist
 
     const qs = params.toString();
     return apiFetch<GameHistoryDTO[]>(
-        API_ENDPOINTS.PLAYER.HISTORY + (qs ? `?${qs}` : "")
+        API_ENDPOINTS.PLAYER.GET_HISTORY + (qs ? `?${qs}` : "")
     );
 }

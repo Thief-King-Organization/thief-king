@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import type { GameHistoryDTO } from "../../services/history";
 
 interface FiltersProps {
@@ -44,7 +44,7 @@ export const HistoryFilters: React.FC<FiltersProps> = ({
         </div>
 
         <div className="history-filter-group">
-            <label className="history-filter-label">Jugador</label>
+            <label className="history-filter-label">Participante</label>
             <input
                 className="history-filter-input"
                 type="text"
@@ -70,6 +70,8 @@ interface GameCardProps {
 }
 
 export const GameCard: React.FC<GameCardProps> = ({ game }) => {
+    const [isExpanded, setIsExpanded] = useState(false);
+
     const dateStr = new Date(game.endDate).toLocaleDateString("es-ES", {
         year: "numeric",
         month: "long",
@@ -77,46 +79,66 @@ export const GameCard: React.FC<GameCardProps> = ({ game }) => {
     });
 
     return (
-        <div className="history-card">
-            <div className="history-card-header">
+        <div className={`history-card ${isExpanded ? "expanded" : ""}`}>
+            <button
+                type="button"
+                className="history-card-header"
+                onClick={() => setIsExpanded((prev) => !prev)}
+            >
                 <span className="history-card-date">{dateStr}</span>
-                <span className="history-card-method">{game.scoringMethod}</span>
-            </div>
 
-            <div className="history-card-body">
-                <div className="history-card-stat">
-                    <span className="history-stat-label">Tu puesto</span>
-                    <span className="history-stat-value">#{game.myRanking}</span>
-                </div>
-                <div className="history-card-stat">
-                    <span className="history-stat-label">Tu puntuación</span>
-                    <span className="history-stat-value">{game.myScore}</span>
-                </div>
-            </div>
+                <span className="history-card-method">
+                    {game.scoringMethod}
+                </span>
 
-            <div className="history-participants">
-                <span className="history-participants-label">Participantes</span>
-                <table className="history-participants-table">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Alias</th>
-                            <th>Puntos</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {game.participants
-                            .sort((a, b) => a.ranking - b.ranking)
-                            .map((p) => (
-                                <tr key={p.alias}>
-                                    <td>{p.ranking}</td>
-                                    <td>{p.alias}</td>
-                                    <td>{p.finalScore}</td>
+                <span className={`history-card-arrow ${isExpanded ? "open" : ""}`}>
+                    ▾
+                </span>
+            </button>
+
+            {isExpanded && (
+                <>
+                    <div className="history-card-body">
+                        <div className="history-card-stat">
+                            <span className="history-stat-label">Tu puesto</span>
+                            <span className="history-stat-value">#{game.myRanking}</span>
+                        </div>
+
+                        <div className="history-card-stat">
+                            <span className="history-stat-label">Tu puntuación</span>
+                            <span className="history-stat-value">{game.myScore}</span>
+                        </div>
+                    </div>
+
+                    <div className="history-participants">
+                        <span className="history-participants-label">
+                            Participantes
+                        </span>
+
+                        <table className="history-participants-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Alias</th>
+                                    <th>Puntos</th>
                                 </tr>
-                            ))}
-                    </tbody>
-                </table>
-            </div>
+                            </thead>
+
+                            <tbody>
+                                {[...game.participants]
+                                    .sort((a, b) => a.ranking - b.ranking)
+                                    .map((p) => (
+                                        <tr key={`${game.gameId}-${p.ranking}-${p.alias}`}>
+                                            <td>{p.ranking}</td>
+                                            <td>{p.alias}</td>
+                                            <td>{p.finalScore}</td>
+                                        </tr>
+                                    ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </>
+            )}
         </div>
     );
 };
