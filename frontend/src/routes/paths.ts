@@ -7,4 +7,5 @@ export const PATHS = {
     GAMES: "/games/public",
     GAME: "/game/:gameId",
     RANKING: "/game/:gameId/ranking",
+    HISTORY: "/player/games/history",
 } as const;

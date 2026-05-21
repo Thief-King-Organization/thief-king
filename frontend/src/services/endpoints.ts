@@ -8,6 +8,7 @@ export const API_ENDPOINTS = {
         UPDATE_PROFILE: "/api/player/profile",
         CHANGE_PASSWORD: "/api/player/password",
         DELETE_ACCOUNT: "/api/player",
+        GET_HISTORY: "/api/player/games/history",
     },
     GAMES: {
         CREATE: "/api/games",
