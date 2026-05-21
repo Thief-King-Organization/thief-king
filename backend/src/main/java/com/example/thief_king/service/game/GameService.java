@@ -158,7 +158,7 @@ public class GameService {
   }
 
   @Transactional
-  public void abandonarPartida(String email, Long gameId) {
+  public void leaveLobby(String email, Long gameId) {
     Game partida = partidaRepository.findById(gameId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PARTIDA_NO_ENCONTRADA));
 

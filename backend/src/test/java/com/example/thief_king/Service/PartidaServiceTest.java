@@ -381,7 +381,7 @@ class PartidaServiceTest {
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> partidaService.abandonarPartida(email, gameId));
+        () -> partidaService.leaveLobby(email, gameId));
 
     assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
     assertEquals("Partida no encontrada", ex.getReason());
@@ -401,7 +401,7 @@ class PartidaServiceTest {
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> partidaService.abandonarPartida(PLAYER_EMAIL, gameId));
+        () -> partidaService.leaveLobby(PLAYER_EMAIL, gameId));
 
     assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
     assertEquals("Usuario no encontrado", ex.getReason());
@@ -423,7 +423,7 @@ class PartidaServiceTest {
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> partidaService.abandonarPartida(PLAYER_EMAIL, gameId));
+        () -> partidaService.leaveLobby(PLAYER_EMAIL, gameId));
 
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
     assertEquals("No estás en esta partida", ex.getReason());
@@ -443,7 +443,7 @@ class PartidaServiceTest {
     when(participacionService.countByPartidaId(gameId)).thenReturn(0L);
 
     // WHEN
-    partidaService.abandonarPartida(HOST_EMAIL, gameId);
+    partidaService.leaveLobby(HOST_EMAIL, gameId);
 
     // THEN
     verify(participacionService).deleteById(any(ParticipationId.class));
@@ -467,7 +467,7 @@ class PartidaServiceTest {
     when(participacionService.countByPartidaId(gameId)).thenReturn(0L);
 
     // WHEN
-    partidaService.abandonarPartida(HOST_EMAIL, gameId);
+    partidaService.leaveLobby(HOST_EMAIL, gameId);
 
     // THEN
     verify(partidaRepository).delete(partida);
@@ -490,7 +490,7 @@ class PartidaServiceTest {
     when(participacionService.findAllByPartidaId(gameId)).thenReturn(java.util.List.of());
 
     // WHEN
-    partidaService.abandonarPartida(PLAYER_EMAIL, gameId);
+    partidaService.leaveLobby(PLAYER_EMAIL, gameId);
 
     // THEN
     verify(participacionService).deleteById(any(ParticipationId.class));
@@ -515,7 +515,7 @@ class PartidaServiceTest {
     when(participacionService.findAllByPartidaId(gameId)).thenReturn(java.util.List.of());
 
     // WHEN
-    partidaService.abandonarPartida(PLAYER_EMAIL, gameId);
+    partidaService.leaveLobby(PLAYER_EMAIL, gameId);
 
     // THEN
     verify(participacionService).deleteById(any(ParticipationId.class));
@@ -543,7 +543,7 @@ class PartidaServiceTest {
     when(participacionService.findAllByPartidaId(gameId)).thenReturn(java.util.List.of(newHostParticipacion));
 
     // WHEN
-    partidaService.abandonarPartida(HOST_EMAIL, gameId);
+    partidaService.leaveLobby(HOST_EMAIL, gameId);
 
     // THEN
     verify(participacionService).deleteById(any(ParticipationId.class));

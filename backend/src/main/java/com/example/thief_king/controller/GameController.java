@@ -84,11 +84,11 @@ public class GameController {
     return ResponseEntity.ok(gameService.getLobbyData(id));
   }
 
-  @PostMapping("/{id}/leave")
-  public ResponseEntity<Void> leaveGame(
+  @PostMapping("/{id}/leave_lobby")
+  public ResponseEntity<Void> leaveLobby(
       Authentication authentication,
       @PathVariable Long id) {
-    gameService.abandonarPartida(authentication.getName(), id);
+    gameService.leaveLobby(authentication.getName(), id);
     return ResponseEntity.noContent().build();
   }
 
