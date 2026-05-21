@@ -10,6 +10,7 @@ import com.example.thief_king.model.dto.game.FinalRankingDTO;
 import com.example.thief_king.model.dto.game.HandDTO;
 import com.example.thief_king.model.dto.game.PlayCardDTO;
 import com.example.thief_king.model.dto.game.TableStateDTO;
+import com.example.thief_king.model.dto.game.chat.ChatMessageDTO;
 import com.example.thief_king.model.entity.partida.Game;
 import com.example.thief_king.model.entity.partida.Play;
 import com.example.thief_king.service.game.GameService;
@@ -20,6 +21,7 @@ import com.example.thief_king.service.game.round.RoundSummaryService;
 
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
