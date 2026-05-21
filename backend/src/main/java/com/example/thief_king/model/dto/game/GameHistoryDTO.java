@@ -9,6 +9,7 @@ public record GameHistoryDTO(
         String scoringMethod,
         Integer myRanking,
         Integer myScore,
-        List<PlayerResultDTO> participants
+        List<PlayerResultDTO> participants,
+        List<RankingAchievementDTO> achievements
 ) {
 }

@@ -14,12 +14,20 @@ export type GameHistoryDTO = {
     myRanking: number;
     myScore: number;
     participants: PlayerResultDTO[];
+    achievements: RankingAchievementDTO[];
 };
 
 export type HistoryFilters = {
     from?: string;
     to?: string;
     playerAlias?: string;
+};
+
+export type RankingAchievementDTO = {
+    title: string;
+    alias: string;
+    value: number;
+    description: string;
 };
 
 export async function getGameHistory(filters?: HistoryFilters): Promise<GameHistoryDTO[]> {

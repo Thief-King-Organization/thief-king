@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import type { GameHistoryDTO } from "../../services/history";
+import type { GameHistoryDTO, RankingAchievementDTO } from "../../services/history";
 
 interface FiltersProps {
     from: string;
@@ -127,13 +127,51 @@ export const GameCard: React.FC<GameCardProps> = ({ game }) => {
                             <tbody>
                                 {[...game.participants]
                                     .sort((a, b) => a.ranking - b.ranking)
-                                    .map((p) => (
-                                        <tr key={`${game.gameId}-${p.ranking}-${p.alias}`}>
-                                            <td>{p.ranking}</td>
-                                            <td>{p.alias}</td>
-                                            <td>{p.finalScore}</td>
-                                        </tr>
-                                    ))}
+                                    .map((p) => {
+                                        const achievements = getPlayerAchievements(game.achievements, p.alias);
+
+                                        return (
+                                            <tr key={`${game.gameId}-${p.ranking}-${p.alias}`}>
+                                                <td>{p.ranking}</td>
+
+                                                <td>
+                                                    <div className="history-player-alias-cell">
+                                                        <span>{p.alias}</span>
+
+                                                        {achievements.map((achievement) => (
+                                                            <div
+                                                                key={`${p.alias}-${achievement.title}`}
+                                                                className="history-achievement-wrapper"
+                                                            >
+                                                                <button
+                                                                    type="button"
+                                                                    className="history-achievement-badge"
+                                                                >
+                                                                    {getAchievementIcon(achievement.title)}
+                                                                </button>
+
+                                                                <div className="history-achievement-tooltip">
+                                                                    <span className="history-achievement-tooltip-title">
+                                                                        {achievement.title}
+                                                                    </span>
+
+                                                                    <span className="history-achievement-tooltip-player">
+                                                                        {achievement.alias}
+                                                                    </span>
+
+                                                                    <span className="history-achievement-tooltip-value">
+                                                                        {achievement.value} {achievement.description}
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </td>
+
+                                                <td>{p.finalScore}</td>
+                                            </tr>
+                                        );
+                                    })}
                             </tbody>
                         </table>
                     </div>
@@ -169,3 +207,19 @@ export const HistoryError: React.FC<ErrorProps> = ({ message, onRetry }) => (
         </button>
     </div>
 );
+
+function getPlayerAchievements(
+    achievements: RankingAchievementDTO[] | undefined,
+    alias: string
+): RankingAchievementDTO[] {
+    return achievements?.filter(
+        (achievement: RankingAchievementDTO) => achievement.alias === alias
+    ) ?? [];
+}
+
+function getAchievementIcon(title: string): string {
+    if (title === "Maestro de bazas") return "⚔";
+    if (title === "Mayor botín") return "💰";
+    if (title === "Rey del desastre") return "☠";
+    return "✦";
+}

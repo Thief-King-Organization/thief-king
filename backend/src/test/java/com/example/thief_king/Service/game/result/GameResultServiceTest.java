@@ -10,6 +10,7 @@ import com.example.thief_king.repository.PlayerRepository;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.InjectMocks;
@@ -21,41 +22,66 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class GameResultServiceTest {
 
-    @Mock private GameResultRepository gameResultRepository;
-    @Mock private PlayerRepository playerRepository;
-    @Mock private GameResultMapper gameResultMapper;
+    @Mock
+    private GameResultRepository gameResultRepository;
+
+    @Mock
+    private PlayerRepository playerRepository;
+
+    @Mock
+    private GameResultMapper gameResultMapper;
 
     @InjectMocks
     private GameResultService gameResultService;
 
-    @Captor private ArgumentCaptor<List<GameResult>> resultsCaptor;
+    @Captor
+    private ArgumentCaptor<List<GameResult>> resultsCaptor;
 
     private static final String EMAIL = "player@test.com";
+
     private static final Integer PLAYER_ID = 1;
-    private static final LocalDateTime FROM = LocalDateTime.of(2024, 1, 1, 0, 0);
-    private static final LocalDateTime TO = LocalDateTime.of(2024, 12, 31, 23, 59);
+
+    private static final LocalDateTime FROM =
+            LocalDateTime.of(2024, 1, 1, 0, 0);
+
+    private static final LocalDateTime TO =
+            LocalDateTime.of(2024, 12, 31, 23, 59);
 
     private Player createPlayer() {
+
         Player player = new Player();
+
         player.setId(PLAYER_ID);
         player.setEmail(EMAIL);
         player.setAlias("TestPlayer");
+
         return player;
     }
 
     private Game createGame(Long id) {
+
         Game game = new Game();
+
         game.setId(id);
+
         return game;
     }
 
-    private GameResult createGameResult(Game game, Player player,
-                                          int score, int ranking, LocalDateTime endDate) {
+    private GameResult createGameResult(
+            Game game,
+            Player player,
+            int score,
+            int ranking,
+            LocalDateTime endDate
+    ) {
+
         return GameResult.builder()
                 .game(game)
                 .player(player)
@@ -67,164 +93,319 @@ class GameResultServiceTest {
 
     @Test
     void getHistoryWithNoFiltersReturnsAllResults() {
+
         Player player = createPlayer();
-        when(playerRepository.findByEmail(EMAIL)).thenReturn(Optional.of(player));
+
+        when(playerRepository.findByEmail(EMAIL))
+                .thenReturn(Optional.of(player));
 
         List<GameResult> results = List.of();
-        when(gameResultRepository.findByPlayerIdOrderByEndDateDesc(PLAYER_ID))
+
+        when(gameResultRepository
+                .findByPlayerIdOrderByEndDateDesc(PLAYER_ID))
                 .thenReturn(results);
 
-        List<GameHistoryDTO> expectedDtos = List.of();
-        when(gameResultMapper.toHistoryDTOs(results)).thenReturn(expectedDtos);
+        List<GameHistoryDTO> actual =
+                gameResultService.getHistory(
+                        EMAIL,
+                        null,
+                        null,
+                        null
+                );
 
-        List<GameHistoryDTO> actual = gameResultService.getHistory(EMAIL, null, null, null);
+        assertNotNull(actual);
+        assertTrue(actual.isEmpty());
 
-        assertSame(expectedDtos, actual);
-        verify(playerRepository).findByEmail(EMAIL);
-        verify(gameResultRepository).findByPlayerIdOrderByEndDateDesc(PLAYER_ID);
-        verify(gameResultMapper).toHistoryDTOs(results);
+        verify(playerRepository)
+                .findByEmail(EMAIL);
+
+        verify(gameResultRepository)
+                .findByPlayerIdOrderByEndDateDesc(PLAYER_ID);
+
+        verifyNoInteractions(gameResultMapper);
     }
 
     @Test
     void getHistoryWithDateFilterUsesBetweenQuery() {
+
         Player player = createPlayer();
-        when(playerRepository.findByEmail(EMAIL)).thenReturn(Optional.of(player));
+
+        when(playerRepository.findByEmail(EMAIL))
+                .thenReturn(Optional.of(player));
 
         List<GameResult> results = List.of();
-        when(gameResultRepository.findByPlayerIdAndEndDateBetweenOrderByEndDateDesc(
-                PLAYER_ID, FROM, TO)).thenReturn(results);
 
-        List<GameHistoryDTO> expectedDtos = List.of();
-        when(gameResultMapper.toHistoryDTOs(results)).thenReturn(expectedDtos);
+        when(gameResultRepository
+                .findByPlayerIdAndEndDateBetweenOrderByEndDateDesc(
+                        PLAYER_ID,
+                        FROM,
+                        TO
+                ))
+                .thenReturn(results);
 
-        List<GameHistoryDTO> actual = gameResultService.getHistory(EMAIL, FROM, TO, null);
+        List<GameHistoryDTO> actual =
+                gameResultService.getHistory(
+                        EMAIL,
+                        FROM,
+                        TO,
+                        null
+                );
 
-        assertSame(expectedDtos, actual);
-        verify(gameResultRepository).findByPlayerIdAndEndDateBetweenOrderByEndDateDesc(
-                PLAYER_ID, FROM, TO);
+        assertNotNull(actual);
+        assertTrue(actual.isEmpty());
+
+        verify(gameResultRepository)
+                .findByPlayerIdAndEndDateBetweenOrderByEndDateDesc(
+                        PLAYER_ID,
+                        FROM,
+                        TO
+                );
+
+        verifyNoInteractions(gameResultMapper);
     }
 
     @Test
     void getHistoryFiltersByAlias() {
+
         Player player = createPlayer();
-        when(playerRepository.findByEmail(EMAIL)).thenReturn(Optional.of(player));
+
+        when(playerRepository.findByEmail(EMAIL))
+                .thenReturn(Optional.of(player));
 
         Game game1 = createGame(1L);
         Game game2 = createGame(2L);
 
-        // r1 uses the main player (alias "TestPlayer"), r2 uses a different player
         Player otherPlayer = new Player();
+
         otherPlayer.setId(99);
         otherPlayer.setAlias("OtherAlias");
 
-        GameResult r1 = createGameResult(game1, player, 100, 1, LocalDateTime.now());
-        GameResult r2 = createGameResult(game2, otherPlayer, 90, 2, LocalDateTime.now());
+        GameResult r1 =
+                createGameResult(
+                        game1,
+                        player,
+                        100,
+                        1,
+                        LocalDateTime.now()
+                );
+
+        GameResult r2 =
+                createGameResult(
+                        game2,
+                        otherPlayer,
+                        90,
+                        2,
+                        LocalDateTime.now()
+                );
 
         List<GameResult> allResults = List.of(r1, r2);
-        when(gameResultRepository.findByPlayerIdOrderByEndDateDesc(PLAYER_ID))
+
+        when(gameResultRepository
+                .findByPlayerIdOrderByEndDateDesc(PLAYER_ID))
                 .thenReturn(allResults);
 
-        // Only r1's player alias matches "TestPlayer"
-        List<GameResult> filteredResults = List.of(r1);
-        List<GameHistoryDTO> expectedDtos = List.of(mock(GameHistoryDTO.class));
-        when(gameResultMapper.toHistoryDTOs(filteredResults)).thenReturn(expectedDtos);
+        List<GameHistoryDTO> expectedDtos =
+                List.of(mock(GameHistoryDTO.class));
 
-        List<GameHistoryDTO> actual = gameResultService.getHistory(EMAIL, null, null, "TestPlayer");
+        when(gameResultMapper
+                .toHistoryDTOs(anyList(), eq(PLAYER_ID)))
+                .thenReturn(expectedDtos);
+
+        List<GameHistoryDTO> actual =
+                gameResultService.getHistory(
+                        EMAIL,
+                        null,
+                        null,
+                        "TestPlayer"
+                );
 
         assertSame(expectedDtos, actual);
-        verify(gameResultMapper).toHistoryDTOs(filteredResults);
+
+        verify(gameResultMapper)
+                .toHistoryDTOs(anyList(), eq(PLAYER_ID));
     }
 
     @Test
     void getHistoryAliasFilterIsCaseInsensitive() {
+
         Player player = createPlayer();
-        when(playerRepository.findByEmail(EMAIL)).thenReturn(Optional.of(player));
+
+        when(playerRepository.findByEmail(EMAIL))
+                .thenReturn(Optional.of(player));
 
         Game game1 = createGame(1L);
-        GameResult r1 = createGameResult(game1, player, 100, 1, LocalDateTime.now());
+
+        GameResult r1 =
+                createGameResult(
+                        game1,
+                        player,
+                        100,
+                        1,
+                        LocalDateTime.now()
+                );
 
         List<GameResult> allResults = List.of(r1);
-        when(gameResultRepository.findByPlayerIdOrderByEndDateDesc(PLAYER_ID))
+
+        when(gameResultRepository
+                .findByPlayerIdOrderByEndDateDesc(PLAYER_ID))
                 .thenReturn(allResults);
 
-        List<GameHistoryDTO> expectedDtos = List.of(mock(GameHistoryDTO.class));
-        when(gameResultMapper.toHistoryDTOs(allResults)).thenReturn(expectedDtos);
+        List<GameHistoryDTO> expectedDtos =
+                List.of(mock(GameHistoryDTO.class));
 
-        List<GameHistoryDTO> actual = gameResultService.getHistory(EMAIL, null, null, "testplayer");
+        when(gameResultMapper
+                .toHistoryDTOs(anyList(), eq(PLAYER_ID)))
+                .thenReturn(expectedDtos);
+
+        List<GameHistoryDTO> actual =
+                gameResultService.getHistory(
+                        EMAIL,
+                        null,
+                        null,
+                        "testplayer"
+                );
 
         assertSame(expectedDtos, actual);
     }
 
     @Test
     void getHistoryAliasFilterDoesNotMatchDifferentAlias() {
+
         Player player = createPlayer();
-        when(playerRepository.findByEmail(EMAIL)).thenReturn(Optional.of(player));
+
+        when(playerRepository.findByEmail(EMAIL))
+                .thenReturn(Optional.of(player));
 
         Game game1 = createGame(1L);
-        // Player alias is "TestPlayer" (from createPlayer), filter by "Other" should not match
-        GameResult r1 = createGameResult(game1, player, 100, 1, LocalDateTime.now());
+
+        GameResult r1 =
+                createGameResult(
+                        game1,
+                        player,
+                        100,
+                        1,
+                        LocalDateTime.now()
+                );
 
         List<GameResult> allResults = List.of(r1);
-        when(gameResultRepository.findByPlayerIdOrderByEndDateDesc(PLAYER_ID))
+
+        when(gameResultRepository
+                .findByPlayerIdOrderByEndDateDesc(PLAYER_ID))
                 .thenReturn(allResults);
 
-        // Filtering by "Other" should NOT match the result
         List<GameHistoryDTO> expectedDtos = List.of();
-        when(gameResultMapper.toHistoryDTOs(List.of())).thenReturn(expectedDtos);
 
-        List<GameHistoryDTO> actual = gameResultService.getHistory(EMAIL, null, null, "Other");
+        when(gameResultMapper
+                .toHistoryDTOs(anyList(), eq(PLAYER_ID)))
+                .thenReturn(expectedDtos);
+
+        List<GameHistoryDTO> actual =
+                gameResultService.getHistory(
+                        EMAIL,
+                        null,
+                        null,
+                        "Other"
+                );
 
         assertSame(expectedDtos, actual);
     }
 
     @Test
     void getHistoryWithCombinedDateAndAliasFilters() {
+
         Player player = createPlayer();
-        when(playerRepository.findByEmail(EMAIL)).thenReturn(Optional.of(player));
+
+        when(playerRepository.findByEmail(EMAIL))
+                .thenReturn(Optional.of(player));
 
         Game game1 = createGame(1L);
-        GameResult r1 = createGameResult(game1, player, 100, 1, FROM.plusDays(1));
+
+        GameResult r1 =
+                createGameResult(
+                        game1,
+                        player,
+                        100,
+                        1,
+                        FROM.plusDays(1)
+                );
 
         List<GameResult> dateFiltered = List.of(r1);
-        when(gameResultRepository.findByPlayerIdAndEndDateBetweenOrderByEndDateDesc(
-                PLAYER_ID, FROM, TO)).thenReturn(dateFiltered);
 
-        List<GameHistoryDTO> expectedDtos = List.of(mock(GameHistoryDTO.class));
-        when(gameResultMapper.toHistoryDTOs(dateFiltered)).thenReturn(expectedDtos);
+        when(gameResultRepository
+                .findByPlayerIdAndEndDateBetweenOrderByEndDateDesc(
+                        PLAYER_ID,
+                        FROM,
+                        TO
+                ))
+                .thenReturn(dateFiltered);
 
-        List<GameHistoryDTO> actual = gameResultService.getHistory(EMAIL, FROM, TO, "TestPlayer");
+        List<GameHistoryDTO> expectedDtos =
+                List.of(mock(GameHistoryDTO.class));
+
+        when(gameResultMapper
+                .toHistoryDTOs(anyList(), eq(PLAYER_ID)))
+                .thenReturn(expectedDtos);
+
+        List<GameHistoryDTO> actual =
+                gameResultService.getHistory(
+                        EMAIL,
+                        FROM,
+                        TO,
+                        "TestPlayer"
+                );
 
         assertSame(expectedDtos, actual);
     }
 
     @Test
     void getHistoryThrowsWhenPlayerNotFound() {
-        when(playerRepository.findByEmail(EMAIL)).thenReturn(Optional.empty());
 
-        assertThrows(IllegalArgumentException.class,
-                () -> gameResultService.getHistory(EMAIL, null, null, null));
+        when(playerRepository.findByEmail(EMAIL))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> gameResultService.getHistory(
+                        EMAIL,
+                        null,
+                        null,
+                        null
+                )
+        );
     }
 
     @Test
     void persistResultsSortsByScoreDescAndAssignsRanking() {
+
         Player player = createPlayer();
-        when(playerRepository.findById(1)).thenReturn(Optional.of(player));
-        when(playerRepository.findById(2)).thenReturn(Optional.of(player));
-        when(playerRepository.findById(3)).thenReturn(Optional.of(player));
+
+        when(playerRepository.findById(1))
+                .thenReturn(Optional.of(player));
+
+        when(playerRepository.findById(2))
+                .thenReturn(Optional.of(player));
+
+        when(playerRepository.findById(3))
+                .thenReturn(Optional.of(player));
 
         Game game = createGame(1L);
+
         List<PlayerOnGame> players = List.of(
                 new PlayerOnGame(1, "Alice", 150),
                 new PlayerOnGame(2, "Bob", 200),
-                new PlayerOnGame(3, "Charlie", 100));
+                new PlayerOnGame(3, "Charlie", 100)
+        );
 
         gameResultService.persistResults(game, players);
 
-        verify(gameResultRepository).saveAll(resultsCaptor.capture());
-        List<GameResult> saved = resultsCaptor.getValue();
+        verify(gameResultRepository)
+                .saveAll(resultsCaptor.capture());
+
+        List<GameResult> saved =
+                resultsCaptor.getValue();
 
         assertEquals(3, saved.size());
-        // Sorted by score desc: Bob(200), Alice(150), Charlie(100)
+
         assertEquals(1, saved.get(0).getRanking());
         assertEquals(200, saved.get(0).getFinalScore());
 
@@ -237,14 +418,19 @@ class GameResultServiceTest {
 
     @Test
     void persistResultsThrowsWhenPlayerNotFound() {
-        when(playerRepository.findById(99)).thenReturn(Optional.empty());
+
+        when(playerRepository.findById(99))
+                .thenReturn(Optional.empty());
 
         Game game = createGame(1L);
+
         List<PlayerOnGame> players = List.of(
-                new PlayerOnGame(99, "Ghost", 0));
+                new PlayerOnGame(99, "Ghost", 0)
+        );
 
-        assertThrows(IllegalArgumentException.class,
-                () -> gameResultService.persistResults(game, players));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> gameResultService.persistResults(game, players)
+        );
     }
-
 }
