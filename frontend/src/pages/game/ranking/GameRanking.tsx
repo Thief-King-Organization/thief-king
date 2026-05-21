@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { getFinalRanking, type RoundScoreDTO, type RankingAchievementDTO } from "../../services/game";
-import "../../styles/game-ranking.css";
+import { type RoundScoreDTO, type RankingAchievementDTO } from "../../../services/game";
+import { AchievementCard, TopPlayer } from "./GameRankingParts";
+import { getAchievementIcon, loadRankingWithRetry } from "../../../services/gameRanking";
+import "../../../styles/game-ranking.css";
 
 const REVEAL_DELAY = 900;
 
@@ -147,76 +149,4 @@ export default function GameRanking() {
             </button>
           </main>
         );
-}
-
-type TopPlayerProps = {
-  player: RoundScoreDTO;
-  position: 1 | 2 | 3;
-  revealed: boolean;
-};
-
-function TopPlayer({ player, position, revealed }: TopPlayerProps) {
-  return (
-    <article className={`top-player top-player--${position} ${revealed ? "top-player--revealed" : ""}`}>
-      <div className="top-player-avatar">
-        {position === 1 && <span className="winner-crown">♛</span>}
-        <span className="top-player-position">{position}</span>
-      </div>
-
-      <div className="top-player-info">
-        <span className="top-player-name">{player.alias}</span>
-        <span className="top-player-score">{player.accumulatedScore} pts</span>
-      </div>
-    </article>
-  );
-}
-
-type AchievementCardProps = {
-  icon: string;
-  title: string;
-  player: string;
-  value: string;
-};
-
-function getAchievementIcon(title: string): string {
-  if (title === "Maestro de bazas") return "⚔";
-  if (title === "Mayor botín") return "💰";
-  if (title === "Rey del desastre") return "☠";
-  return "✦";
-}
-
-function AchievementCard({ icon, title, player, value }: AchievementCardProps) {
-  return (
-    <article className="ranking-achievement-card">
-      <span className="ranking-achievement-icon">{icon}</span>
-
-      <div className="ranking-achievement-content">
-        <span className="ranking-achievement-title">{title}</span>
-        <strong>{player}</strong>
-        <span className="ranking-achievement-value">{value}</span>
-      </div>
-    </article>
-  );
-}
-
-async function loadRankingWithRetry(gameId: number) {
-  const MAX_ATTEMPTS = 5;
-  const RETRY_DELAY_MS = 400;
-
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-    const data = await getFinalRanking(gameId);
-
-    const hasRanking =
-      Array.isArray(data.finalScores) && data.finalScores.length > 0;
-
-    if (hasRanking) {
-      return data;
-    }
-
-    if (attempt < MAX_ATTEMPTS) {
-      await new Promise((resolve) => window.setTimeout(resolve, RETRY_DELAY_MS));
-    }
-  }
-
-  return getFinalRanking(gameId);
 }

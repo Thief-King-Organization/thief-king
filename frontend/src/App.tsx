@@ -8,7 +8,7 @@ import { PATHS } from './routes/paths.ts';
 import Lobby from './pages/game/Lobby.tsx';
 import Game from './pages/game/Game.tsx';
 import Games from './pages/Games.tsx';
-import GameRanking from './pages/game/GameRanking.tsx';
+import GameRanking from './pages/game/ranking/GameRanking.tsx';
 import History from './pages/history/History.tsx';
 
 function App() {
