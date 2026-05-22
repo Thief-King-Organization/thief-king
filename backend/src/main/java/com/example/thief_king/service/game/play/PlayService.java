@@ -117,8 +117,7 @@ public class PlayService {
   }
 
   private void advanceTurnAfterPlay(Round currentRound, GameState gameState, Integer playerIndex) {
-    int numPlayers = gameState.getPlayers().size();
-    int nextPlayerIndex = (playerIndex + 1) % numPlayers;
+    int nextPlayerIndex = gameState.getNextActivePlayer(playerIndex);
 
     currentRound.setTurn(nextPlayerIndex);
   }

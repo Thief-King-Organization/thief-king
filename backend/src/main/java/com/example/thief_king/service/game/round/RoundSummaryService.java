@@ -50,6 +50,6 @@ public class RoundSummaryService {
   }
 
   private boolean haveAllPlayersAcknowledged(GameState gameState, Round currentRound) {
-    return currentRound.getSummaryAcknowledgements().size() >= gameState.getPlayers().size();
+    return currentRound.getSummaryAcknowledgements().size() >= gameState.getActivePlayerCount();
   }
 }

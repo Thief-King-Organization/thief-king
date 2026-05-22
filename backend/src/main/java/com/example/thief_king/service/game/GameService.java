@@ -387,6 +387,23 @@ public class GameService {
 
       PlayerOnGame jugador = jugadoresEnPartida.get(i);
       Integer jugadorIndex = i;
+      boolean isInactive = estadoJuego.getInactivePlayerIds().contains(i);
+
+      if (isInactive) {
+        jugadores.add(new PlayerTableStateDTO(
+            jugador.jugadorId(),
+            jugador.alias(),
+            jugadorIndex,
+            0,
+            null,
+            null,
+            jugadorIndex.equals(miJugadorIndex),
+            false,
+            null,
+            true
+        ));
+        continue;
+      }
 
       Hand mano = rondaActual.getHands().stream()
           .filter(m -> m.getPlayerIndex().equals(jugadorIndex))
@@ -420,7 +437,8 @@ public class GameService {
           apuesta,
           jugadorIndex.equals(miJugadorIndex),
           jugadorIndex.equals(rondaActual.getTurn()),
-          cartaEnMesa
+          cartaEnMesa,
+          false
       ));
     }
 

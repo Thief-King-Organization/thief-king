@@ -16,6 +16,7 @@ import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Service
 public class ScoreService {
@@ -49,10 +50,15 @@ public class ScoreService {
     Map<Integer, Integer> bets = round.getBets();
     Map<Integer, Integer> wonTricksMap = round.getWonTricks();
     List<Trick> completedTricks = round.getCompletedTricks() != null ? round.getCompletedTricks() : List.of();
+    Set<Integer> inactivePlayerIds = gameState.getInactivePlayerIds();
 
     List<RoundScoreDTO> results = new ArrayList<>();
 
     for (int i = 0; i < players.size(); i++) {
+      if (inactivePlayerIds.contains(i)) {
+        continue;
+      }
+
       RoundScoreDTO score = buildPlayerRoundScore(
           players.get(i),
           i,
@@ -98,6 +104,7 @@ public class ScoreService {
         trickBonus,
         roundPoints,
         accumulatedScore,
+        false,
         false
     );
   }
@@ -119,7 +126,8 @@ public class ScoreService {
             score.trickBonusPoints(),
             score.roundTotalPoints(),
             score.accumulatedScore(),
-            hasPositiveWinner && score.roundTotalPoints().equals(maxRoundTotalPoints)
+            hasPositiveWinner && score.roundTotalPoints().equals(maxRoundTotalPoints),
+            score.leftGame()
         ))
         .toList();
   }

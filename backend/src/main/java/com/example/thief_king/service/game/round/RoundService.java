@@ -13,6 +13,7 @@ import com.example.thief_king.model.dto.game.RoundScoreDTO;
 import com.example.thief_king.model.entity.partida.Deck;
 import com.example.thief_king.model.entity.partida.Game;
 import com.example.thief_king.model.entity.partida.GameState;
+import com.example.thief_king.model.entity.partida.Hand;
 import com.example.thief_king.model.entity.partida.Round;
 import com.example.thief_king.model.enums.GameStateEnum;
 import com.example.thief_king.model.enums.RoundPhase;
@@ -117,11 +118,19 @@ public class RoundService {
     Deck newDeck = Deck.crearMazoCompleto(gameState.getCardTypes());
     gameState.setDeck(newDeck);
 
-    return roundFactory.createRound(
+    Round nextRound = roundFactory.createRound(
         nextRoundNumber,
         gameState.getPlayers().size(),
         newDeck
     );
+
+    for (Hand hand : nextRound.getHands()) {
+      if (gameState.getInactivePlayerIds().contains(hand.getPlayerIndex())) {
+        hand.getCards().clear();
+      }
+    }
+
+    return nextRound;
   }
 
   private void updateGameState(Long gameId, Round nextRound) {

@@ -69,7 +69,7 @@ public class TrickService {
   }
 
   public boolean isTrickComplete(Trick currentTrick, GameState gameState) {
-    return currentTrick.getPlays().size() == gameState.getPlayers().size();
+    return currentTrick.getPlays().size() == gameState.getActivePlayerCount();
   }
 
   public void finishTrick(Round currentRound, Trick currentTrick, GameState gameState, Long gameId, Game game) {
