@@ -1,3 +1,6 @@
+import { apiFetch } from "./api";
+import { API_ENDPOINTS } from "./endpoints";
+
 export type CardDTO = {
     id: number;
     tipoId: string;
@@ -43,6 +46,7 @@ export type PlayerTableStateDTO = {
   esYo: boolean;
   esTurno: boolean;
   cartaEnMesa: CardDTO | null;
+  inactivo?: boolean;
 };
 
 export type TableStateDTO = {
@@ -78,6 +82,15 @@ export type RoundScoreDTO = {
   roundTotalPoints: number;
   accumulatedScore: number;
   isWinner: boolean;
+  leftGame?: boolean;
+};
+
+export type PlayerLeftGameEventDTO = {
+  gameId: number;
+  playerId: number;
+  alias: string;
+  playerIndex: number;
+  activePlayerCount: number;
 };
 
 export type FinalRankingDTO = {
@@ -227,4 +240,17 @@ export async function getFinalRanking(gameId: number): Promise<FinalRankingDTO> 
     }
 
     return response.json();
+}
+
+export function leaveGame(id: number): Promise<void> {
+    return apiFetch<void>(API_ENDPOINTS.LOBBY.LEAVE_GAME(id), {
+        method: "POST",
+        skipAuthLogout: true,
+    });
+}
+
+export function finishGame(gameId: number): Promise<void> {
+    return apiFetch<void>(`/api/games/${gameId}/finish`, {
+        method: "POST",
+    });
 }

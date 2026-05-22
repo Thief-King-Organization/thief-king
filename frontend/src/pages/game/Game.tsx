@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from "react-router-dom";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useGame } from "../../hooks/game/useGame";
 import "../../styles/game.css";
 import { getPolygonSeatPositions } from "../../utils/game";
@@ -10,6 +10,8 @@ import { useBetting } from "../../hooks/game/useBetting";
 import { Rival } from "./Rival";
 import { useTurnBanner } from "../../hooks/game/useTurnBanner";
 import { usePlayingCard } from "../../hooks/game/usePlayingCard";
+import { Modal } from "../../components/Modal";
+import { PATHS } from "../../routes/paths";
 import type { CardDTO } from "../../services/game";
 
 export default function Game() {
@@ -22,6 +24,7 @@ export default function Game() {
     uiPhase,
     roundScores,
     gameFinished,
+    playerLeftEvent,
     submittingBet,
     makeBetAction,
     betEvent,
@@ -29,6 +32,7 @@ export default function Game() {
     playCardAction,
     dismissScoreSummary,
     scoreSummaryDuration,
+    leaveGame,
   } = useGame(numericGameId);
 
   const orderedPlayers = useMemo(() => {
@@ -104,6 +108,24 @@ export default function Game() {
   });
 
   const [showWinningPanel, setShowWinningPanel] = useState(false);
+  const [showLeaveGameModal, setShowLeaveGameModal] = useState(false);
+  const [isLeavingGame, setIsLeavingGame] = useState(false);
+  const leavingRef = useRef(false);
+
+  const activePlayerCount = tableState?.jugadores.length ?? 0;
+  const isThreePlayerGame = activePlayerCount <= 3;
+
+  const handleLeaveGame = async () => {
+    setIsLeavingGame(true);
+    leavingRef.current = true;
+    try {
+      await leaveGame();
+    } catch {
+      // Error logged by the hook — navigate away regardless
+    } finally {
+      navigate(PATHS.GAMES, { replace: true });
+    }
+  };
 
   const {
     selectedCard,
@@ -160,6 +182,12 @@ export default function Game() {
       navigate(`/game/${numericGameId}/ranking`, { replace: true });
     }
   }, [gameFinished, navigate, numericGameId]);
+
+  useEffect(() => {
+    if (!leavingRef.current && playerLeftEvent && playerLeftEvent.activePlayerCount < 3) {
+      navigate(`/game/${numericGameId}/ranking`, { replace: true });
+    }
+  }, [playerLeftEvent, numericGameId, navigate]);
 
   if (loading || !tableState) {
     return (
@@ -399,6 +427,31 @@ export default function Game() {
 
       {betError && <div className="bet-error-banner">{betError}</div>}
       {playError && <div className="bet-error-banner">{playError}</div>}
+
+      <Modal
+        isOpen={showLeaveGameModal}
+        title="¿Abandonar la partida?"
+        variant="danger"
+        onConfirm={handleLeaveGame}
+        onCancel={() => setShowLeaveGameModal(false)}
+        confirmText={isLeavingGame ? "Abandonando..." : "Sí, abandonar"}
+        cancelText="Quedarme"
+      >
+        <p>¿Seguro que quieres abandonar la partida?</p>
+        {isThreePlayerGame && (
+          <p style={{ marginTop: "0.5rem", fontWeight: "bold" }}>
+            Al abandonar, la partida finalizará automáticamente.
+          </p>
+        )}
+      </Modal>
+
+      <button
+        className="leave-game-btn"
+        onClick={() => setShowLeaveGameModal(true)}
+        title="Abandonar partida"
+      >
+        Salir de la partida
+      </button>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createStompClient } from "../../realtime/stompClient";
-import { makeBet, getTableState, acknowledgeRoundSummary, type RoundEventDTO, type TableStateDTO, 
-  type BetUpdateEventDTO, playCard, type GataLadronaMode, type RoundScoreDTO } from "../../services/game";
+import { makeBet, getTableState, acknowledgeRoundSummary, leaveGame as leaveGameApi, type RoundEventDTO, type TableStateDTO, 
+  type BetUpdateEventDTO, playCard, type GataLadronaMode, type RoundScoreDTO, type PlayerLeftGameEventDTO } from "../../services/game";
 
 type UiPhase = "IDLE" | "SHUFFLING" | "HAND_PREVIEW" | "BETTING" | "GAMEPLAY" | "SCORE_SUMMARY" | "GAME_FINISHED";
 
@@ -20,6 +20,7 @@ export function useGame(gameId: number) {
   const scoreDelayTimeoutRef = useRef<number | null>(null);
   const scoreAcknowledgedRef = useRef(false);
   const [submittingPlayCard, setSubmittingPlayCard] = useState(false);
+  const [playerLeftEvent, setPlayerLeftEvent] = useState<PlayerLeftGameEventDTO | null>(null);
   
   const SCORE_SUMMARY_DURATION = 30000;
   const PREVIEW_DURATION = 2500;
@@ -28,6 +29,8 @@ export function useGame(gameId: number) {
     try {
       const state = await getTableState(gameId);
       setTableState(state);
+    } catch (e) {
+      console.warn("No se pudo obtener el estado de la mesa", e);
     } finally {
       setLoading(false);
     }
@@ -185,6 +188,17 @@ export function useGame(gameId: number) {
       client.subscribe(`/topic/table/${gameId}`, async () => {
         await loadState();
       });
+
+      client.subscribe(`/topic/game/${gameId}/player-left`, async (msg) => {
+        const event: PlayerLeftGameEventDTO = JSON.parse(msg.body);
+        setPlayerLeftEvent(event);
+        try {
+          await loadState();
+        } catch {
+          // Game may have finished — table state no longer available
+        }
+      });
+
     };
 
     client.activate();
@@ -195,6 +209,10 @@ export function useGame(gameId: number) {
     };
   }, [gameId, loadState, dismissScoreSummary]);
 
+  const leaveGameAction = useCallback(async () => {
+    await leaveGameApi(gameId);
+  }, [gameId]);
+
   return {
     tableState,
     loading,
@@ -203,6 +221,7 @@ export function useGame(gameId: number) {
     uiPhase,
     roundScores,
     gameFinished,
+    playerLeftEvent,
     submittingBet,
     makeBetAction,
     submittingPlayCard,
@@ -210,5 +229,6 @@ export function useGame(gameId: number) {
     reload: loadState,
     dismissScoreSummary,
     scoreSummaryDuration: SCORE_SUMMARY_DURATION,
+    leaveGame: leaveGameAction,
   };
 }

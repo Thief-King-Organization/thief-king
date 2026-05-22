@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { getFinalRanking, type RoundScoreDTO, type RankingAchievementDTO } from "../../services/game";
+import { getFinalRanking, finishGame, type RoundScoreDTO, type RankingAchievementDTO } from "../../services/game";
 import "../../styles/game-ranking.css";
 
 const REVEAL_DELAY = 900;
@@ -39,13 +39,16 @@ export default function GameRanking() {
     if (ranking.length === 0) return;
 
     const order = [3, 2, 1, 4];
-    const timers = order.map((place, index) =>
-      window.setTimeout(() => {
-        setRevealed((current) => [...current, place]);
-      }, index * REVEAL_DELAY)
-    );
 
-    return () => timers.forEach(window.clearTimeout);
+    const timers = order.map((place, index) => {
+      const revealPlace = () => {
+        setRevealed((current) => [...current, place]);
+      };
+
+      return globalThis.setTimeout(revealPlace, index * REVEAL_DELAY);
+    });
+
+    return () => timers.forEach(globalThis.clearTimeout);
   }, [ranking.length]);
 
   const safeRanking = Array.isArray(ranking) ? ranking : [];
@@ -76,7 +79,7 @@ export default function GameRanking() {
 
       {safeRanking.length === 0 && (
         <p className="ranking-empty">
-          No se han recibido datos del ranking final.
+          No hay puntuaciones
         </p>
       )}
 
@@ -124,9 +127,12 @@ export default function GameRanking() {
         >
           {rest.length > 0 ? (
             rest.map((player, index) => (
-              <div key={player.alias} className="ranking-rest-row">
+              <div key={player.alias} className={`ranking-rest-row ${player.leftGame ? "ranking-rest-row--left" : ""}`}>
                 <span className="ranking-rest-position">{index + 4}.</span>
-                <span className="ranking-rest-name">{player.alias}</span>
+                <span className="ranking-rest-name">
+                  {player.alias}
+                  {player.leftGame && <span className="leave-game-badge">leave_game</span>}
+                </span>
                 <span className="ranking-rest-score">{player.accumulatedScore} pts</span>
               </div>
             ))
@@ -141,7 +147,10 @@ export default function GameRanking() {
             <button
               type="button"
               className="ranking-home-button"
-              onClick={() => navigate("/home", { replace: true })}
+              onClick={async () => {
+                await finishGame(numericGameId);
+                navigate("/home", { replace: true });
+              }}
             >
               Volver al inicio
             </button>
@@ -150,21 +159,24 @@ export default function GameRanking() {
 }
 
 type TopPlayerProps = {
-  player: RoundScoreDTO;
-  position: 1 | 2 | 3;
-  revealed: boolean;
+  readonly player: RoundScoreDTO;
+  readonly position: 1 | 2 | 3;
+  readonly revealed: boolean;
 };
 
 function TopPlayer({ player, position, revealed }: TopPlayerProps) {
   return (
-    <article className={`top-player top-player--${position} ${revealed ? "top-player--revealed" : ""}`}>
+    <article className={`top-player top-player--${position} ${revealed ? "top-player--revealed" : ""} ${player.leftGame ? "top-player--left" : ""}`}>
       <div className="top-player-avatar">
         {position === 1 && <span className="winner-crown">♛</span>}
         <span className="top-player-position">{position}</span>
       </div>
 
       <div className="top-player-info">
-        <span className="top-player-name">{player.alias}</span>
+        <span className="top-player-name">
+          {player.alias}
+          {player.leftGame && <span className="leave-game-badge">leave_game</span>}
+        </span>
         <span className="top-player-score">{player.accumulatedScore} pts</span>
       </div>
     </article>
@@ -172,10 +184,10 @@ function TopPlayer({ player, position, revealed }: TopPlayerProps) {
 }
 
 type AchievementCardProps = {
-  icon: string;
-  title: string;
-  player: string;
-  value: string;
+  readonly icon: string;
+  readonly title: string;
+  readonly player: string;
+  readonly value: string;
 };
 
 function getAchievementIcon(title: string): string {
@@ -214,7 +226,7 @@ async function loadRankingWithRetry(gameId: number) {
     }
 
     if (attempt < MAX_ATTEMPTS) {
-      await new Promise((resolve) => window.setTimeout(resolve, RETRY_DELAY_MS));
+      await new Promise((resolve) => globalThis.setTimeout(resolve, RETRY_DELAY_MS));
     }
   }
 

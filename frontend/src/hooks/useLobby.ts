@@ -77,7 +77,7 @@ export function useLobby(gameId: number) {
     };
   }, [gameId]);
 
-  const leaveLobby = useCallback(async (): Promise<boolean> => {
+  const leave = useCallback(async (): Promise<boolean> => {
     setLeaving(true);
     try {
       hasLeft.current = true;
@@ -109,5 +109,5 @@ export function useLobby(gameId: number) {
     }
   }, [gameId]);
 
-  return { lobby, loading, leaving, error, kicked, gameStarted, leaveLobby: leaveLobby, start };
+  return { lobby, loading, leaving, error, kicked, gameStarted, leave, start };
 }

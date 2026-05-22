@@ -12,7 +12,7 @@ export default function Lobby() {
     const { user } = useAuth();
 
     const id = Number(gameId);
-    const { lobby, loading, leaving, error, kicked, gameStarted, leaveLobby: leaveLobby, start } = useLobby(id);
+    const { lobby, loading, leaving, error, kicked, gameStarted, leave, start } = useLobby(id);
 
     const [showLeaveModal, setShowLeaveModal] = useState(false);
     const [showStartModal, setShowStartModal] = useState(false);
@@ -31,7 +31,7 @@ export default function Lobby() {
     }, [gameStarted, gameId, nav]);
 
     const handleLeave = async () => {
-        const ok = await leaveLobby();
+        const ok = await leave();
         if (ok) nav(PATHS.GAMES, { replace: true });
     };
 
