@@ -75,14 +75,22 @@ public class GameStateManager {
 
     GameState gameState = getGameState(gameId);
 
-    List<PlayerOnGame> updatedPlayers = gameState.getPlayers().stream()
-      .map(player -> {RoundScoreDTO score = roundScores.stream()
+    List<PlayerOnGame> updatedPlayers = new ArrayList<>();
+    List<PlayerOnGame> players = gameState.getPlayers();
+
+    for (int i = 0; i < players.size(); i++) {
+      PlayerOnGame player = players.get(i);
+      if (gameState.getInactivePlayerIds().contains(i)) {
+        updatedPlayers.add(player);
+        continue;
+      }
+      RoundScoreDTO score = roundScores.stream()
         .filter(s -> s.alias().equals(player.alias()))
         .findFirst()
         .orElseThrow();
-        
-        return new PlayerOnGame(player.jugadorId(), player.alias(), score.accumulatedScore());
-      }).toList();
+
+      updatedPlayers.add(new PlayerOnGame(player.jugadorId(), player.alias(), score.accumulatedScore()));
+    }
 
     gameState.setPlayers(updatedPlayers);
   }
@@ -92,7 +100,7 @@ public class GameStateManager {
     game.setEndDate(LocalDateTime.now());
     gameRepository.save(game);
 
-    gameResultService.persistResults(game, gameState.getPlayers());
+    gameResultService.persistResults(game, gameState.getPlayers(), gameState.getInactivePlayerIds());
   }
 
 }
