@@ -8,6 +8,7 @@ public record RoundScoreDTO(
         Integer trickBonusPoints,
         Integer roundTotalPoints,
         Integer accumulatedScore,
-        Boolean isWinner
+        Boolean isWinner,
+        Boolean leftGame
 ) {
 }
