@@ -321,8 +321,8 @@ class RoundServiceTest {
 
   private List<RoundScoreDTO> createScores() {
     return List.of(
-        new RoundScoreDTO("player1", 1, 1, 20, 0, 20, 20, true),
-        new RoundScoreDTO("player2", 0, 0, 10, 0, 10, 10, false)
+        new RoundScoreDTO("player1", 1, 1, 20, 0, 20, 20, true, false),
+        new RoundScoreDTO("player2", 0, 0, 10, 0, 10, 10, false, false)
     );
   }
 

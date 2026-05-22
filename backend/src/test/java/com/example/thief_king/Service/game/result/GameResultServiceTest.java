@@ -19,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -218,7 +219,7 @@ class GameResultServiceTest {
                 new PlayerOnGame(2, "Bob", 200),
                 new PlayerOnGame(3, "Charlie", 100));
 
-        gameResultService.persistResults(game, players);
+        gameResultService.persistResults(game, players, Set.of());
 
         verify(gameResultRepository).saveAll(resultsCaptor.capture());
         List<GameResult> saved = resultsCaptor.getValue();
@@ -244,7 +245,7 @@ class GameResultServiceTest {
                 new PlayerOnGame(99, "Ghost", 0));
 
         assertThrows(IllegalArgumentException.class,
-                () -> gameResultService.persistResults(game, players));
+                () -> gameResultService.persistResults(game, players, Set.of()));
     }
 
 }

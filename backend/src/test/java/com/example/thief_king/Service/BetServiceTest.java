@@ -26,6 +26,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -270,7 +271,7 @@ class BetServiceTest {
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
     when(gameStateValidator.getCurrentRoundOrThrow(gameState)).thenReturn(currentRound);
     when(playerService.findPlayerIndex(gameState, player.getId())).thenReturn(2);
-    when(betService.isLastPlayerToBet(currentRound, 3)).thenReturn(true);
+    when(betService.isLastPlayerToBet(currentRound, 3, Set.of())).thenReturn(true);
     when(betService.getPreviousBetsTotal(currentRound)).thenReturn(2);
 
     ResponseStatusException ex = assertThrows(
@@ -306,7 +307,7 @@ class BetServiceTest {
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
     when(gameStateValidator.getCurrentRoundOrThrow(gameState)).thenReturn(currentRound);
     when(playerService.findPlayerIndex(gameState, player.getId())).thenReturn(1);
-    when(betService.areAllBetsDone(currentRound, 3)).thenReturn(true);
+    when(betService.areAllBetsDone(currentRound, 3, Set.of())).thenReturn(true);
 
     betService.makeBet(PLAYER_EMAIL, GAME_ID, dto);
 
