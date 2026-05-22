@@ -30,4 +30,5 @@ public interface GameResultRepository extends JpaRepository<GameResult, Long> {
             @Param("playerId") Integer playerId,
             @Param("from") LocalDateTime from,
             @Param("to") LocalDateTime to);
+    List<GameResult> findByGameId(Long gameId);
 }

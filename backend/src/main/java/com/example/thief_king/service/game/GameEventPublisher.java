@@ -3,6 +3,7 @@ package com.example.thief_king.service.game;
 import com.example.thief_king.model.dto.LobbyDTO;
 import com.example.thief_king.model.dto.PublicGameDTO;
 import com.example.thief_king.model.dto.game.BetUpdateEventDTO;
+import com.example.thief_king.model.dto.game.PlayerLeftGameEventDTO;
 import com.example.thief_king.model.dto.game.RoundEventDTO;
 import com.example.thief_king.model.dto.game.RoundScoreDTO;
 
@@ -47,6 +48,17 @@ public class GameEventPublisher {
     messaging.convertAndSend("/topic/lobby/" + gameId + "/started", payload);
   }
 
+
+  public void playerLeftGame(PlayerLeftGameEventDTO event) {
+    messaging.convertAndSend("/topic/game/" + event.gameId() + "/player-left", (Object) Map.of(
+        "type", "PLAYER_LEFT_GAME",
+        "gameId", event.gameId(),
+        "playerId", event.playerId(),
+        "alias", event.alias(),
+        "playerIndex", event.playerIndex(),
+        "activePlayerCount", event.activePlayerCount()
+    ));
+  }
 
   public void roundPhase(Long gameId, Integer roundNumber, String phase) {
     RoundEventDTO payload = new RoundEventDTO(gameId, roundNumber, phase);
