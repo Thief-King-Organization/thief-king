@@ -112,8 +112,8 @@ export default function Game() {
   const [isLeavingGame, setIsLeavingGame] = useState(false);
   const leavingRef = useRef(false);
 
-  const activePlayerCount = tableState?.jugadores.length ?? 0;
-  const isThreePlayerGame = activePlayerCount <= 3;
+  const activePlayerCount = tableState?.jugadores.filter(j => !j.inactivo).length ?? 0;
+  const isThreePlayerGame = activePlayerCount === 3;
 
   const handleLeaveGame = async () => {
     setIsLeavingGame(true);
