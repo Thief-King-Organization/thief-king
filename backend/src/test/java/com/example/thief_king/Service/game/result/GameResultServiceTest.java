@@ -237,6 +237,25 @@ class GameResultServiceTest {
     }
 
     @Test
+    void persistResultsDeletesExistingResultsBeforeInsert() {
+        Player player = createPlayer();
+        when(playerRepository.findById(1)).thenReturn(Optional.of(player));
+
+        Game game = createGame(1L);
+        List<PlayerOnGame> players = List.of(
+                new PlayerOnGame(1, "Alice", 150));
+
+        gameResultService.persistResults(game, players, Set.of());
+
+        // Must delete existing rows before inserting
+        verify(gameResultRepository).deleteByGameId(game.getId());
+        // Must flush after delete so saveAll doesn't see stale data
+        verify(gameResultRepository).flush();
+        // Must still save the new results
+        verify(gameResultRepository).saveAll(anyList());
+    }
+
+    @Test
     void persistResultsThrowsWhenPlayerNotFound() {
         when(playerRepository.findById(99)).thenReturn(Optional.empty());
 

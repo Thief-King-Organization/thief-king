@@ -248,9 +248,3 @@ export function leaveGame(id: number): Promise<void> {
         skipAuthLogout: true,
     });
 }
-
-export function finishGame(gameId: number): Promise<void> {
-    return apiFetch<void>(`/api/games/${gameId}/finish`, {
-        method: "POST",
-    });
-}

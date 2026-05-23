@@ -189,13 +189,4 @@ public class GameController {
       return ResponseEntity.ok(rankingService.getFinalRanking(authentication.getName(), id));
   }
 
-  @PostMapping("/{id}/finish")
-  public ResponseEntity<Void> finishGame(
-      Authentication authentication,
-      @PathVariable Long id) {
-    Game game = gameService.findById(id);
-    GameState gameState = gameStateManager.getGameState(id);
-    gameStateManager.finishGame(game, gameState);
-    return ResponseEntity.noContent().build();
-  }
 }

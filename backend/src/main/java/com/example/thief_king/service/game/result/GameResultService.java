@@ -79,6 +79,9 @@ public class GameResultService {
                 })
                 .toList();
 
+        // Delete existing results for idempotency before inserting new ones
+        gameResultRepository.deleteByGameId(game.getId());
+        gameResultRepository.flush();
         gameResultRepository.saveAll(results);
     }
 

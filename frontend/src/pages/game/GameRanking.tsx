@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { getFinalRanking, finishGame, type RoundScoreDTO, type RankingAchievementDTO } from "../../services/game";
+import { getFinalRanking, type RoundScoreDTO, type RankingAchievementDTO } from "../../services/game";
 import "../../styles/game-ranking.css";
 
 const REVEAL_DELAY = 900;
@@ -147,10 +147,7 @@ export default function GameRanking() {
             <button
               type="button"
               className="ranking-home-button"
-              onClick={async () => {
-                await finishGame(numericGameId);
-                navigate("/home", { replace: true });
-              }}
+              onClick={() => navigate("/home", { replace: true })}
             >
               Volver al inicio
             </button>

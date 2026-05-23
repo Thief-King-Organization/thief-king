@@ -59,6 +59,12 @@ public class LeaveGameService {
     participacionService.deleteById(new ParticipationId(player.getId(), gameId));
     handlePhaseTransition(currentRound, playerIndex, gameState);
 
+    // 10. Auto-finish game if active players drop below minimum
+    if (gameState.getActivePlayerCount() < 3) {
+        gameStateManager.finishGame(game, gameState);
+        gameEventPublisher.roundPhase(gameId, currentRound.getRoundNumber(), "GAME_FINISHED");
+    }
+
     // 11. Emit events
     gameEventPublisher.playerLeftGame(new PlayerLeftGameEventDTO(
         gameId, player.getId(), player.getAlias(), playerIndex, gameState.getActivePlayerCount()

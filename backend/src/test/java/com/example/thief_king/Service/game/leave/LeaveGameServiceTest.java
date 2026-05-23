@@ -275,6 +275,9 @@ class LeaveGameServiceTest {
     // Events emitted
     verify(gameEventPublisher).playerLeftGame(any(PlayerLeftGameEventDTO.class));
     verify(gameEventPublisher).publishTableStateChanged(GAME_ID);
+
+    // Game does NOT finish — active count stays >= 3 (4 players, 1 leaves → 3 active)
+    verify(gameStateManager, never()).finishGame(any(), any());
   }
 
   // ──────────────────────────────────────────────────
@@ -345,6 +348,9 @@ class LeaveGameServiceTest {
     // Events emitted
     verify(gameEventPublisher).playerLeftGame(any(PlayerLeftGameEventDTO.class));
     verify(gameEventPublisher).publishTableStateChanged(GAME_ID);
+
+    // Game does NOT finish — active count stays >= 3
+    verify(gameStateManager, never()).finishGame(any(), any());
   }
 
   // ──────────────────────────────────────────────────
@@ -352,7 +358,7 @@ class LeaveGameServiceTest {
   // ──────────────────────────────────────────────────
 
   @Test
-  void leaveGameWithMinimumPlayersLessThan3DoesNotFinishGame() {
+  void leaveGameWithActivePlayersLessThan3FinishesGame() {
     // GIVEN
     Game game = createGame(GameStateEnum.EN_CURSO);
     game.setScoringMethod(ScoringMethod.CLASSIC);
@@ -387,8 +393,9 @@ class LeaveGameServiceTest {
     leaveGameService.leaveGame(email, GAME_ID);
 
     // THEN
-    // Game does NOT finish — active players go to ranking via frontend redirect
-    verify(gameStateManager, never()).finishGame(any(), any());
+    // Game auto-finishes — active players dropped to 2 (< 3)
+    verify(gameStateManager).finishGame(game, gameState);
+    verify(gameEventPublisher).roundPhase(GAME_ID, currentRound.getRoundNumber(), "GAME_FINISHED");
 
     // Player marked inactive
     assertTrue(gameState.getInactivePlayerIds().contains(2));
