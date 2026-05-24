@@ -234,9 +234,9 @@ class LeaveGameServiceTest {
     // Bets cleared
     assertTrue(currentRound.getBets().isEmpty());
 
-    // Leader and turn reset to first active (player 0)
-    assertEquals(0, currentRound.getLeader());
-    assertEquals(0, currentRound.getTurn());
+    // Leader and turn advance to next active after leaver (player index 1 → next active is 2)
+    assertEquals(2, currentRound.getLeader());
+    assertEquals(2, currentRound.getTurn());
 
     // Player marked as inactive
     assertTrue(gameState.getInactivePlayerIds().contains(1));

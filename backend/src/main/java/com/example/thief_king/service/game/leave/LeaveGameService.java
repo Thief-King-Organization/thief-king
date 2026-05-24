@@ -141,7 +141,7 @@ public class LeaveGameService {
       if (currentRound.getBets() != null) {
         currentRound.getBets().clear();
       }
-      int newLeader = gameState.getNextActivePlayer(-1);
+      int newLeader = gameState.getNextActivePlayer(playerIndex);
       currentRound.setLeader(newLeader);
       currentRound.setTurn(newLeader);
     } else if (currentRound.getRoundPhase() == RoundPhase.JUEGO

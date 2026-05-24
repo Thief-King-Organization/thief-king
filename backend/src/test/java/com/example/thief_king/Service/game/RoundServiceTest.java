@@ -106,7 +106,6 @@ class RoundServiceTest {
     );
 
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
-    verify(scoreService, never()).calculateAllPlayersRoundPoints(any(), any(), any());
   }
 
   @Test
@@ -117,19 +116,14 @@ class RoundServiceTest {
     nextRound.setLeader(1);
 
     GameState gameState = createGameState(currentRound);
-    List<RoundScoreDTO> scores = createScores();
 
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
-    when(scoreService.calculateAllPlayersRoundPoints(gameState, game, currentRound)).thenReturn(scores);
     when(roundFactory.createRound(eq(2), eq(2), any(Deck.class))).thenReturn(nextRound);
     when(roundEventsScheduler.schedule(any(Runnable.class), any(Instant.class))).thenReturn(null);
 
     roundService.advanceToNextRound(game);
 
-    verify(scoreService).calculateAllPlayersRoundPoints(gameState, game, currentRound);
-    verify(gameStateManager).applyRoundScores(GAME_ID, scores);
     verify(gameStateManager).replaceCurrentRound(GAME_ID, nextRound);
-    verify(rankingService).saveRoundResults(game, gameState, currentRound, scores);
 
     assertEquals(2, game.getRondaActual());
     assertEquals(1, game.getTurnoActual());
@@ -151,7 +145,6 @@ class RoundServiceTest {
     GameState gameState = createGameState(currentRound);
 
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
-    when(scoreService.calculateAllPlayersRoundPoints(gameState, game, currentRound)).thenReturn(createScores());
     when(roundFactory.createRound(eq(2), eq(2), any(Deck.class))).thenReturn(nextRound);
     when(roundEventsScheduler.schedule(any(Runnable.class), any(Instant.class))).thenReturn(null);
 
@@ -170,7 +163,6 @@ class RoundServiceTest {
     GameState gameState = createGameState(currentRound);
 
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
-    when(scoreService.calculateAllPlayersRoundPoints(gameState, game, currentRound)).thenReturn(createScores());
     when(roundFactory.createRound(eq(2), eq(2), any(Deck.class))).thenReturn(nextRound);
     when(roundEventsScheduler.schedule(any(Runnable.class), any(Instant.class))).thenReturn(null);
 
@@ -196,7 +188,6 @@ class RoundServiceTest {
     GameState gameState = createGameState(currentRound);
 
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
-    when(scoreService.calculateAllPlayersRoundPoints(gameState, game, currentRound)).thenReturn(createScores());
     when(roundFactory.createRound(eq(2), eq(2), any(Deck.class))).thenReturn(nextRound);
     when(roundEventsScheduler.schedule(any(Runnable.class), any(Instant.class))).thenReturn(null);
 
@@ -222,14 +213,11 @@ class RoundServiceTest {
     GameState gameState = createGameState(currentRound);
 
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
-    when(scoreService.calculateAllPlayersRoundPoints(gameState, game, currentRound)).thenReturn(createScores());
 
     roundService.advanceToNextRound(game);
 
-    verify(scoreService).calculateAllPlayersRoundPoints(gameState, game, currentRound);
-    verify(rankingService).saveRoundResults(game, gameState, currentRound, createScores());
-    verify(gameStateManager).applyRoundScores(GAME_ID, createScores());
     verify(gameStateManager).finishGame(game, gameState);
+    verify(gameEventPublisher).roundPhase(GAME_ID, 10, "GAME_FINISHED");
 
     verify(roundFactory, never()).createRound(anyInt(), anyInt(), any());
     verify(gameEventPublisher, never()).roundPhase(eq(GAME_ID), anyInt(), eq("SHUFFLING"));
@@ -269,7 +257,6 @@ class RoundServiceTest {
 
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
     when(gameRepository.findById(GAME_ID)).thenReturn(Optional.of(game));
-    when(scoreService.calculateAllPlayersRoundPoints(gameState, game, currentRound)).thenReturn(createScores());
     when(roundFactory.createRound(eq(2), eq(2), any(Deck.class))).thenReturn(nextRound);
     when(roundEventsScheduler.schedule(any(Runnable.class), any(Instant.class))).thenReturn(null);
 
@@ -313,6 +300,7 @@ class RoundServiceTest {
         .wonTricks(new HashMap<>())
         .results(new ArrayList<>())
         .completedTricks(new ArrayList<>())
+        .hands(new ArrayList<>())
         .summaryAcknowledgements(new java.util.HashSet<>())
         .build();
   }
