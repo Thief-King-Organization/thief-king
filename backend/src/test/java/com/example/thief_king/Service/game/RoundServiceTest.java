@@ -10,8 +10,6 @@ import com.example.thief_king.model.entity.records.PlayerOnGame;
 import com.example.thief_king.model.enums.GameStateEnum;
 import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.repository.GameRepository;
-import com.example.thief_king.service.game.GameEventPublisher;
-import com.example.thief_king.service.game.GameStateManager;
 import com.example.thief_king.service.game.ranking.RankingService;
 import com.example.thief_king.service.game.round.RoundFactory;
 import com.example.thief_king.service.game.round.RoundService;

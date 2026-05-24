@@ -172,34 +172,6 @@ class LeaveGameServiceTest {
     verify(gameEventPublisher, never()).publishTableStateChanged(anyLong());
   }
 
-  @Test
-  void leaveGameRejectsDuringCerradaPhase() {
-    // GIVEN
-    Game game = createGame(GameStateEnum.EN_CURSO);
-    Player player = createPlayer(PLAYER_EMAIL, PLAYER_ID);
-    String email = player.getEmail();
-
-    Round currentRound = createRound(RoundPhase.CERRADA, 1, 0);
-    GameState gameState = createGameState(currentRound, List.of(
-        new PlayerOnGame(player.getId(), player.getAlias(), 0)
-    ));
-
-    when(gameRepository.findById(GAME_ID)).thenReturn(Optional.of(game));
-    when(playerService.getJugadorByEmail(email)).thenReturn(Optional.of(player));
-    when(participacionService.existsById(any(ParticipationId.class))).thenReturn(true);
-    when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
-
-    // WHEN & THEN
-    ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> leaveGameService.leaveGame(email, GAME_ID));
-
-    assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
-    assertTrue(ex.getReason().contains("puntuación"));
-
-    verify(gameEventPublisher, never()).playerLeftGame(any());
-    verify(gameEventPublisher, never()).publishTableStateChanged(anyLong());
-  }
-
   // ──────────────────────────────────────────────────
   // TESTS: Betting phase leave
   // ──────────────────────────────────────────────────

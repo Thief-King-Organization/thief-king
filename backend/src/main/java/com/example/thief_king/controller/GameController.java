@@ -11,8 +11,6 @@ import com.example.thief_king.model.dto.game.HandDTO;
 import com.example.thief_king.model.dto.game.PlayCardDTO;
 import com.example.thief_king.model.dto.game.TableStateDTO;
 import com.example.thief_king.model.entity.partida.Game;
-import com.example.thief_king.model.entity.partida.GameState;
-import com.example.thief_king.model.entity.partida.Play;
 import com.example.thief_king.service.game.GameService;
 import com.example.thief_king.service.game.GameStateManager;
 import com.example.thief_king.service.game.bet.BetService;
@@ -40,18 +38,15 @@ public class GameController {
   private final PlayService playService;
   private final RoundSummaryService roundSummaryService;
   private final RankingService rankingService;
-  private final GameStateManager gameStateManager;
 
   public GameController(GameService gameService, BetService betService, LeaveGameService leaveGameService,
-    PlayService playService, RoundSummaryService roundSummaryService, RankingService rankingService,
-    GameStateManager gameStateManager) {
+    PlayService playService, RoundSummaryService roundSummaryService, RankingService rankingService) {
       this.gameService = gameService;
       this.betService = betService;
       this.leaveGameService = leaveGameService;
       this.playService = playService;
       this.roundSummaryService = roundSummaryService;
       this.rankingService = rankingService;
-      this.gameStateManager = gameStateManager;
   }
 
   @PostMapping

@@ -5,12 +5,9 @@ import org.springframework.stereotype.Service;
 import com.example.thief_king.model.dto.game.RoundScoreDTO;
 import com.example.thief_king.model.entity.partida.Game;
 import com.example.thief_king.model.entity.partida.GameState;
-import com.example.thief_king.model.entity.partida.Play;
 import com.example.thief_king.model.entity.partida.Round;
 import com.example.thief_king.model.entity.partida.Trick;
 import com.example.thief_king.model.entity.records.PlayerOnGame;
-import com.example.thief_king.model.enums.ScoringMethod;
-import com.example.thief_king.service.game.GameStateManager;
 import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
 
 import java.util.ArrayList;
@@ -78,7 +75,7 @@ public class ScoreService {
   }
 
   private RoundScoreDTO buildPlayerRoundScore(PlayerOnGame player, Integer playerIndex, Map<Integer, Integer> bets,
-     Map<Integer, Integer> wonTricksMap, List<Trick> completedTricks, Game game, Round round) {
+      Map<Integer, Integer> wonTricksMap, List<Trick> completedTricks, Game game, Round round) {
     
     Integer bet = bets.get(playerIndex);
     if (bet == null) {
@@ -105,7 +102,7 @@ public class ScoreService {
         roundPoints,
         accumulatedScore,
         false,
-        false
+        false // leftGame=false: only active players reach this point; inactive players are skipped above
     );
   }
 

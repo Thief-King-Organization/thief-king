@@ -7,10 +7,6 @@ type UseBettingParams = {
   me: PlayerTableStateDTO | null;
   isBettingPhase: boolean;
   isMyTurn: boolean;
-  betEvent: {
-    lastBetAmount?: number;
-    lastPlayerIndex?: number;
-  } | null;
   makeBetAction: (bet: number) => Promise<void>;
 };
 
@@ -20,7 +16,6 @@ export function useBetting({
   me,
   isBettingPhase,
   isMyTurn,
-  betEvent,
   makeBetAction,
 }: UseBettingParams) {
   const [selectedBet, setSelectedBet] = useState<number | null>(null);
@@ -51,22 +46,7 @@ export function useBetting({
 
   const isLastPlayer = nonValidBet !== null;
 
-  const previousBet = useMemo(() => {
-    if (
-      betEvent?.lastBetAmount === undefined ||
-      betEvent?.lastPlayerIndex === undefined
-    ) {
-      return null;
-    }
-
-    const player = orderedPlayers.find(
-      (p) => p.jugadorIndex === betEvent.lastPlayerIndex
-    );
-
-    return player
-      ? { alias: player.alias, amount: betEvent.lastBetAmount }
-      : null;
-  }, [betEvent, orderedPlayers]);
+  const previousBet = null;
 
   function isBetDisabled(bet: number) {
     if (!tableState) {

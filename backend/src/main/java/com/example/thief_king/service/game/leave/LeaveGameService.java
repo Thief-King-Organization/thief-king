@@ -101,8 +101,7 @@ public class LeaveGameService {
   }
 
   private void validateLeavePhase(Round currentRound) {
-    if (currentRound.getRoundPhase() == RoundPhase.PUNTUACION
-        || currentRound.getRoundPhase() == RoundPhase.CERRADA) {
+    if (currentRound.getRoundPhase() == RoundPhase.PUNTUACION) {
       throw new ResponseStatusException(HttpStatus.CONFLICT,
           "No puedes abandonar durante la fase de puntuación");
     }

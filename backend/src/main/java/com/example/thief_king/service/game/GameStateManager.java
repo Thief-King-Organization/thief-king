@@ -4,7 +4,6 @@ import com.example.thief_king.model.dto.game.RoundScoreDTO;
 import com.example.thief_king.model.entity.partida.*;
 import com.example.thief_king.model.entity.records.PlayerOnGame;
 import com.example.thief_king.model.enums.GameStateEnum;
-import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.repository.GameRepository;
 import com.example.thief_king.service.game.result.GameResultService;
 import com.example.thief_king.service.game.round.RoundFactory;
@@ -23,13 +22,11 @@ public class GameStateManager {
   private final ConcurrentHashMap<Long, GameState> activeGames = new ConcurrentHashMap<>();
   private final RoundFactory roundFactory;
   private final GameRepository gameRepository;
-  private final GameEventPublisher gameEventPublisher;
   private final GameResultService gameResultService;
   
-  public GameStateManager(RoundFactory roundFactory, GameRepository gameRepository, GameEventPublisher gameEventPublisher, GameResultService gameResultService) {
+  public GameStateManager(RoundFactory roundFactory, GameRepository gameRepository, GameResultService gameResultService) {
     this.roundFactory = roundFactory;
     this.gameRepository = gameRepository;
-    this.gameEventPublisher = gameEventPublisher;
     this.gameResultService = gameResultService;
   }
   public GameState createGame(Long partidaId, List<PlayerOnGame> jugadores, List<CardType> tipoCartas) {
@@ -57,10 +54,6 @@ public class GameStateManager {
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error al obtener el estado del juego");
     }
     return game;
-  }
-
-  public void eliminarJuego(Long partidaId) {
-    activeGames.remove(partidaId);
   }
 
   public void replaceCurrentRound(Long gameId, Round round) {
@@ -101,6 +94,8 @@ public class GameStateManager {
     gameRepository.save(game);
 
     gameResultService.persistResults(game, gameState.getPlayers(), gameState.getInactivePlayerIds());
+
+    activeGames.remove(game.getId());
   }
 
 }

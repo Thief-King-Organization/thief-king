@@ -24,10 +24,8 @@ export default function Game() {
     uiPhase,
     roundScores,
     gameFinished,
-    playerLeftEvent,
     submittingBet,
     makeBetAction,
-    betEvent,
     submittingPlayCard,
     playCardAction,
     dismissScoreSummary,
@@ -103,7 +101,6 @@ export default function Game() {
     me,
     isBettingPhase: Boolean(isBettingPhase),
     isMyTurn,
-    betEvent,
     makeBetAction,
   });
 
@@ -112,7 +109,7 @@ export default function Game() {
   const [isLeavingGame, setIsLeavingGame] = useState(false);
   const leavingRef = useRef(false);
 
-  const activePlayerCount = tableState?.jugadores.filter(j => !j.inactivo).length ?? 0;
+  const activePlayerCount = tableState?.jugadores.filter(j => !j.inactive).length ?? 0;
   const isThreePlayerGame = activePlayerCount === 3;
 
   const handleLeaveGame = async () => {
@@ -182,12 +179,6 @@ export default function Game() {
       navigate(`/game/${numericGameId}/ranking`, { replace: true });
     }
   }, [gameFinished, navigate, numericGameId]);
-
-  useEffect(() => {
-    if (!leavingRef.current && playerLeftEvent && playerLeftEvent.activePlayerCount < 3) {
-      navigate(`/game/${numericGameId}/ranking`, { replace: true });
-    }
-  }, [playerLeftEvent, numericGameId, navigate]);
 
   if (loading || !tableState) {
     return (

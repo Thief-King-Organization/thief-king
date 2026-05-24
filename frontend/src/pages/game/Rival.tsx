@@ -12,7 +12,7 @@ type RivalProps = {
 export function Rival({ jugador, position, isActive }: RivalProps) {
   return (
     <div
-      className={`player ${isActive ? "player--active" : ""} ${jugador.inactivo ? "player--inactive" : ""}`}
+      className={`player ${isActive ? "player--active" : ""} ${jugador.inactive ? "player--inactive" : ""}`}
       style={{
         left: "50%",
         top: "50%",
@@ -27,10 +27,10 @@ export function Rival({ jugador, position, isActive }: RivalProps) {
 
       <div className="player-name">
         <span>{jugador.alias}</span>
-        {jugador.inactivo && (
+        {jugador.inactive && (
           <span className="player-left-badge">leave_game</span>
         )}
-        {!jugador.inactivo && jugador.apuesta !== null && (
+        {!jugador.inactive && jugador.apuesta !== null && (
           <span className="player-bet-badge">{jugador.apuesta}</span>
         )}
       </div>

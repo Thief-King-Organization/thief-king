@@ -8,7 +8,6 @@ type UiPhase = "IDLE" | "SHUFFLING" | "HAND_PREVIEW" | "BETTING" | "GAMEPLAY" | 
 export function useGame(gameId: number) {
   const [tableState, setTableState] = useState<TableStateDTO | null>(null);
   const [loading, setLoading] = useState(true);
-  const [roundEvent, setRoundEvent] = useState<RoundEventDTO | null>(null);
   const [submittingBet, setSubmittingBet] = useState(false);
   const [betEvent, setBetEvent] = useState<BetUpdateEventDTO | null>(null);
   const [uiPhase, setUiPhase] = useState<UiPhase>("IDLE");
@@ -109,7 +108,6 @@ export function useGame(gameId: number) {
     client.onConnect = () => {
       client.subscribe(`/topic/game/${gameId}/round`, async (msg) => {
         const event: RoundEventDTO = JSON.parse(msg.body);
-        setRoundEvent(event);
 
         clearTimers();
         if (event.fase === "GAME_FINISHED") {
@@ -216,7 +214,6 @@ export function useGame(gameId: number) {
   return {
     tableState,
     loading,
-    roundEvent,
     betEvent,
     uiPhase,
     roundScores,

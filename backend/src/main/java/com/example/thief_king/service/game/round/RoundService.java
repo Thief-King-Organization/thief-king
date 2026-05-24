@@ -67,8 +67,6 @@ public class RoundService {
 
     validateCanAdvanceToNextRound(game, currentRound);
 
-    List<RoundScoreDTO> roundScores = calculateAndApplyScores(game, gameState, currentRound);
-
     if (currentRound.getRoundNumber() >= MAX_ROUNDS) {
       gameStateManager.finishGame(game, gameState);
       gameEventPublisher.roundPhase(game.getId(), gameState.getCurrentRound().getRoundNumber(), "GAME_FINISHED");
@@ -100,16 +98,6 @@ public class RoundService {
     if (currentRound.getRoundPhase() != RoundPhase.PUNTUACION) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "La ronda todavía no está en fase de puntuación");
     }
-  }
-
-  private List<RoundScoreDTO> calculateAndApplyScores(Game game, GameState gameState, Round currentRound) {
-    
-    List<RoundScoreDTO> roundScores = scoreService.calculateAllPlayersRoundPoints(gameState, game, currentRound);
-
-    rankingService.saveRoundResults(game, gameState, currentRound, roundScores);
-    gameStateManager.applyRoundScores(game.getId(), roundScores);
-
-    return roundScores;
   }
 
   private Round createNextRound(GameState gameState, Round currentRound) {

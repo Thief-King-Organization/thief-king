@@ -1,35 +1,22 @@
 package com.example.thief_king.service.game.play;
 
-import java.util.List;
-import java.util.Map;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import com.example.thief_king.model.dto.game.RoundScoreDTO;
 import com.example.thief_king.model.entity.partida.Card;
-import com.example.thief_king.model.entity.partida.CardType;
 import com.example.thief_king.model.entity.partida.Game;
 import com.example.thief_king.model.entity.partida.GameState;
 import com.example.thief_king.model.entity.partida.Play;
 import com.example.thief_king.model.entity.partida.Round;
 import com.example.thief_king.model.entity.partida.Trick;
 import com.example.thief_king.model.entity.rol.Player;
-import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.model.enums.CardCategory;
 import com.example.thief_king.model.enums.GataLadronaMode;
-import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.service.game.GameEventPublisher;
 import com.example.thief_king.service.game.GameService;
 import com.example.thief_king.service.game.GameStateManager;
 import com.example.thief_king.service.game.GameStateValidator;
 import com.example.thief_king.service.game.card.CardService;
-import com.example.thief_king.service.game.round.RoundService;
-import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
-import com.example.thief_king.service.game.score.ScoreService;
 import com.example.thief_king.service.game.trick.TrickService;
 import com.example.thief_king.service.player.PlayerService;
 
@@ -120,13 +107,5 @@ public class PlayService {
     int nextPlayerIndex = gameState.getNextActivePlayer(playerIndex);
 
     currentRound.setTurn(nextPlayerIndex);
-  }
-
-  public Play getLastPlay(Trick currentTrick) {
-    if (currentTrick == null || currentTrick.getPlays().isEmpty() || currentTrick.getPlays() == null) {
-      return null;
-    }
-
-    return currentTrick.getPlays().stream().max(Comparator.comparing(Play::getOrder)).orElse(null);
   }
 }

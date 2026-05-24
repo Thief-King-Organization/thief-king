@@ -17,6 +17,7 @@ import java.util.Map;
 public class GameEventPublisher {
 
   private final SimpMessagingTemplate messaging;
+  private static final String GAME_TOPIC_PREFIX = "/topic/game/";
 
   public GameEventPublisher(SimpMessagingTemplate messaging) {
     this.messaging = messaging;
@@ -50,7 +51,7 @@ public class GameEventPublisher {
 
 
   public void playerLeftGame(PlayerLeftGameEventDTO event) {
-    messaging.convertAndSend("/topic/game/" + event.gameId() + "/player-left", (Object) Map.of(
+    messaging.convertAndSend(GAME_TOPIC_PREFIX + event.gameId() + "/player-left", (Object) Map.of(
         "type", "PLAYER_LEFT_GAME",
         "gameId", event.gameId(),
         "playerId", event.playerId(),
@@ -62,11 +63,11 @@ public class GameEventPublisher {
 
   public void roundPhase(Long gameId, Integer roundNumber, String phase) {
     RoundEventDTO payload = new RoundEventDTO(gameId, roundNumber, phase);
-    messaging.convertAndSend("/topic/game/" + gameId + "/round", payload);
+    messaging.convertAndSend(GAME_TOPIC_PREFIX + gameId + "/round", payload);
   }
 
   public void betUpdate(BetUpdateEventDTO event) {
-    messaging.convertAndSend("/topic/game/" + event.gameId() + "/bets", event);
+    messaging.convertAndSend(GAME_TOPIC_PREFIX + event.gameId() + "/bets", event);
   }
 
   public void publishTableStateChanged(Long gameId) {
@@ -75,6 +76,6 @@ public class GameEventPublisher {
   }
 
   public void roundScore(Long gameId, List<RoundScoreDTO> scores) {
-    messaging.convertAndSend("/topic/game/" + gameId + "/score", scores);
+    messaging.convertAndSend(GAME_TOPIC_PREFIX + gameId + "/score", scores);
   }
 }
