@@ -8,4 +8,5 @@ export const PATHS = {
     GAME: "/game/:gameId",
     RANKING: "/game/:gameId/ranking",
     HISTORY: "/player/games/history",
+    STATS: "/player/stats",
 } as const;

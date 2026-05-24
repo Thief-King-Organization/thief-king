@@ -1,12 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
-import { useAuth } from "../../auth/useAuth";
-import { 
-    updateProfile, 
-    changePassword,
-    deleteAccount, 
-    type UpdateProfileRequest, 
-    type ChangePasswordRequest 
-} from "../../services/auth";
+import { useAuth } from "../auth/useAuth";
+import { updateProfile, changePassword, deleteAccount, 
+  type UpdateProfileRequest, type ChangePasswordRequest } from "../services/auth";
 
 export type ProfileMode = 'VIEW' | 'EDIT' | 'PASSWORD';
 

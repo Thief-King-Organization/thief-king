@@ -10,6 +10,7 @@ import Game from './pages/game/Game.tsx';
 import Games from './pages/Games.tsx';
 import GameRanking from './pages/game/ranking/GameRanking.tsx';
 import History from './pages/history/History.tsx';
+import PlayerStats from './pages/profile/PlayerStats.tsx';
 
 function App() {
   return (
@@ -26,6 +27,7 @@ function App() {
           <Route path={PATHS.GAME} element={<Game />} />
           <Route path={PATHS.RANKING} element={<GameRanking />} />
           <Route path={PATHS.HISTORY} element={<History />} />
+          <Route path={PATHS.STATS} element={<PlayerStats />} />
         </Route>
       </Routes>
   );
