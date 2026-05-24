@@ -1,14 +1,7 @@
-import { useEffect, useRef, useState } from "react";
 import type { Client } from "@stomp/stompjs";
+import { useGameChat } from "../hooks/game/chat/useGameChat";
 
 import "../styles/game-chat.css";
-
-type ChatMessage = {
-    gameId: number;
-    alias: string;
-    message: string;
-    timestamp?: string;
-};
 
 interface Props {
     gameId: number;
@@ -17,85 +10,33 @@ interface Props {
 }
 
 export default function GameChat({ gameId, alias, stompClient }: Props) {
-    const [messages, setMessages] = useState<ChatMessage[]>([]);
-    const [input, setInput] = useState("");
-    const messagesEndRef = useRef<HTMLDivElement | null>(null);
-    const [isOpen, setIsOpen] = useState(false);
-    const [isClosing, setIsClosing] = useState(false);
-
-    const messagesContainerRef = useRef<HTMLDivElement | null>(null);
-    const shouldAutoScrollRef = useRef(true);
-
-    useEffect(() => {
-        if (!stompClient?.connected) {
-            return;
-        }
-
-        const subscription = stompClient.subscribe(
-            `/topic/game/${gameId}/chat`,
-            (frame) => {
-                const body = JSON.parse(frame.body) as ChatMessage;
-                setMessages((current) => [...current, body]);
-            }
-        );
-
-        return () => subscription.unsubscribe();
-    }, [gameId, stompClient]);
-
-    useEffect(() => {
-        if (!shouldAutoScrollRef.current) {
-            return;
-        }
-
-        messagesEndRef.current?.scrollIntoView({
-            behavior: "smooth",
-        });
-    }, [messages]);
-
-    useEffect(() => {
-        if (!isOpen) {
-            return;
-        }
-
-        window.setTimeout(() => {
-            messagesEndRef.current?.scrollIntoView({
-                behavior: "auto",
-            });
-        }, 0);
-    }, [isOpen]);
-
-    function sendMessage() {
-        const trimmed = input.trim();
-
-        if (!trimmed || trimmed.length > 255 || !stompClient?.connected) {
-            return;
-        }
-
-        stompClient.publish({
-            destination: `/app/game/${gameId}/chat`,
-            body: JSON.stringify({
-                gameId,
-                alias,
-                message: trimmed,
-            }),
-        });
-
-        setInput("");
-    }
-
-    function closeChat() {
-        setIsClosing(true);
-
-        window.setTimeout(() => {
-            setIsOpen(false);
-            setIsClosing(false);
-        }, 180);
-    }
+    const {
+        messages,
+        input,
+        setInput,
+        isOpen,
+        isClosing,
+        unreadCount,
+        messagesEndRef,
+        messagesContainerRef,
+        sendMessage,
+        openChat,
+        closeChat,
+        handleMessagesScroll,
+        getUnreadLabel,
+        formatRelativeTime,
+        isConnected,
+        maxMessageLength,
+    } = useGameChat({
+        gameId,
+        alias,
+        stompClient,
+    });
 
     return (
         <aside className={`game-chat-widget ${isOpen ? "open" : "closed"}`}>
             {isOpen && (
-                  <div className={`game-chat ${isClosing ? "closing" : ""}`}>
+                <div className={`game-chat ${isClosing ? "closing" : ""}`}>
                     <div className="game-chat-header">
                         <span>CHAT DEL GOLPE</span>
 
@@ -111,18 +52,7 @@ export default function GameChat({ gameId, alias, stompClient }: Props) {
                     <div
                         ref={messagesContainerRef}
                         className="game-chat-messages"
-                        onScroll={() => {
-                            const container = messagesContainerRef.current;
-
-                            if (!container) {
-                                return;
-                            }
-
-                            const distanceFromBottom =
-                                container.scrollHeight - container.scrollTop - container.clientHeight;
-
-                            shouldAutoScrollRef.current = distanceFromBottom < 24;
-                        }}
+                        onScroll={handleMessagesScroll}
                     >
                         {messages.map((msg, index) => {
                             const isOwn = msg.alias === alias;
@@ -133,7 +63,6 @@ export default function GameChat({ gameId, alias, stompClient }: Props) {
                                     className={`game-chat-message ${isOwn ? "own" : ""}`}
                                 >
                                     <div className="game-chat-meta">
-
                                         <span className="game-chat-alias">
                                             {isOwn ? "Tú" : msg.alias}
                                         </span>
@@ -141,7 +70,6 @@ export default function GameChat({ gameId, alias, stompClient }: Props) {
                                         <span className="game-chat-time">
                                             {formatRelativeTime(msg.timestamp)}
                                         </span>
-
                                     </div>
 
                                     <span className="game-chat-text">
@@ -158,7 +86,7 @@ export default function GameChat({ gameId, alias, stompClient }: Props) {
                         <input
                             type="text"
                             value={input}
-                            maxLength={255}
+                            maxLength={maxMessageLength}
                             placeholder="Escribe un mensaje..."
                             className="game-chat-input"
                             onChange={(e) => setInput(e.target.value)}
@@ -173,13 +101,15 @@ export default function GameChat({ gameId, alias, stompClient }: Props) {
                             type="button"
                             className="game-chat-send"
                             onClick={sendMessage}
-                            disabled={!input.trim() || !stompClient?.connected}
+                            disabled={!input.trim() || !isConnected}
                         >
                             ➤
                         </button>
                     </div>
 
-                    <div className="game-chat-counter">{input.length}/255</div>
+                    <div className="game-chat-counter">
+                        {input.length}/{maxMessageLength}
+                    </div>
                 </div>
             )}
 
@@ -187,33 +117,18 @@ export default function GameChat({ gameId, alias, stompClient }: Props) {
                 <button
                     type="button"
                     className="game-chat-toggle"
-                    onClick={() => setIsOpen(true)}
+                    onClick={openChat}
                 >
                     💬
                     <span>Chat</span>
+
+                    {unreadCount > 0 && (
+                        <span className="game-chat-unread-badge">
+                            {getUnreadLabel()}
+                        </span>
+                    )}
                 </button>
             )}
         </aside>
     );
-}
-
-function formatRelativeTime(timestamp?: string): string {
-    if (!timestamp) return "";
-
-    const diffSeconds = Math.floor(
-        (Date.now() - new Date(timestamp).getTime()) / 1000
-    );
-
-    if (diffSeconds < 10) return "ahora";
-    if (diffSeconds < 60) return "hace unos segundos";
-
-    const diffMinutes = Math.floor(diffSeconds / 60);
-
-    if (diffMinutes < 60) {
-        return diffMinutes === 1 ? "hace 1 min" : `hace ${diffMinutes} min`;
-    }
-
-    const diffHours = Math.floor(diffMinutes / 60);
-
-    return diffHours === 1 ? "hace 1 h" : `hace ${diffHours} h`;
 }
