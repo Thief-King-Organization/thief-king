@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PATHS } from '../../routes/paths';
-import { useProfile } from './useProfile';
+import { useProfile } from '../../hooks/useProfile';
 import { ProfileHeaderInfo, ProfileViewMode, ProfileEditMode, ProfilePassMode } from './ProfileParts';
 import '../../styles/profile.css';
 import { Modal } from '../../components/Modal'; 
@@ -106,6 +106,9 @@ const Profile: React.FC = () => {
                             </button>
                             <button className="action-btn-small" onClick={() => navigate(PATHS.HISTORY)}>
                                 Historial
+                            </button>
+                            <button className="action-btn-small" onClick={() => navigate(PATHS.STATS)}>
+                                Estadísticas  
                             </button>
                             <button className="action-btn-small secondary" onClick={() => setMode('PASSWORD')}>
                                 Seguridad

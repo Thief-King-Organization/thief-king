@@ -3,6 +3,7 @@ package com.example.thief_king.controller;
 import com.example.thief_king.model.dto.game.GameHistoryDTO;
 import com.example.thief_king.model.entity.rol.Player;
 import com.example.thief_king.service.player.PlayerService;
+import com.example.thief_king.service.player.stats.PlayerStatsService;
 import com.example.thief_king.mapper.JugadorMapper;
 import com.example.thief_king.model.dto.ChangePasswordRequestDTO;
 import com.example.thief_king.model.dto.ProfileResponseDTO;
@@ -30,11 +31,14 @@ public class JugadorController {
     private final PlayerService jugadorService;
     private final JugadorMapper jugadorMapper;
     private final GameResultService gameResultService;
+    private final PlayerStatsService playerStatsService;
 
-    public JugadorController(PlayerService jugadorService, JugadorMapper jugadorMapper, GameResultService gameResultService) {
+    public JugadorController(PlayerService jugadorService, JugadorMapper jugadorMapper, GameResultService gameResultService, 
+      PlayerStatsService playerStatsService) {
         this.jugadorService = jugadorService;
         this.jugadorMapper = jugadorMapper;
         this.gameResultService = gameResultService;
+        this.playerStatsService = playerStatsService;
     }
 
     @GetMapping("/profile")
@@ -65,9 +69,9 @@ public class JugadorController {
 
     @DeleteMapping
     public ResponseEntity<Void> deleteAccount(Authentication authentication) {
-    jugadorService.deleteByEmail(authentication.getName());
-    return ResponseEntity.noContent().build();
-}
+        jugadorService.deleteByEmail(authentication.getName());
+        return ResponseEntity.noContent().build();
+    }
 
     @GetMapping("/games/history")
     public ResponseEntity<List<GameHistoryDTO>> getHistory(
@@ -84,5 +88,11 @@ public class JugadorController {
 
         return ResponseEntity.ok(history);
     }
+
+    @GetMapping("/stats")
+    public ResponseEntity<?> getStats(Authentication authentication) {
+        return ResponseEntity.ok(playerStatsService.getStats(authentication.getName()));
+    }
+
 
 }
