@@ -231,6 +231,39 @@
     color: rgba(240,225,190,0.35);
 }
 
+.game-chat-toggle {
+    position: relative;
+}
+
+.game-chat-unread-badge {
+    position: absolute;
+    top: -0.45rem;
+    right: -0.45rem;
+
+    min-width: 1.35rem;
+    height: 1.35rem;
+    padding: 0 0.35rem;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 999px;
+
+    background: #b92020;
+    color: #fff7d6;
+
+    border: 1px solid rgba(255, 220, 120, 0.85);
+
+    font-family: 'Cinzel', serif;
+    font-size: 0.68rem;
+    font-weight: 800;
+
+    box-shadow:
+        0 0 10px rgba(185, 32, 32, 0.75),
+        0 0 16px rgba(197, 164, 84, 0.32);
+}
+
 @keyframes game-chat-close {
     from {
         opacity: 1;

@@ -16,6 +16,8 @@ interface Props {
     stompClient: Client | null;
 }
 
+const MAX_UNREAD_MESSAGES = 99;
+
 export default function GameChat({ gameId, alias, stompClient }: Props) {
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [input, setInput] = useState("");
@@ -26,6 +28,9 @@ export default function GameChat({ gameId, alias, stompClient }: Props) {
     const messagesContainerRef = useRef<HTMLDivElement | null>(null);
     const shouldAutoScrollRef = useRef(true);
 
+    const [unreadCount, setUnreadCount] = useState(0);
+    const notificationAudioRef = useRef<HTMLAudioElement | null>(null);
+
     useEffect(() => {
         if (!stompClient?.connected) {
             return;
@@ -35,12 +40,39 @@ export default function GameChat({ gameId, alias, stompClient }: Props) {
             `/topic/game/${gameId}/chat`,
             (frame) => {
                 const body = JSON.parse(frame.body) as ChatMessage;
+
                 setMessages((current) => [...current, body]);
+
+                const isOwnMessage = body.alias === alias;
+
+                if (!isOpen && !isOwnMessage) {
+
+                    setUnreadCount((current) =>
+                        Math.min(current + 1, MAX_UNREAD_MESSAGES + 1)
+                    );
+
+                    const audio = notificationAudioRef.current;
+
+                    if (audio) {
+
+                        audio.currentTime = 0;
+
+                        audio.volume = 0.08;
+
+                        audio.play()
+                            .catch((error) => {
+                                console.error(
+                                    "No se pudo reproducir el sonido:",
+                                    error
+                                );
+                            });
+                    }
+                }
             }
         );
 
         return () => subscription.unsubscribe();
-    }, [gameId, stompClient]);
+    }, [gameId, stompClient, alias, isOpen]);
 
     useEffect(() => {
         if (!shouldAutoScrollRef.current) {
@@ -63,6 +95,10 @@ export default function GameChat({ gameId, alias, stompClient }: Props) {
             });
         }, 0);
     }, [isOpen]);
+
+    useEffect(() => {
+        notificationAudioRef.current = new Audio("/sounds/chat_notification.wav");
+    }, []);
 
     function sendMessage() {
         const trimmed = input.trim();
@@ -187,10 +223,18 @@ export default function GameChat({ gameId, alias, stompClient }: Props) {
                 <button
                     type="button"
                     className="game-chat-toggle"
-                    onClick={() => setIsOpen(true)}
+                    onClick={() => {
+                      setIsOpen(true);
+                      setUnreadCount(0);
+                    }}
                 >
                     💬
                     <span>Chat</span>
+                    {unreadCount > 0 && (
+                        <span className="game-chat-unread-badge">
+                            {unreadCount > MAX_UNREAD_MESSAGES ? "+99" : unreadCount}
+                        </span>
+                    )}
                 </button>
             )}
         </aside>
