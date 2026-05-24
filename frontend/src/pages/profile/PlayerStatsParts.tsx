@@ -3,11 +3,12 @@ import type { AchievementDTO } from "../../services/user";
 type StatCardProps = {
     label: string;
     value: string | number;
+    featured?: boolean;
 };
 
-export function StatCard({ label, value }: StatCardProps) {
+export function StatCard({ label, value, featured = false }: StatCardProps) {
     return (
-        <article className="player-stat-card">
+        <article className={`player-stat-card ${featured ? "featured" : ""}`}>
             <span className="player-stat-label">{label}</span>
             <strong className="player-stat-value">{value}</strong>
         </article>

@@ -27,57 +27,97 @@ export default function PlayerStats() {
         (achievement) => achievement.unlocked
     );
 
+    const achievementProgress =
+        stats.achievements.length === 0
+            ? 0
+            : (unlockedAchievements.length / stats.achievements.length) * 100;
+
     return (
         <main className="player-stats-page">
             <button
                 type="button"
-                className="player-stats-back-btn"
+                className="stats-back-profile-btn"
                 onClick={() => navigate(PATHS.PROFILE)}
             >
                 ← VOLVER AL PERFIL
             </button>
 
-            <section className="player-stats-hero">
-                <span className="player-stats-kicker">Registro del ladrón</span>
-                <h1>Estadísticas y logros</h1>
-                <p>
-                    Consulta tu progreso global, tus mejores golpes y los hitos
-                    desbloqueados durante tus partidas.
-                </p>
-            </section>
+            <button
+                type="button"
+                className="stats-back-home-btn"
+                onClick={() => navigate(PATHS.HOME)}
+            >
+                VOLVER A LA GUARIDA
+            </button>
 
-            <section className="player-stats-grid">
-                <StatCard label="Partidas jugadas" value={stats.gamesPlayed} />
-                <StatCard label="Victorias" value={stats.gamesWon} />
-                <StatCard label="Win rate" value={`${stats.winRate.toFixed(1)}%`} />
-                <StatCard label="Mejor puntuación" value={stats.bestScore} />
-                <StatCard
-                    label="Puntuación media"
-                    value={stats.averageScore.toFixed(1)}
-                />
-                <StatCard label="Podios" value={stats.podiumsTotal} />
-            </section>
+            <section className="player-stats-shell">
+                <header className="player-stats-hero">
+                    <span className="player-stats-kicker">
+                        Registro del ladrón
+                    </span>
 
-            <section className="player-achievements-section">
-                <div className="player-achievements-header">
-                    <div>
-                        <span className="player-stats-kicker">Trofeos</span>
-                        <h2>Logros del jugador</h2>
+                    <h1>Estadísticas y logros</h1>
+
+                    <p>
+                        Consulta tus golpes, victorias, mejores resultados y los
+                        hitos desbloqueados dentro del gremio.
+                    </p>
+                </header>
+
+                <section className="player-stats-feature-grid">
+                    <StatCard label="Victorias" value={stats.gamesWon} featured />
+                    <StatCard
+                        label="Tasa de victoria"
+                        value={`${stats.winRate.toFixed(1)}%`}
+                        featured
+                    />
+                    <StatCard
+                        label="Mejor puntuación"
+                        value={stats.bestScore}
+                        featured
+                    />
+                </section>
+
+                <section className="player-stats-grid secondary">
+                    <StatCard
+                        label="Partidas jugadas"
+                        value={stats.gamesPlayed}
+                    />
+                    <StatCard
+                        label="Puntuación media"
+                        value={stats.averageScore.toFixed(1)}
+                    />
+                    <StatCard label="Podios" value={stats.podiumsTotal} />
+                </section>
+
+                <section className="player-achievements-section">
+                    <div className="player-achievements-header">
+                        <div>
+                            <span className="player-stats-kicker">Trofeos</span>
+                            <h2>Logros del jugador</h2>
+                        </div>
+
+                        <span className="player-achievements-count">
+                            {unlockedAchievements.length}/{stats.achievements.length}
+                        </span>
                     </div>
 
-                    <span className="player-achievements-count">
-                        {unlockedAchievements.length}/{stats.achievements.length}
-                    </span>
-                </div>
-
-                <div className="player-achievements-grid">
-                    {stats.achievements.map((achievement) => (
-                        <AchievementCard
-                            key={achievement.code}
-                            achievement={achievement}
+                    <div className="player-achievements-progress">
+                        <div
+                            className="player-achievements-progress-fill"
+                            style={{ width: `${achievementProgress}%` }}
                         />
-                    ))}
-                </div>
+                    </div>
+
+                    <div className="player-achievements-grid">
+                        {stats.achievements.map((achievement) => (
+                            <AchievementCard
+                                key={achievement.code}
+                                achievement={achievement}
+                            />
+                        ))}
+                    </div>
+                </section>
             </section>
         </main>
     );

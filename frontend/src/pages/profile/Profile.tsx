@@ -2,9 +2,16 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PATHS } from '../../routes/paths';
 import { useProfile } from '../../hooks/useProfile';
-import { ProfileHeaderInfo, ProfileViewMode, ProfileEditMode, ProfilePassMode } from './ProfileParts';
+import {
+    ProfileHeaderInfo,
+    ProfileViewMode,
+    ProfileEditMode,
+    ProfilePassMode,
+    ProfileSummaryPanel,
+    PasswordRulesPanel
+} from './ProfileParts';
 import '../../styles/profile.css';
-import { Modal } from '../../components/Modal'; 
+import { Modal } from '../../components/Modal';
 
 const Profile: React.FC = () => {
     const navigate = useNavigate();
@@ -31,7 +38,7 @@ const Profile: React.FC = () => {
                 variant="danger"
                 confirmText="Sí, cambiar y salir"
                 cancelText="Mejor me quedo"
-                onConfirm={executeUpdate}   
+                onConfirm={executeUpdate}
                 onCancel={() => setShowEmailWarning(false)}
             >
                 <p>
@@ -51,7 +58,7 @@ const Profile: React.FC = () => {
                 cancelText="Mejor me quedo"
                 onConfirm={handleDeleteAccount}
                 onCancel={() => setShowDeleteWarning(false)}
-                >
+            >
                 <p>
                     Esta acción es <strong>irreversible</strong>.
                     <br /><br />
@@ -67,6 +74,7 @@ const Profile: React.FC = () => {
 
             <div className="guild-sheet-container">
                 <header className="guild-header">
+                    <span className="guild-kicker">Archivo personal</span>
                     <h1 className="pirata-title">Ficha del Gremio</h1>
                     <div className="divider-gold" />
                 </header>
@@ -77,47 +85,59 @@ const Profile: React.FC = () => {
                             {msg.text}
                         </div>
                     )}
-                    <ProfileHeaderInfo alias={user?.alias} mode={mode} />
 
-                    {mode === 'VIEW' && <ProfileViewMode user={user} />}
-                    
-                    {mode === 'EDIT' && (
-                        <ProfileEditMode 
-                            form={profileForm} 
-                            setForm={setProfileForm} 
-                            errors={fieldErrors} 
-                        />
-                    )}
-                    
-                    {mode === 'PASSWORD' && (
-                        <ProfilePassMode 
-                            form={passForm} 
-                            setForm={setPassForm} 
-                            errors={fieldErrors} 
-                        />
-                    )}
+                    <section className="guild-hero-layout">
+                        <ProfileHeaderInfo alias={user?.alias} mode={mode} />
+                    </section>
+
+                    <div className="guild-content-grid">
+                        <section className="guild-main-panel">
+                            {mode === 'VIEW' && <ProfileViewMode user={user} />}
+
+                            {mode === 'EDIT' && (
+                                <ProfileEditMode
+                                    form={profileForm}
+                                    setForm={setProfileForm}
+                                    errors={fieldErrors}
+                                />
+                            )}
+
+                            {mode === 'PASSWORD' && (
+                                <ProfilePassMode
+                                    form={passForm}
+                                    setForm={setPassForm}
+                                    errors={fieldErrors}
+                                />
+                            )}
+                        </section>
+
+                        {mode === 'VIEW' && (
+                            <ProfileSummaryPanel
+                                onHistory={() => navigate(PATHS.HISTORY)}
+                                onStats={() => navigate(PATHS.STATS)}
+                            />
+                        )}
+
+                        {mode === 'PASSWORD' && <PasswordRulesPanel />}
+                    </div>
                 </main>
 
                 <footer className="guild-footer">
                     {mode === 'VIEW' ? (
                         <>
                             <button className="action-btn-small" onClick={() => setMode('EDIT')}>
-                                Editar Datos
+                                ✎ Editar datos
                             </button>
-                            <button className="action-btn-small" onClick={() => navigate(PATHS.HISTORY)}>
-                                Historial
-                            </button>
-                            <button className="action-btn-small" onClick={() => navigate(PATHS.STATS)}>
-                                Estadísticas  
-                            </button>
+
                             <button className="action-btn-small secondary" onClick={() => setMode('PASSWORD')}>
-                                Seguridad
+                                🛡 Seguridad
                             </button>
+
                             <button
                                 className="action-btn-danger"
                                 onClick={() => setShowDeleteWarning(true)}
-                                >
-                                Eliminar cuenta
+                            >
+                                ☠ Eliminar cuenta
                             </button>
                         </>
                     ) : (
@@ -127,8 +147,9 @@ const Profile: React.FC = () => {
                                 onClick={mode === 'EDIT' ? handleUpdate : handleChangePass}
                                 disabled={loading || !hasChanges}
                             >
-                                {loading ? 'Guardando...' : 'Confirmar Cambios'}
+                                {loading ? 'Guardando...' : 'Confirmar cambios'}
                             </button>
+
                             <button className="action-btn-small cancel" onClick={() => setMode('VIEW')}>
                                 Cancelar
                             </button>
