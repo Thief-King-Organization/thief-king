@@ -160,7 +160,7 @@ public class RankingService {
     );
   }
 
-  private List<RankingAchievementDTO> buildAchievements(List<GameRoundResult> allResults) {
+  public List<RankingAchievementDTO> buildAchievements(List<GameRoundResult> allResults) {
     RankingAchievementDTO mostTricks = buildMostTricksAchievement(allResults);
     RankingAchievementDTO biggestBonus = buildBiggestBonusAchievement(allResults);
     RankingAchievementDTO worstRound = buildWorstRoundAchievement(allResults);

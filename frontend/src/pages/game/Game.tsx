@@ -13,6 +13,7 @@ import { usePlayingCard } from "../../hooks/game/usePlayingCard";
 import { Modal } from "../../components/Modal";
 import { PATHS } from "../../routes/paths";
 import type { CardDTO } from "../../services/game";
+import GameChat from "../../components/GameChat";
 
 export default function Game() {
   const { gameId } = useParams();
@@ -30,7 +31,7 @@ export default function Game() {
     playCardAction,
     dismissScoreSummary,
     scoreSummaryDuration,
-    leaveGame,
+    stompClient,
   } = useGame(numericGameId);
 
   const orderedPlayers = useMemo(() => {
@@ -386,6 +387,11 @@ export default function Game() {
             </div>
           </div>
         )}
+        <GameChat
+            gameId={numericGameId}
+            alias={me?.alias ?? "Jugador"}
+            stompClient={stompClient}
+        />
       </div>
 
       {showBettingModal && (

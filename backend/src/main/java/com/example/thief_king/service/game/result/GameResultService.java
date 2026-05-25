@@ -25,9 +25,8 @@ public class GameResultService {
     private final PlayerRepository playerRepository;
     private final GameResultMapper gameResultMapper;
 
-    public GameResultService(GameResultRepository gameResultRepository,
-                              PlayerRepository playerRepository,
-                              GameResultMapper gameResultMapper) {
+    public GameResultService(GameResultRepository gameResultRepository, PlayerRepository playerRepository, 
+      GameResultMapper gameResultMapper) {
         this.gameResultRepository = gameResultRepository;
         this.playerRepository = playerRepository;
         this.gameResultMapper = gameResultMapper;
@@ -86,36 +85,44 @@ public class GameResultService {
     }
 
     @Transactional(readOnly = true)
-    public List<GameHistoryDTO> getHistory(String email,
-                                            LocalDateTime from,
-                                            LocalDateTime to,
-                                            String playerAlias) {
+    public List<GameHistoryDTO> getHistory(String email, LocalDateTime from, LocalDateTime to, String playerAlias) {
         Player player = playerRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Player not found: " + email));
 
-        List<GameResult> results;
+        List<GameResult> myResults;
 
         if (from != null && to != null) {
-            results = gameResultRepository
+            myResults = gameResultRepository
                     .findByPlayerIdAndEndDateBetweenOrderByEndDateDesc(
                             player.getId(), from, to);
         } else {
-            results = gameResultRepository
+            myResults = gameResultRepository
                     .findByPlayerIdOrderByEndDateDesc(player.getId());
         }
 
+        Set<Long> gameIds = myResults.stream()
+            .map(r -> r.getGame().getId())
+            .collect(Collectors.toSet());
+
+        if (gameIds.isEmpty()) {
+            return List.of();
+        }
+
+        List<GameResult> allResults = gameResultRepository.findAllByGameIds(gameIds);
+
         if (playerAlias != null && !playerAlias.isBlank()) {
             String aliasLower = playerAlias.toLowerCase();
-            Set<Long> matchingGameIds = results.stream()
+
+            Set<Long> matchingGameIds = allResults.stream()
                     .filter(r -> r.getPlayer().getAlias().toLowerCase().contains(aliasLower))
                     .map(r -> r.getGame().getId())
                     .collect(Collectors.toSet());
 
-            results = results.stream()
+            allResults = allResults.stream()
                     .filter(r -> matchingGameIds.contains(r.getGame().getId()))
                     .toList();
         }
 
-        return gameResultMapper.toHistoryDTOs(results);
+        return gameResultMapper.toHistoryDTOs(allResults, player.getId());
     }
 }

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createStompClient } from "../../realtime/stompClient";
-import { makeBet, getTableState, acknowledgeRoundSummary, leaveGame as leaveGameApi, type RoundEventDTO, type TableStateDTO, 
-  type BetUpdateEventDTO, playCard, type GataLadronaMode, type RoundScoreDTO, type PlayerLeftGameEventDTO } from "../../services/game";
+import type { Client } from "@stomp/stompjs";
+import { makeBet, getTableState, acknowledgeRoundSummary, type RoundEventDTO, type TableStateDTO, 
+  type BetUpdateEventDTO, playCard, type GataLadronaMode, type RoundScoreDTO } from "../../services/game";
 
 type UiPhase = "IDLE" | "SHUFFLING" | "HAND_PREVIEW" | "BETTING" | "GAMEPLAY" | "SCORE_SUMMARY" | "GAME_FINISHED";
 
@@ -19,7 +20,8 @@ export function useGame(gameId: number) {
   const scoreDelayTimeoutRef = useRef<number | null>(null);
   const scoreAcknowledgedRef = useRef(false);
   const [submittingPlayCard, setSubmittingPlayCard] = useState(false);
-  const [playerLeftEvent, setPlayerLeftEvent] = useState<PlayerLeftGameEventDTO | null>(null);
+
+  const [stompClient, setStompClient] = useState<Client | null>(null);
   
   const SCORE_SUMMARY_DURATION = 30000;
   const PREVIEW_DURATION = 2500;
@@ -107,6 +109,7 @@ export function useGame(gameId: number) {
 
     client.onConnect = () => {
       client.subscribe(`/topic/game/${gameId}/round`, async (msg) => {
+        setStompClient(client);
         const event: RoundEventDTO = JSON.parse(msg.body);
 
         clearTimers();
@@ -203,6 +206,7 @@ export function useGame(gameId: number) {
 
     return () => {
       clearTimers();
+      setStompClient(null);
       client.deactivate();
     };
   }, [gameId, loadState, dismissScoreSummary]);
@@ -226,6 +230,6 @@ export function useGame(gameId: number) {
     reload: loadState,
     dismissScoreSummary,
     scoreSummaryDuration: SCORE_SUMMARY_DURATION,
-    leaveGame: leaveGameAction,
+    stompClient,
   };
 }

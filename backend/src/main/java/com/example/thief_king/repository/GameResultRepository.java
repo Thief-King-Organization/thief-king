@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 public interface GameResultRepository extends JpaRepository<GameResult, Long> {
 
@@ -33,4 +34,8 @@ public interface GameResultRepository extends JpaRepository<GameResult, Long> {
     List<GameResult> findByGameId(Long gameId);
 
     void deleteByGameId(Long gameId);
+
+    @Query("SELECT gr FROM GameResult gr JOIN FETCH gr.game g JOIN FETCH gr.player WHERE g.id IN :gameIds " +
+            "ORDER BY gr.endDate DESC, gr.ranking ASC")
+    List<GameResult> findAllByGameIds(@Param("gameIds") Set<Long> gameIds);
 }

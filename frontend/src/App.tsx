@@ -1,14 +1,16 @@
 import Home from './pages/Home.tsx';
 import Login from './pages/Login.tsx';
 import Register from './pages/Register.tsx';
-import Profile from './pages/Profile.tsx';
+import Profile from './pages/profile/Profile.tsx';
 import RequireAuth from './auth/RequireAuth.tsx';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { PATHS } from './routes/paths.ts';
 import Lobby from './pages/game/Lobby.tsx';
 import Game from './pages/game/Game.tsx';
 import Games from './pages/Games.tsx';
-import GameRanking from './pages/game/GameRanking.tsx';
+import GameRanking from './pages/game/ranking/GameRanking.tsx';
+import History from './pages/history/History.tsx';
+import PlayerStats from './pages/profile/PlayerStats.tsx';
 
 function App() {
   return (
@@ -24,6 +26,8 @@ function App() {
           <Route path={PATHS.GAMES} element={<Games />} />
           <Route path={PATHS.GAME} element={<Game />} />
           <Route path={PATHS.RANKING} element={<GameRanking />} />
+          <Route path={PATHS.HISTORY} element={<History />} />
+          <Route path={PATHS.STATS} element={<PlayerStats />} />
         </Route>
       </Routes>
   );
