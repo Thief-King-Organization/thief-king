@@ -31,6 +31,7 @@ export default function Game() {
     playCardAction,
     dismissScoreSummary,
     scoreSummaryDuration,
+    leaveGame,
     stompClient,
   } = useGame(numericGameId);
 

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createStompClient } from "../../realtime/stompClient";
 import type { Client } from "@stomp/stompjs";
 import { makeBet, getTableState, acknowledgeRoundSummary, type RoundEventDTO, type TableStateDTO, 
-  type BetUpdateEventDTO, playCard, type GataLadronaMode, type RoundScoreDTO } from "../../services/game";
+  type BetUpdateEventDTO, playCard, type GataLadronaMode, type RoundScoreDTO, type PlayerLeftGameEventDTO, leaveGame } from "../../services/game";
 
 type UiPhase = "IDLE" | "SHUFFLING" | "HAND_PREVIEW" | "BETTING" | "GAMEPLAY" | "SCORE_SUMMARY" | "GAME_FINISHED";
 
@@ -14,6 +14,7 @@ export function useGame(gameId: number) {
   const [uiPhase, setUiPhase] = useState<UiPhase>("IDLE");
   const [roundScores, setRoundScores] = useState<RoundScoreDTO[] | null>(null);
   const [gameFinished, setGameFinished] = useState(false);
+  const [playerLeftEvent, setPlayerLeftEvent] = useState<PlayerLeftGameEventDTO | null>(null);
 
   const previewTimeoutRef = useRef<number | null>(null);
   const scoreSummaryTimeoutRef = useRef<number | null>(null);
@@ -212,7 +213,7 @@ export function useGame(gameId: number) {
   }, [gameId, loadState, dismissScoreSummary]);
 
   const leaveGameAction = useCallback(async () => {
-    await leaveGameApi(gameId);
+    await leaveGame(gameId);
   }, [gameId]);
 
   return {
@@ -231,5 +232,6 @@ export function useGame(gameId: number) {
     dismissScoreSummary,
     scoreSummaryDuration: SCORE_SUMMARY_DURATION,
     stompClient,
+    leaveGame: leaveGameAction,
   };
 }

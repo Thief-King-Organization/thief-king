@@ -450,7 +450,7 @@ class GameResultServiceTest {
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> gameResultService.persistResults(game, players)
+                () -> gameResultService.persistResults(game, players, Set.of())
         );
     }
 }
