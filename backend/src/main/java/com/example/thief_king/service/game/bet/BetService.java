@@ -22,6 +22,7 @@ import com.example.thief_king.service.game.GameEventPublisher;
 import com.example.thief_king.service.game.GameService;
 import com.example.thief_king.service.game.GameStateManager;
 import com.example.thief_king.service.game.GameStateValidator;
+import com.example.thief_king.service.participation.ParticipacionService;
 import com.example.thief_king.service.player.PlayerService;
 
 import org.springframework.transaction.annotation.Transactional;
@@ -34,23 +35,30 @@ public class BetService {
   private final GameStateManager gameStateManager;
   private final GameEventPublisher gameEventPublisher;
   private final GameStateValidator gameStateValidator;
+  private final ParticipacionService participacionService;
 
   public BetService(
       GameService gameService,
       PlayerService playerService,
       GameStateManager gameStateManager,
       GameEventPublisher gameEventPublisher,
-      GameStateValidator gameStateValidator
+      GameStateValidator gameStateValidator,
+      ParticipacionService participacionService
   ) {
     this.gameService = gameService;
     this.playerService = playerService;
     this.gameStateManager = gameStateManager;
     this.gameEventPublisher = gameEventPublisher;
     this.gameStateValidator = gameStateValidator;
+    this.participacionService = participacionService;
   }
 
   @Transactional
   public void makeBet(String email, Long gameId, BetDTO dto) {
+    if (!participacionService.existsPlayerInGame(email, gameId)) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No perteneces a esta partida");
+    }
+
     Game game = gameService.findById(gameId);
     gameStateValidator.validateGameInProgress(game);
 

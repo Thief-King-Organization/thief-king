@@ -85,8 +85,10 @@ public class GameController {
   }
 
   @GetMapping("/{id}/lobby")
-  public ResponseEntity<LobbyDTO> getLobby(@PathVariable Long id) {
-    return ResponseEntity.ok(gameService.getLobbyData(id));
+  public ResponseEntity<LobbyDTO> getLobby(
+      Authentication authentication,
+      @PathVariable Long id) {
+    return ResponseEntity.ok(gameService.getLobbyData(authentication.getName(), id));
   }
 
   @PostMapping("/{id}/leave_lobby")

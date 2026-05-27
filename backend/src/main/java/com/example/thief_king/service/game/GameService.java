@@ -145,7 +145,11 @@ public class GameService {
   }
 
   @Transactional(readOnly = true)
-  public LobbyDTO getLobbyData(Long gameId) {
+  public LobbyDTO getLobbyData(String email, Long gameId) {
+    if (!participacionService.existsPlayerInGame(email, gameId)) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No perteneces a esta partida");
+    }
+
     Game partida = partidaRepository.findById(gameId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PARTIDA_NO_ENCONTRADA));
     return buildLobbyDTO(partida);
@@ -268,6 +272,10 @@ public class GameService {
 
   @Transactional(readOnly = true)
   public TableStateDTO getTableState(String email, Long gameId) {
+    if (!participacionService.existsPlayerInGame(email, gameId)) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No perteneces a esta partida");
+    }
+
     Game partida = partidaRepository.findById(gameId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PARTIDA_NO_ENCONTRADA));
 
@@ -498,6 +506,10 @@ public class GameService {
 
   @Transactional(readOnly = true)
   public HandDTO getMyHand(String email, Long gameId) {
+    if (!participacionService.existsPlayerInGame(email, gameId)) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No perteneces a esta partida");
+    }
+
     Game partida = partidaRepository.findById(gameId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PARTIDA_NO_ENCONTRADA));
 

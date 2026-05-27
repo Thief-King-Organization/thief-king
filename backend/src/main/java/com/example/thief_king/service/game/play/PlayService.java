@@ -18,6 +18,7 @@ import com.example.thief_king.service.game.GameStateManager;
 import com.example.thief_king.service.game.GameStateValidator;
 import com.example.thief_king.service.game.card.CardService;
 import com.example.thief_king.service.game.trick.TrickService;
+import com.example.thief_king.service.participation.ParticipacionService;
 import com.example.thief_king.service.player.PlayerService;
 
 import org.springframework.transaction.annotation.Transactional;
@@ -33,10 +34,11 @@ public class PlayService {
   private final GameStateValidator gameStateValidator;
   private final TrickService trickService;
   private final CardService cardService;
+  private final ParticipacionService participacionService;
 
   public PlayService(GameService gameService, PlayerService playerService, GameStateManager gameStateManager,
       GameEventPublisher gameEventPublisher, GameStateValidator gameStateValidator, TrickService trickService,
-      CardService cardService) {
+      CardService cardService, ParticipacionService participacionService) {
 
       this.gameService = gameService;
       this.playerService = playerService;
@@ -45,10 +47,15 @@ public class PlayService {
       this.gameStateValidator = gameStateValidator;
       this.trickService = trickService;
       this.cardService = cardService;
+      this.participacionService = participacionService;
   }
 
   @Transactional
   public void playCard(String email, Long gameId, Integer cardId, GataLadronaMode gataLadronaMode) {
+    if (!participacionService.existsPlayerInGame(email, gameId)) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No perteneces a esta partida");
+    }
+
     Game game = gameService.findById(gameId);
     gameStateValidator.validateGameInProgress(game);
 

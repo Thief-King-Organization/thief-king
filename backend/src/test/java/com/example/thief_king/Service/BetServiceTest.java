@@ -14,8 +14,10 @@ import com.example.thief_king.service.game.GameService;
 import com.example.thief_king.service.game.GameStateManager;
 import com.example.thief_king.service.game.GameStateValidator;
 import com.example.thief_king.service.game.bet.BetService;
+import com.example.thief_king.service.participation.ParticipacionService;
 import com.example.thief_king.service.player.PlayerService;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -31,6 +33,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -41,9 +44,15 @@ class BetServiceTest {
   @Mock private GameStateManager gameStateManager;
   @Mock private GameEventPublisher gameEventPublisher;
   @Mock private GameStateValidator gameStateValidator;
+  @Mock private ParticipacionService participacionService;
 
   @InjectMocks
   private BetService betService;
+
+  @BeforeEach
+  void setUp() {
+    when(participacionService.existsPlayerInGame(anyString(), anyLong())).thenReturn(true);
+  }
 
   private static final String PLAYER_EMAIL = "player@test.com";
   private static final String HOST_EMAIL = "host@test.com";
@@ -88,7 +97,7 @@ class BetServiceTest {
   }
 
   @Test
-  void makeBetFailsIfPlayerNotInGame() {
+  void makeBetFailsIfPlayerNotFoundInGameState() {
     Game game = createGameInProgress();
     Player player = createPlayer(PLAYER_EMAIL, PLAYER_ID);
     Round currentRound = createRound(RoundPhase.APUESTAS, 1, 0, new HashMap<>());
@@ -113,6 +122,23 @@ class BetServiceTest {
     );
 
     assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+    verify(gameEventPublisher, never()).betUpdate(any());
+  }
+
+  @Test
+  void makeBetFailsIfPlayerNotInGame() {
+    BetDTO dto = new BetDTO(1);
+    when(participacionService.existsPlayerInGame(anyString(), anyLong())).thenReturn(false);
+
+    ResponseStatusException ex = assertThrows(
+        ResponseStatusException.class,
+        () -> betService.makeBet(PLAYER_EMAIL, GAME_ID, dto)
+    );
+
+    assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+    assertEquals("No perteneces a esta partida", ex.getReason());
+    verify(gameService, never()).findById(anyLong());
+    verify(gameStateManager, never()).getGameState(anyLong());
     verify(gameEventPublisher, never()).betUpdate(any());
   }
 
