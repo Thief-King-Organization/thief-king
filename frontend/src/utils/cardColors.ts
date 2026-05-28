@@ -16,6 +16,8 @@ export function getWinningCardBorderColor(winningCard: CardDTO | null): string {
     case "GATA_LADRONA":
       // Backend already resolves mode in winningCard, default to gray if unexpected
       return "var(--tk-suit-gray, #808080)";
+    case "GUANTE_BLANCO":
+      return "var(--tk-suit-white, #FFFFFF)";
   }
 
   // Normal suit cards

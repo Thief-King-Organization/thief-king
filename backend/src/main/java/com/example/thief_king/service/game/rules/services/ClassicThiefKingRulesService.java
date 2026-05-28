@@ -1,5 +1,6 @@
 package com.example.thief_king.service.game.rules.services;
 
+import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -24,18 +25,23 @@ public class ClassicThiefKingRulesService implements GameRulesInterface {
 
   @Override
   public Play determineTrickWinner(Trick trick) {
-    validateTrickHasPlays(trick);
+      validateTrickHasPlays(trick);
 
-    if(isAllEscapes(trick)) {
-      return trick.getPlays().get(0); 
-    }
+      if (trickContainsWhiteGlove(trick)) {
+        return determineWinnerWithWhiteGlove(trick);
+      }
 
-    return trick.getPlays().stream()
-      .reduce((currentWinner, possibleWinner) -> 
-        comparePlays(currentWinner, possibleWinner, trick) >= 0
-          ? currentWinner
-          : possibleWinner
-      ).orElseThrow(() -> new IllegalStateException("No se pudo determinar el ganador de la baza."));
+      if (isAllEscapes(trick)) {
+        return trick.getPlays().get(0); 
+      }
+
+      return trick.getPlays().stream()
+        .reduce((currentWinner, possibleWinner) -> 
+          comparePlays(currentWinner, possibleWinner, trick) >= 0
+            ? currentWinner
+            : possibleWinner
+        ).orElseThrow(() -> 
+            new IllegalStateException("No se pudo determinar el ganador de la baza."));
   }
 
   @Override
@@ -243,6 +249,35 @@ public class ClassicThiefKingRulesService implements GameRulesInterface {
         .filter(cardRulesHelper::isNumberCard)
         .filter(card -> card.getCardType().getSuit() != Suit.NEGRO)
         .findFirst()
+        .orElse(null);
+  }
+
+  private boolean trickContainsWhiteGlove(Trick trick) {
+    return trick.getPlays().stream()
+        .map(Play::getPlayedCard)
+        .anyMatch(cardRulesHelper::isWhiteGlove);
+  }
+
+  private Play determineWinnerWithWhiteGlove(Trick trick) {
+    List<Play> numberPlays = trick.getPlays().stream()
+        .filter(play -> cardRulesHelper.isNumberCard(play.getPlayedCard()))
+        .toList();
+
+    if (numberPlays.isEmpty()) {
+        return null;
+    }
+
+    return numberPlays.stream()
+        .reduce((currentWinner, possibleWinner) -> {
+            Integer currentNumber = currentWinner.getPlayedCard().getCardType().getNumber();
+            Integer possibleNumber = possibleWinner.getPlayedCard().getCardType().getNumber();
+
+            if (possibleNumber > currentNumber) {
+                return possibleWinner;
+            }
+
+            return currentWinner;
+        })
         .orElse(null);
   }
 

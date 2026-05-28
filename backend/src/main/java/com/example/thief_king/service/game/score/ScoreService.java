@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import com.example.thief_king.model.dto.game.RoundScoreDTO;
 import com.example.thief_king.model.entity.partida.Game;
 import com.example.thief_king.model.entity.partida.GameState;
+import com.example.thief_king.model.entity.partida.Play;
 import com.example.thief_king.model.entity.partida.Round;
 import com.example.thief_king.model.entity.partida.Trick;
 import com.example.thief_king.model.entity.records.PlayerOnGame;
@@ -155,7 +156,13 @@ public class ScoreService {
     }
 
     GameRulesInterface rules = getRulesForGame(game);
-    return rules.determineTrickWinner(trick).getPlayerIndex();
+    Play winningPlay = rules.determineTrickWinner(trick);
+
+    if (winningPlay == null) {
+        return null;
+    }
+
+    return winningPlay.getPlayerIndex();
   }
 
   public Integer calculateRoundPoints(Game game, Integer bet, Integer wonTricks, Integer roundNumber) {

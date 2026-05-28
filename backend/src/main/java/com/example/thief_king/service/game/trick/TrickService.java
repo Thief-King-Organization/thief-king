@@ -14,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.example.thief_king.model.dto.game.RoundScoreDTO;
 import com.example.thief_king.model.entity.partida.Game;
 import com.example.thief_king.model.entity.partida.GameState;
+import com.example.thief_king.model.entity.partida.Play;
 import com.example.thief_king.model.entity.partida.Round;
 import com.example.thief_king.model.entity.partida.Trick;
 import com.example.thief_king.model.enums.RoundPhase;
@@ -21,6 +22,7 @@ import com.example.thief_king.service.game.GameEventPublisher;
 import com.example.thief_king.service.game.GameStateManager;
 import com.example.thief_king.service.game.round.RoundService;
 import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
+import com.example.thief_king.service.game.rules.utils.CardRulesHelper;
 import com.example.thief_king.service.game.ranking.RankingService;
 import com.example.thief_king.service.game.score.ScoreService;
 
@@ -34,17 +36,19 @@ public class TrickService {
   private final Map<String, GameRulesInterface> strategies;
   private final RoundService roundService;
   private final TaskScheduler taskScheduler;
+  private final CardRulesHelper cardRulesHelper;
   private final RankingService rankingService;
   private final GameStateManager gameStateManager;
 
   public TrickService(ScoreService scoreService, GameEventPublisher gameEventPublisher, 
     Map<String, GameRulesInterface> strategies, RoundService roundService, TaskScheduler taskScheduler,
-    RankingService rankingService, GameStateManager gameStateManager) {
+    CardRulesHelper cardRulesHelper, RankingService rankingService, GameStateManager gameStateManager) {
       this.scoreService = scoreService;
       this.gameEventPublisher = gameEventPublisher;
       this.strategies = strategies;
       this.roundService = roundService;
       this.taskScheduler = taskScheduler;
+      this.cardRulesHelper = cardRulesHelper;
       this.rankingService = rankingService;
       this.gameStateManager = gameStateManager;
   }
@@ -81,13 +85,20 @@ public class TrickService {
 
   public void finishTrick(Round currentRound, Trick currentTrick, GameState gameState, Long gameId, Game game) {
     GameRulesInterface rules = getRulesForGame(game);
-    Integer winnerIndex = rules.determineTrickWinner(currentTrick).getPlayerIndex();
+    Play winningPlay = rules.determineTrickWinner(currentTrick);
+    Integer winnerIndex = winningPlay != null ? winningPlay.getPlayerIndex() : null;
 
-    incrementTricksWon(currentRound, winnerIndex);
+    if (winnerIndex != null) {
+      incrementTricksWon(currentRound, winnerIndex);
+    }
 
     currentTrick.setIsClosed(true);
     addCompletedTrick(currentRound, currentTrick);
-    currentRound.setLeader(winnerIndex);
+
+    Integer whiteGlovePlayerIndex = cardRulesHelper.findWhiteGlovePlayerIndex(currentTrick);
+    Integer nextLeader = winnerIndex != null ? winnerIndex : whiteGlovePlayerIndex;
+
+    currentRound.setLeader(nextLeader);
     currentRound.setTurn(null);
 
     boolean lastTrickOfRound = currentTrick.getTurn() >= currentRound.getRoundNumber();
@@ -108,11 +119,11 @@ public class TrickService {
 
     taskScheduler.schedule(
         () -> {
-          currentRound.setTurn(winnerIndex);
+          currentRound.setTurn(nextLeader);
 
           currentRound.setCurrentTrick(
               Trick.builder()
-                  .leader(winnerIndex)
+                  .leader(nextLeader)
                   .turn(currentTrick.getTurn() + 1)
                   .isClosed(false)
                   .plays(new ArrayList<>())

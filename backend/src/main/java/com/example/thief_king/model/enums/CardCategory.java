@@ -6,5 +6,6 @@ public enum CardCategory {
   GATA_LADRONA,
   VIUDA_NEGRA,
   REY_LADRON,
-  HUIDA
+  HUIDA,
+  GUANTE_BLANCO
 }

@@ -183,7 +183,7 @@ public class RankingService {
             entry.getValue(),
             "bazas"
         ))
-        .orElse(new RankingAchievementDTO("Maestro de bazas", "—", 0, "bazas"));
+        .orElse(new RankingAchievementDTO("Maestro de bazas", "—", 0, "bazas ganadas"));
   }
 
   private RankingAchievementDTO buildBiggestBonusAchievement(List<GameRoundResult> allResults) {

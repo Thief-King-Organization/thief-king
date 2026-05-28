@@ -90,4 +90,20 @@ public class CardRulesHelper {
 
     return hasBlackWidow && hasThiefKing;
   }
+
+  public boolean isWhiteGlove(Card card) {
+    return card.getCardType().getCategory() == CardCategory.GUANTE_BLANCO;
+  }
+
+  public boolean isSpecialCard(Card card) {
+    return card.getCardType().getCategory() != CardCategory.NUMERO;
+  }
+
+  public Integer findWhiteGlovePlayerIndex(Trick trick) {
+      return trick.getPlays().stream()
+          .filter(play -> isWhiteGlove(play.getPlayedCard()))
+          .map(Play::getPlayerIndex)
+          .findFirst()
+          .orElse(trick.getLeader());
+  }
 }
