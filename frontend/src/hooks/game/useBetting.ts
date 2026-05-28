@@ -26,7 +26,9 @@ export function useBetting({
       return null;
     }
 
-    const playersWithoutBet = orderedPlayers.filter(
+    const activePlayers = orderedPlayers.filter((p) => !p.inactive);
+
+    const playersWithoutBet = activePlayers.filter(
       (player) => player.apuesta === null
     );
 
@@ -37,7 +39,7 @@ export function useBetting({
       return null;
     }
 
-    const totalPreviousBets = orderedPlayers.reduce((sum, player) => {
+    const totalPreviousBets = activePlayers.reduce((sum, player) => {
       return sum + (player.apuesta ?? 0);
     }, 0);
 
