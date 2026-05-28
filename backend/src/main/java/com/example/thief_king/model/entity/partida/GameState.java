@@ -37,4 +37,15 @@ public class GameState {
     }
     return -1;
   }
+
+  public int getNthActivePlayer(int n) {
+    int found = 0;
+    for (int i = 0; i < players.size(); i++) {
+      if (!inactivePlayerIds.contains(i)) {
+        if (found == n) return i;
+        found++;
+      }
+    }
+    return -1;
+  }
 }

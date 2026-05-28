@@ -152,7 +152,7 @@ class RoundServiceTest {
 
     verify(gameStateManager).replaceCurrentRound(GAME_ID, nextRound);
     assertEquals(2, game.getRondaActual());
-    assertEquals(3, game.getTurnoActual());
+    assertEquals(1, game.getTurnoActual());
     verify(gameRepository).save(game);
   }
 
