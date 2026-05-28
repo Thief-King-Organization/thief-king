@@ -145,8 +145,8 @@ class LeaveGameServiceTest {
   // ──────────────────────────────────────────────────
 
   @Test
-  void leaveGameRejectsDuringPuntuacionPhase() {
-    // GIVEN
+  void leaveGameDuringPuntuacionSucceeds() {
+    // GIVEN — game in PUNTUACION with only 1 player (so finishGame WILL be called)
     Game game = createGame(GameStateEnum.EN_CURSO);
     Player player = createPlayer(PLAYER_EMAIL, PLAYER_ID);
     String email = player.getEmail();
@@ -155,21 +155,26 @@ class LeaveGameServiceTest {
     GameState gameState = createGameState(currentRound, List.of(
         new PlayerOnGame(player.getId(), player.getAlias(), 0)
     ));
+    gameState.setInactivePlayerIds(new HashSet<>());
 
     when(gameRepository.findById(GAME_ID)).thenReturn(Optional.of(game));
     when(playerService.getJugadorByEmail(email)).thenReturn(Optional.of(player));
     when(participacionService.existsById(any(ParticipationId.class))).thenReturn(true);
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
 
-    // WHEN & THEN
-    ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> leaveGameService.leaveGame(email, GAME_ID));
+    // WHEN — no exception thrown
+    assertDoesNotThrow(() -> leaveGameService.leaveGame(email, GAME_ID));
 
-    assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
-    assertTrue(ex.getReason().contains("puntuación"));
+    // THEN — player marked inactive
+    assertTrue(gameState.getInactivePlayerIds().contains(0));
 
-    verify(gameEventPublisher, never()).playerLeftGame(any());
-    verify(gameEventPublisher, never()).publishTableStateChanged(anyLong());
+    // THEN — game auto-finishes (1 player → active count 0 < 3)
+    verify(gameStateManager).finishGame(game, gameState);
+    verify(gameEventPublisher).roundPhase(GAME_ID, currentRound.getRoundNumber(), "GAME_FINISHED");
+
+    // THEN — normal leave events emitted
+    verify(gameEventPublisher).playerLeftGame(any(PlayerLeftGameEventDTO.class));
+    verify(gameEventPublisher).publishTableStateChanged(GAME_ID);
   }
 
   // ──────────────────────────────────────────────────
@@ -234,9 +239,10 @@ class LeaveGameServiceTest {
     // Bets cleared
     assertTrue(currentRound.getBets().isEmpty());
 
-    // Leader and turn advance to next active after leaver (player index 1 → next active is 2)
-    assertEquals(2, currentRound.getLeader());
-    assertEquals(2, currentRound.getTurn());
+    // Leader stays the same (non-leader abandoned; leader 0 unchanged)
+    assertEquals(0, currentRound.getLeader());
+    // Turn resets to the current leader
+    assertEquals(0, currentRound.getTurn());
 
     // Player marked as inactive
     assertTrue(gameState.getInactivePlayerIds().contains(1));
@@ -249,6 +255,72 @@ class LeaveGameServiceTest {
     verify(gameEventPublisher).publishTableStateChanged(GAME_ID);
 
     // Game does NOT finish — active count stays >= 3 (4 players, 1 leaves → 3 active)
+    verify(gameStateManager, never()).finishGame(any(), any());
+  }
+
+  @Test
+  void leaveGameDuringBettingPhaseLeaderLeaves() {
+    // GIVEN — 4 players, game in APUESTAS, leader=0, leader abandons
+    Game game = createGame(GameStateEnum.EN_CURSO);
+    game.setScoringMethod(ScoringMethod.CLASSIC);
+    Player player = createPlayer(PLAYER_EMAIL, 0);  // leader is index 0
+    Player host = createPlayer(HOST_EMAIL, 1);
+    Player thirdPlayer = createPlayer("third@test.com", 3);
+    Player fourthPlayer = createPlayer("fourth@test.com", 4);
+    String email = player.getEmail();
+
+    HashMap<Integer, Integer> bets = new HashMap<>();
+    bets.put(0, 2);
+    bets.put(1, 1);
+
+    Round currentRound = createRound(RoundPhase.APUESTAS, 2, 0, bets);
+    currentRound.setLeader(0);
+
+    List<Card> playerCards = List.of(createCard(101));
+    Hand playerHand = Hand.builder()
+        .playerIndex(0)
+        .cards(new ArrayList<>(playerCards))
+        .build();
+
+    currentRound.setHands(List.of(playerHand));
+
+    Deck deck = new Deck();
+    deck.setCards(new ArrayList<>(List.of(createCard(301))));
+
+    List<PlayerOnGame> players = List.of(
+        new PlayerOnGame(player.getId(), player.getAlias(), 0),
+        new PlayerOnGame(host.getId(), host.getAlias(), 0),
+        new PlayerOnGame(thirdPlayer.getId(), thirdPlayer.getAlias(), 0),
+        new PlayerOnGame(fourthPlayer.getId(), fourthPlayer.getAlias(), 0)
+    );
+
+    GameState gameState = createGameState(currentRound, players);
+    gameState.setDeck(deck);
+    gameState.setInactivePlayerIds(new HashSet<>());
+
+    when(gameRepository.findById(GAME_ID)).thenReturn(Optional.of(game));
+    when(playerService.getJugadorByEmail(email)).thenReturn(Optional.of(player));
+    when(participacionService.existsById(any(ParticipationId.class))).thenReturn(true);
+    when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
+
+    // WHEN — leader (index 0) abandons
+    leaveGameService.leaveGame(email, GAME_ID);
+
+    // THEN — bets cleared
+    assertTrue(currentRound.getBets().isEmpty());
+
+    // THEN — leader advances to next active player (index 0 → next active is 1)
+    assertEquals(1, currentRound.getLeader());
+    assertEquals(1, currentRound.getTurn());
+
+    // THEN — player marked inactive
+    assertTrue(gameState.getInactivePlayerIds().contains(0));
+
+    // THEN — events emitted
+    verify(gameEventPublisher).playerLeftGame(any(PlayerLeftGameEventDTO.class));
+    verify(gameEventPublisher).publishTableStateChanged(GAME_ID);
+
+    // THEN — game does NOT finish (4 players, 1 leaves → 3 active)
     verify(gameStateManager, never()).finishGame(any(), any());
   }
 
@@ -322,6 +394,131 @@ class LeaveGameServiceTest {
     verify(gameEventPublisher).publishTableStateChanged(GAME_ID);
 
     // Game does NOT finish — active count stays >= 3
+    verify(gameStateManager, never()).finishGame(any(), any());
+  }
+
+  // ──────────────────────────────────────────────────
+  // TESTS: Reparto phase leave
+  // ──────────────────────────────────────────────────
+
+  @Test
+  void leaveGameDuringRepartoNonLeader() {
+    // GIVEN — 4 players, game in REPARTO, leader=0, turn set to some other value
+    Game game = createGame(GameStateEnum.EN_CURSO);
+    game.setScoringMethod(ScoringMethod.CLASSIC);
+    Player player = createPlayer(PLAYER_EMAIL, PLAYER_ID);  // index 1, NOT the leader
+    Player host = createPlayer(HOST_EMAIL, 1);               // index 0 = leader
+    Player thirdPlayer = createPlayer("third@test.com", 3);
+    Player fourthPlayer = createPlayer("fourth@test.com", 4);
+    String email = player.getEmail();
+
+    Round currentRound = createRound(RoundPhase.REPARTO, 1, 3);  // turn=3 initially
+    currentRound.setLeader(0);
+
+    List<Card> playerCards = List.of(createCard(101));
+    Hand playerHand = Hand.builder()
+        .playerIndex(1)
+        .cards(new ArrayList<>(playerCards))
+        .build();
+    currentRound.setHands(List.of(playerHand));
+
+    Deck deck = new Deck();
+    deck.setCards(new ArrayList<>(List.of(createCard(301))));
+
+    List<PlayerOnGame> players = List.of(
+        new PlayerOnGame(host.getId(), host.getAlias(), 0),
+        new PlayerOnGame(player.getId(), player.getAlias(), 0),
+        new PlayerOnGame(thirdPlayer.getId(), thirdPlayer.getAlias(), 0),
+        new PlayerOnGame(fourthPlayer.getId(), fourthPlayer.getAlias(), 0)
+    );
+
+    GameState gameState = createGameState(currentRound, players);
+    gameState.setDeck(deck);
+    gameState.setInactivePlayerIds(new HashSet<>());
+
+    when(gameRepository.findById(GAME_ID)).thenReturn(Optional.of(game));
+    when(playerService.getJugadorByEmail(email)).thenReturn(Optional.of(player));
+    when(participacionService.existsById(any(ParticipationId.class))).thenReturn(true);
+    when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
+
+    // WHEN — non-leader (index 1) abandons
+    leaveGameService.leaveGame(email, GAME_ID);
+
+    // THEN — leader stays the same (non-leader abandoned)
+    assertEquals(0, currentRound.getLeader());
+    // THEN — turn resets to leader
+    assertEquals(0, currentRound.getTurn());
+
+    // THEN — player marked inactive
+    assertTrue(gameState.getInactivePlayerIds().contains(1));
+
+    // THEN — cards returned (deck had 1, player returns 1 → 2)
+    assertEquals(2, deck.getCards().size());
+
+    // THEN — events emitted
+    verify(gameEventPublisher).playerLeftGame(any(PlayerLeftGameEventDTO.class));
+    verify(gameEventPublisher).publishTableStateChanged(GAME_ID);
+
+    // THEN — game does NOT finish (4 players, 1 leaves → 3 active)
+    verify(gameStateManager, never()).finishGame(any(), any());
+  }
+
+  @Test
+  void leaveGameDuringRepartoLeader() {
+    // GIVEN — 4 players, game in REPARTO, leader=1, leader abandons
+    Game game = createGame(GameStateEnum.EN_CURSO);
+    game.setScoringMethod(ScoringMethod.CLASSIC);
+    Player player = createPlayer(PLAYER_EMAIL, 1);  // index 1 = leader
+    Player host = createPlayer(HOST_EMAIL, 0);       // index 0
+    Player thirdPlayer = createPlayer("third@test.com", 3);
+    Player fourthPlayer = createPlayer("fourth@test.com", 4);
+    String email = player.getEmail();
+
+    Round currentRound = createRound(RoundPhase.REPARTO, 1, 2);  // turn=2, leader will be overridden
+    currentRound.setLeader(1);  // player 1 is leader
+
+    List<Card> playerCards = List.of(createCard(101));
+    Hand playerHand = Hand.builder()
+        .playerIndex(1)
+        .cards(new ArrayList<>(playerCards))
+        .build();
+    currentRound.setHands(List.of(playerHand));
+
+    Deck deck = new Deck();
+    deck.setCards(new ArrayList<>(List.of(createCard(301))));
+
+    List<PlayerOnGame> players = List.of(
+        new PlayerOnGame(host.getId(), host.getAlias(), 0),
+        new PlayerOnGame(player.getId(), player.getAlias(), 0),
+        new PlayerOnGame(thirdPlayer.getId(), thirdPlayer.getAlias(), 0),
+        new PlayerOnGame(fourthPlayer.getId(), fourthPlayer.getAlias(), 0)
+    );
+
+    GameState gameState = createGameState(currentRound, players);
+    gameState.setDeck(deck);
+    gameState.setInactivePlayerIds(new HashSet<>());
+
+    when(gameRepository.findById(GAME_ID)).thenReturn(Optional.of(game));
+    when(playerService.getJugadorByEmail(email)).thenReturn(Optional.of(player));
+    when(participacionService.existsById(any(ParticipationId.class))).thenReturn(true);
+    when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
+
+    // WHEN — leader (index 1) abandons
+    leaveGameService.leaveGame(email, GAME_ID);
+
+    // THEN — leader advances to next active (player 2)
+    assertEquals(2, currentRound.getLeader());
+    // THEN — turn set to new leader
+    assertEquals(2, currentRound.getTurn());
+
+    // THEN — player marked inactive
+    assertTrue(gameState.getInactivePlayerIds().contains(1));
+
+    // THEN — events emitted
+    verify(gameEventPublisher).playerLeftGame(any(PlayerLeftGameEventDTO.class));
+    verify(gameEventPublisher).publishTableStateChanged(GAME_ID);
+
+    // THEN — game does NOT finish (4 players, 1 leaves → 3 active)
     verify(gameStateManager, never()).finishGame(any(), any());
   }
 

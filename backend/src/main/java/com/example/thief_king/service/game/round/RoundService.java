@@ -112,6 +112,11 @@ public class RoundService {
         newDeck
     );
 
+    // If the calculated leader is inactive, advance to the next active player
+    if (gameState.getInactivePlayerIds().contains(nextRound.getLeader())) {
+      nextRound.setLeader(gameState.getNextActivePlayer(nextRound.getLeader()));
+    }
+
     for (Hand hand : nextRound.getHands()) {
       if (gameState.getInactivePlayerIds().contains(hand.getPlayerIndex())) {
         hand.getCards().clear();

@@ -50,7 +50,6 @@ public class LeaveGameService {
 
     GameState gameState = gameStateManager.getGameState(gameId);
     Round currentRound = gameState.getCurrentRound();
-    validateLeavePhase(currentRound);
 
     int playerIndex = findPlayerIndexOrThrow(gameState, player);
     returnCardsToDeck(playerIndex, currentRound, gameState);
@@ -100,13 +99,6 @@ public class LeaveGameService {
     }
   }
 
-  private void validateLeavePhase(Round currentRound) {
-    if (currentRound.getRoundPhase() == RoundPhase.PUNTUACION) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT,
-          "No puedes abandonar durante la fase de puntuación");
-    }
-  }
-
   private int findPlayerIndexOrThrow(GameState gameState, Player player) {
     List<com.example.thief_king.model.entity.records.PlayerOnGame> players = gameState.getPlayers();
     for (int i = 0; i < players.size(); i++) {
@@ -138,17 +130,27 @@ public class LeaveGameService {
 
   private void handlePhaseTransition(Round currentRound, int playerIndex, GameState gameState) {
     if (currentRound.getRoundPhase() == RoundPhase.APUESTAS) {
-      if (currentRound.getBets() != null) {
-        currentRound.getBets().clear();
-      }
-      int newLeader = gameState.getNextActivePlayer(playerIndex);
-      currentRound.setLeader(newLeader);
-      currentRound.setTurn(newLeader);
+      reassignLeaderOrKeep(currentRound, playerIndex, gameState, true);
+    } else if (currentRound.getRoundPhase() == RoundPhase.REPARTO) {
+      reassignLeaderOrKeep(currentRound, playerIndex, gameState, false);
     } else if (currentRound.getRoundPhase() == RoundPhase.JUEGO
         && currentRound.getTurn() != null
         && currentRound.getTurn().equals(playerIndex)) {
-      int nextActive = gameState.getNextActivePlayer(playerIndex);
-      currentRound.setTurn(nextActive);
+      currentRound.setTurn(gameState.getNextActivePlayer(playerIndex));
+    }
+  }
+
+  private void reassignLeaderOrKeep(Round round, int playerIndex, GameState gameState, boolean clearBets) {
+    if (clearBets && round.getBets() != null) {
+      round.getBets().clear();
+    }
+    Integer leader = round.getLeader();
+    if (leader != null && leader.equals(playerIndex)) {
+      int newLeader = gameState.getNextActivePlayer(playerIndex);
+      round.setLeader(newLeader);
+      round.setTurn(newLeader);
+    } else {
+      round.setTurn(leader);
     }
   }
 

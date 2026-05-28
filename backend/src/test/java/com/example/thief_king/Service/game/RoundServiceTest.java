@@ -29,6 +29,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Set;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -132,6 +133,48 @@ class RoundServiceTest {
     verify(gameEventPublisher).publishTableStateChanged(GAME_ID);
     verify(gameEventPublisher).roundPhase(GAME_ID, 2, "SHUFFLING");
     verify(roundEventsScheduler, times(2)).schedule(any(Runnable.class), any(Instant.class));
+  }
+
+  @Test
+  void advanceToNextRoundCorrectsLeaderWhenOnInactivePlayer() {
+    Game game = createGame(GameStateEnum.EN_CURSO);
+    Round currentRound = createRound(1, RoundPhase.PUNTUACION);
+    Round nextRound = createRound(2, RoundPhase.REPARTO);
+    nextRound.setLeader(2);
+
+    GameState gameState = createGameStateWith4Players(currentRound, Set.of(2));
+
+    when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
+    when(roundFactory.createRound(eq(2), eq(4), any(Deck.class))).thenReturn(nextRound);
+    when(roundEventsScheduler.schedule(any(Runnable.class), any(Instant.class))).thenReturn(null);
+
+    roundService.advanceToNextRound(game);
+
+    verify(gameStateManager).replaceCurrentRound(GAME_ID, nextRound);
+    assertEquals(2, game.getRondaActual());
+    assertEquals(3, game.getTurnoActual());
+    verify(gameRepository).save(game);
+  }
+
+  @Test
+  void advanceToNextRoundKeepsLeaderWhenOnActivePlayer() {
+    Game game = createGame(GameStateEnum.EN_CURSO);
+    Round currentRound = createRound(1, RoundPhase.PUNTUACION);
+    Round nextRound = createRound(2, RoundPhase.REPARTO);
+    nextRound.setLeader(2);
+
+    GameState gameState = createGameStateWith4Players(currentRound, Set.of(1));
+
+    when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
+    when(roundFactory.createRound(eq(2), eq(4), any(Deck.class))).thenReturn(nextRound);
+    when(roundEventsScheduler.schedule(any(Runnable.class), any(Instant.class))).thenReturn(null);
+
+    roundService.advanceToNextRound(game);
+
+    verify(gameStateManager).replaceCurrentRound(GAME_ID, nextRound);
+    assertEquals(2, game.getRondaActual());
+    assertEquals(2, game.getTurnoActual());
+    verify(gameRepository).save(game);
   }
 
   @Test
@@ -287,6 +330,22 @@ class RoundServiceTest {
         ))
         .currentRound(round)
         .cardTypes(createCardTypes())
+        .build();
+  }
+
+  private GameState createGameStateWith4Players(Round round, Set<Integer> inactivePlayerIds) {
+    return GameState.builder()
+        .gameId(GAME_ID)
+        .roundNumber(round.getRoundNumber())
+        .players(List.of(
+            new PlayerOnGame(10, "player0", 0),
+            new PlayerOnGame(11, "player1", 0),
+            new PlayerOnGame(12, "player2", 0),
+            new PlayerOnGame(13, "player3", 0)
+        ))
+        .currentRound(round)
+        .cardTypes(createCardTypes())
+        .inactivePlayerIds(inactivePlayerIds)
         .build();
   }
 
