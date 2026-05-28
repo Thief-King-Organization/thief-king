@@ -32,6 +32,8 @@ import com.example.thief_king.model.entity.partida.Trick;
 import com.example.thief_king.model.enums.CardCategory;
 import com.example.thief_king.model.enums.ScoringMethod;
 import com.example.thief_king.service.game.GameEventPublisher;
+import com.example.thief_king.service.game.GameStateManager;
+import com.example.thief_king.service.game.ranking.RankingService;
 import com.example.thief_king.service.game.round.RoundService;
 import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
 import com.example.thief_king.service.game.rules.utils.CardRulesHelper;
@@ -57,6 +59,12 @@ class TrickServiceTest {
     @Mock
     private GameRulesInterface classicRules;
 
+    @Mock
+    private RankingService rankingService;
+
+    @Mock
+    private GameStateManager gameStateManager;
+
     private TrickService trickService;
 
     @BeforeEach
@@ -72,7 +80,9 @@ class TrickServiceTest {
             strategies,
             roundService,
             taskScheduler,
-            cardRulesHelper
+            cardRulesHelper,
+            rankingService,
+            gameStateManager
         );
     }
 

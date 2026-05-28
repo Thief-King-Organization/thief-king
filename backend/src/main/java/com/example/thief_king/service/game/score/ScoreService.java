@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import com.example.thief_king.model.dto.game.RoundScoreDTO;
 import com.example.thief_king.model.entity.partida.Game;
 import com.example.thief_king.model.entity.partida.GameState;
+import com.example.thief_king.model.entity.partida.Play;
 import com.example.thief_king.model.entity.partida.Round;
 import com.example.thief_king.model.entity.partida.Trick;
 import com.example.thief_king.model.entity.records.PlayerOnGame;

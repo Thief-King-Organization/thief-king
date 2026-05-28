@@ -30,22 +30,17 @@ public class RoundService {
   private static final int MAX_ROUNDS = 2;
   private final GameStateManager gameStateManager;
   private final RoundFactory roundFactory;
-  private final ScoreService scoreService;
   private final GameEventPublisher gameEventPublisher;
   private final TaskScheduler roundEventsScheduler;
   private final GameRepository gameRepository;
-  private final RankingService rankingService;
 
-  public RoundService(GameStateManager gameStateManager, RoundFactory roundFactory, ScoreService scoreService,
-    GameEventPublisher gameEventPublisher, TaskScheduler roundEventsScheduler, GameRepository gameRepository,
-    RankingService rankingService) {
+  public RoundService(GameStateManager gameStateManager, RoundFactory roundFactory, GameEventPublisher gameEventPublisher, 
+    TaskScheduler roundEventsScheduler, GameRepository gameRepository) {
       this.gameStateManager = gameStateManager;
       this.roundFactory = roundFactory;
-      this.scoreService = scoreService;
       this.gameEventPublisher = gameEventPublisher;
       this.roundEventsScheduler = roundEventsScheduler;
       this.gameRepository = gameRepository;
-      this.rankingService = rankingService;
   }
 
   @Transactional

@@ -56,11 +56,9 @@ class RoundServiceTest {
     roundService = new RoundService(
         gameStateManager,
         roundFactory,
-        scoreService,
         gameEventPublisher,
         roundEventsScheduler,
-        gameRepository,
-        rankingService
+        gameRepository
     );
   }
 
@@ -362,13 +360,6 @@ class RoundServiceTest {
         .hands(new ArrayList<>())
         .summaryAcknowledgements(new java.util.HashSet<>())
         .build();
-  }
-
-  private List<RoundScoreDTO> createScores() {
-    return List.of(
-        new RoundScoreDTO("player1", 1, 1, 20, 0, 20, 20, true, false),
-        new RoundScoreDTO("player2", 0, 0, 10, 0, 10, 10, false, false)
-    );
   }
 
   private List<CardType> createCardTypes() {

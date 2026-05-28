@@ -37,16 +37,12 @@ public class TrickService {
   private final RoundService roundService;
   private final TaskScheduler taskScheduler;
   private final CardRulesHelper cardRulesHelper;
-
-  public TrickService(ScoreService scoreService, GameEventPublisher gameEventPublisher, 
-    Map<String, GameRulesInterface> strategies, RoundService roundService, TaskScheduler taskScheduler,
-    CardRulesHelper cardRulesHelper) {
   private final RankingService rankingService;
   private final GameStateManager gameStateManager;
 
   public TrickService(ScoreService scoreService, GameEventPublisher gameEventPublisher, 
     Map<String, GameRulesInterface> strategies, RoundService roundService, TaskScheduler taskScheduler,
-    RankingService rankingService, GameStateManager gameStateManager) {
+    CardRulesHelper cardRulesHelper, RankingService rankingService, GameStateManager gameStateManager) {
       this.scoreService = scoreService;
       this.gameEventPublisher = gameEventPublisher;
       this.strategies = strategies;
