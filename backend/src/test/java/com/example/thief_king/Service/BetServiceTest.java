@@ -14,13 +14,13 @@ import com.example.thief_king.service.game.GameService;
 import com.example.thief_king.service.game.GameStateManager;
 import com.example.thief_king.service.game.GameStateValidator;
 import com.example.thief_king.service.game.bet.BetService;
+import com.example.thief_king.service.game.bet.BetValidator;
 import com.example.thief_king.service.participation.ParticipacionService;
 import com.example.thief_king.service.player.PlayerService;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
@@ -45,12 +45,21 @@ class BetServiceTest {
   @Mock private GameEventPublisher gameEventPublisher;
   @Mock private GameStateValidator gameStateValidator;
   @Mock private ParticipacionService participacionService;
+  @Mock private BetValidator betValidator;
 
-  @InjectMocks
   private BetService betService;
 
   @BeforeEach
   void setUp() {
+    betService = new BetService(
+        gameService,
+        playerService,
+        gameStateManager,
+        gameEventPublisher,
+        gameStateValidator,
+        participacionService,
+        betValidator
+    );
     when(participacionService.existsPlayerInGame(anyString(), anyLong())).thenReturn(true);
   }
 
@@ -297,8 +306,8 @@ class BetServiceTest {
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
     when(gameStateValidator.getCurrentRoundOrThrow(gameState)).thenReturn(currentRound);
     when(playerService.findPlayerIndex(gameState, player.getId())).thenReturn(2);
-    when(betService.isLastPlayerToBet(currentRound, 3, Set.of())).thenReturn(true);
-    when(betService.getPreviousBetsTotal(currentRound)).thenReturn(2);
+    when(betValidator.isLastPlayerToBet(currentRound, 3, Set.of())).thenReturn(true);
+    when(betValidator.getPreviousBetsTotal(currentRound)).thenReturn(2);
 
     ResponseStatusException ex = assertThrows(
         ResponseStatusException.class,
@@ -333,7 +342,7 @@ class BetServiceTest {
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
     when(gameStateValidator.getCurrentRoundOrThrow(gameState)).thenReturn(currentRound);
     when(playerService.findPlayerIndex(gameState, player.getId())).thenReturn(1);
-    when(betService.areAllBetsDone(currentRound, 3, Set.of())).thenReturn(true);
+    when(betValidator.areAllBetsDone(currentRound, 3, Set.of())).thenReturn(true);
 
     betService.makeBet(PLAYER_EMAIL, GAME_ID, dto);
 

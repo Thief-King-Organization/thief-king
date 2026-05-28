@@ -18,6 +18,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -50,8 +52,35 @@ class GameStateManagerTest {
         new PlayerOnGame(3, "Player3", 0));
   }
 
+  private void stubRoundFactoryToCreateRound() {
+    when(roundFactory.createRound(anyInt(), anyInt(), any(Deck.class)))
+        .thenAnswer(inv -> {
+            int ronda = inv.getArgument(0);
+            int n = inv.getArgument(1);
+            Deck deck = inv.getArgument(2);
+            List<com.example.thief_king.model.entity.partida.Hand> hands = new ArrayList<>();
+            for (int i = 0; i < n; i++) {
+                List<com.example.thief_king.model.entity.partida.Card> cards = new ArrayList<>();
+                for (int j = 0; j < ronda; j++) {
+                    cards.add(deck.robar());
+                }
+                hands.add(com.example.thief_king.model.entity.partida.Hand.builder()
+                    .playerIndex(i).cards(cards).build());
+            }
+            return com.example.thief_king.model.entity.partida.Round.builder()
+                .roundNumber(ronda).roundPhase(com.example.thief_king.model.enums.RoundPhase.APUESTAS)
+                .leader((ronda - 1) % n).turn(null)
+                .bets(new java.util.HashMap<>()).wonTricks(new java.util.HashMap<>())
+                .hands(hands).results(new java.util.ArrayList<>())
+                .completedTricks(new java.util.ArrayList<>())
+                .summaryAcknowledgements(new java.util.HashSet<>())
+                .build();
+        });
+  }
+
   @Test
   void crearJuegoCreaEstadoConJugadoresCorrectos() {
+    stubRoundFactoryToCreateRound();
     GameState estado = gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
 
     assertNotNull(estado);
@@ -62,6 +91,7 @@ class GameStateManagerTest {
 
   @Test
   void crearJuegoRepartaUnaCartaPorJugadorEnRonda1() {
+    stubRoundFactoryToCreateRound();
     GameState estado = gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
 
     assertEquals(3, estado.getCurrentRound().getHands().size());
@@ -72,6 +102,7 @@ class GameStateManagerTest {
 
   @Test
   void crearJuegoCartasRepartidasSonUnicas() {
+    stubRoundFactoryToCreateRound();
     GameState estado = gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
 
     Set<Integer> cartasRepartidas = new HashSet<>();
@@ -86,6 +117,7 @@ class GameStateManagerTest {
 
   @Test
   void crearJuegoMazoTieneCartasRestantesCorrectas() {
+    stubRoundFactoryToCreateRound();
     GameState estado = gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
 
     assertEquals(67, estado.getDeck().cartasRestantes());
@@ -93,6 +125,7 @@ class GameStateManagerTest {
 
   @Test
   void crearJuegoFaseEsApuestas() {
+    stubRoundFactoryToCreateRound();
     GameState estado = gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
 
     assertEquals(RoundPhase.APUESTAS, estado.getCurrentRound().getRoundPhase());
@@ -100,6 +133,7 @@ class GameStateManagerTest {
 
   @Test
   void obtenerJuegoDevuelveEstadoCreado() {
+    stubRoundFactoryToCreateRound();
     gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
 
     GameState retrieved = gameStateManager.getGameState(PARTIDA_ID);
@@ -109,7 +143,11 @@ class GameStateManagerTest {
 
   @Test
   void obtenerJuegoDevuelveNullSiNoExiste() {
-    assertNull(gameStateManager.getGameState(999L));
+    ResponseStatusException ex = assertThrows(
+        ResponseStatusException.class,
+        () -> gameStateManager.getGameState(999L)
+    );
+    assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, ex.getStatusCode());
   }
 
   @Test

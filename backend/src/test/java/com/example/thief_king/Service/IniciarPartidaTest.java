@@ -71,14 +71,16 @@ class IniciarPartidaTest {
     // GIVEN
     Player anfitrion = crearJugador(HOST_EMAIL, 1);
     Player player2 = crearJugador(PLAYER_EMAIL, 2);
+    Player player3 = crearJugador("player3@test.com", 3);
     Game partida = crearPartida(anfitrion, 4, false, GameStateEnum.LOBBY);
 
     Participation p1 = crearParticipacion(anfitrion, partida, true);
     Participation p2 = crearParticipacion(player2, partida, false);
+    Participation p3 = crearParticipacion(player3, partida, false);
 
     when(partidaRepository.findById(PARTIDA_ID)).thenReturn(Optional.of(partida));
     when(jugadorService.getJugadorByEmail(HOST_EMAIL)).thenReturn(Optional.of(anfitrion));
-    when(participacionService.findAllByPartidaId(PARTIDA_ID)).thenReturn(List.of(p1, p2));
+    when(participacionService.findAllByPartidaId(PARTIDA_ID)).thenReturn(List.of(p1, p2, p3));
     when(tipoCartaRepository.findAll()).thenReturn(List.of(new CardType()));
     when(gameStateManager.createGame(anyLong(), any(), any())).thenReturn(
         GameState.builder().gameId(PARTIDA_ID).build());
@@ -105,14 +107,16 @@ class IniciarPartidaTest {
     // GIVEN
     Player anfitrion = crearJugador(HOST_EMAIL, 1);
     Player player2 = crearJugador(PLAYER_EMAIL, 2);
+    Player player3 = crearJugador("player3@test.com", 3);
     Game partida = crearPartida(anfitrion, 4, true, GameStateEnum.LOBBY);
 
     Participation p1 = crearParticipacion(anfitrion, partida, true);
     Participation p2 = crearParticipacion(player2, partida, false);
+    Participation p3 = crearParticipacion(player3, partida, false);
 
     when(partidaRepository.findById(PARTIDA_ID)).thenReturn(Optional.of(partida));
     when(jugadorService.getJugadorByEmail(HOST_EMAIL)).thenReturn(Optional.of(anfitrion));
-    when(participacionService.findAllByPartidaId(PARTIDA_ID)).thenReturn(List.of(p1, p2));
+    when(participacionService.findAllByPartidaId(PARTIDA_ID)).thenReturn(List.of(p1, p2, p3));
     when(tipoCartaRepository.findAll()).thenReturn(List.of(new CardType()));
     when(gameStateManager.createGame(anyLong(), any(), any())).thenReturn(
         GameState.builder().gameId(PARTIDA_ID).build());
@@ -169,7 +173,7 @@ class IniciarPartidaTest {
   }
 
   @Test
-  void iniciarPartidaFallaMenosDe2Jugadores() {
+  void iniciarPartidaFallaMenosDe3Jugadores() {
     Player anfitrion = crearJugador(HOST_EMAIL, 1);
     Game partida = crearPartida(anfitrion, 4, false, GameStateEnum.LOBBY);
     Participation p1 = crearParticipacion(anfitrion, partida, true);
@@ -182,7 +186,7 @@ class IniciarPartidaTest {
         () -> partidaService.startGame(HOST_EMAIL, PARTIDA_ID));
 
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
-    assertEquals("Se necesitan al menos 2 jugadores", ex.getReason());
+    assertEquals("Se necesitan al menos 3 jugadores", ex.getReason());
     verify(gameStateManager, never()).createGame(any(), any(), any());
   }
 

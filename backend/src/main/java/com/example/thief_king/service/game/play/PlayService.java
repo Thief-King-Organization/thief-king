@@ -70,8 +70,8 @@ public class PlayService {
     Card card = cardService.getCardFromPlayerHand(currentRound, playerIndex, cardId);
 
     Trick currentTrick = trickService.getCurrentTrick(currentRound);
-    trickService.validatePlayerHasNotPlayedInCurrentTrick(currentTrick, playerIndex);
     validateGataLadronaMode(card, gataLadronaMode);
+    trickService.validatePlayerHasNotPlayedInCurrentTrick(currentTrick, playerIndex);
      
     Play play = Play.builder()
         .order(currentTrick.getPlays().size())

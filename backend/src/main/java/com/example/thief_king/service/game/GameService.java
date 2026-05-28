@@ -45,6 +45,7 @@ import java.util.concurrent.TimeUnit;
 @Service
 public class GameService {
 
+  private static final int MIN_PLAYERS_TO_START = 3;
   private static final String USUARIO_NO_ENCONTRADO = "Usuario no encontrado";
   private static final String PARTIDA_NO_ENCONTRADA = "Partida no encontrada";
 
@@ -213,8 +214,8 @@ public class GameService {
     }
 
     List<Participation> participaciones = participacionService.findAllByPartidaId(gameId);
-    if (participaciones.size() < 3) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "Se necesitan al menos 3 jugadores");
+    if (participaciones.size() < MIN_PLAYERS_TO_START) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Se necesitan al menos " + MIN_PLAYERS_TO_START + " jugadores");
     }
 
     partida.setEstado(GameStateEnum.EN_CURSO);
@@ -287,9 +288,6 @@ public class GameService {
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USUARIO_NO_ENCONTRADO));
 
     GameState estadoJuego = gameStateManager.getGameState(gameId);
-    if (estadoJuego == null) {
-      throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error al obtener el estado del juego");
-    }
 
     Integer miJugadorIndex = playerService.findPlayerIndex(estadoJuego, jugador.getId());
     Round rondaActual = estadoJuego.getCurrentRound();
@@ -520,9 +518,6 @@ public class GameService {
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USUARIO_NO_ENCONTRADO));
 
     GameState estadoJuego = gameStateManager.getGameState(gameId);
-    if (estadoJuego == null) {
-      throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error al obtener el estado del juego");
-    }
 
     Integer jugadorIndex = playerService.findPlayerIndex(estadoJuego, jugador.getId());
 

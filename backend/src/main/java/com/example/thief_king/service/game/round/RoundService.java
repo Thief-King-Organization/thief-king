@@ -107,10 +107,10 @@ public class RoundService {
         newDeck
     );
 
-    // If the calculated leader is inactive, advance to the next active player
-    if (gameState.getInactivePlayerIds().contains(nextRound.getLeader())) {
-      nextRound.setLeader(gameState.getNextActivePlayer(nextRound.getLeader()));
-    }
+    // Leader rotation: skip inactive players so the same player never leads twice in a row
+    int activeCount = gameState.getActivePlayerCount();
+    int activeLeaderIndex = (nextRoundNumber - 1) % activeCount;
+    nextRound.setLeader(gameState.getNthActivePlayer(activeLeaderIndex));
 
     for (Hand hand : nextRound.getHands()) {
       if (gameState.getInactivePlayerIds().contains(hand.getPlayerIndex())) {
