@@ -613,6 +613,32 @@
   outline-offset: 2px;
 }
 
+/* === LEAVE GAME BADGE === */
+.leave-game-badge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: rgba(180, 40, 40, 0.85);
+    color: #f5ebd2;
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    vertical-align: middle;
+    border: 1px solid rgba(220, 60, 60, 0.4);
+}
+
+.top-player--left .top-player-avatar {
+    opacity: 0.5;
+    filter: grayscale(0.6);
+}
+
+.ranking-rest-row--left {
+    opacity: 0.6;
+}
+
 /* === ANIMACIONES HEREDADAS === */
 @keyframes turnBannerPulse {
   0%, 100% { text-shadow: 0 0 14px rgba(255, 215, 0, 0.35), 0 6px 15px rgba(0, 0, 0, 0.8); }

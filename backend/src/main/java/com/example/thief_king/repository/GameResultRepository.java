@@ -31,6 +31,9 @@ public interface GameResultRepository extends JpaRepository<GameResult, Long> {
             @Param("playerId") Integer playerId,
             @Param("from") LocalDateTime from,
             @Param("to") LocalDateTime to);
+    List<GameResult> findByGameId(Long gameId);
+
+    void deleteByGameId(Long gameId);
 
     @Query("SELECT gr FROM GameResult gr JOIN FETCH gr.game g JOIN FETCH gr.player WHERE g.id IN :gameIds " +
             "ORDER BY gr.endDate DESC, gr.ranking ASC")

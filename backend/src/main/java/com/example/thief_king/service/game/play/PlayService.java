@@ -1,36 +1,24 @@
 package com.example.thief_king.service.game.play;
 
-import java.util.List;
-import java.util.Map;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import com.example.thief_king.model.dto.game.RoundScoreDTO;
 import com.example.thief_king.model.entity.partida.Card;
-import com.example.thief_king.model.entity.partida.CardType;
 import com.example.thief_king.model.entity.partida.Game;
 import com.example.thief_king.model.entity.partida.GameState;
 import com.example.thief_king.model.entity.partida.Play;
 import com.example.thief_king.model.entity.partida.Round;
 import com.example.thief_king.model.entity.partida.Trick;
 import com.example.thief_king.model.entity.rol.Player;
-import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.model.enums.CardCategory;
 import com.example.thief_king.model.enums.GataLadronaMode;
-import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.service.game.GameEventPublisher;
 import com.example.thief_king.service.game.GameService;
 import com.example.thief_king.service.game.GameStateManager;
 import com.example.thief_king.service.game.GameStateValidator;
 import com.example.thief_king.service.game.card.CardService;
-import com.example.thief_king.service.game.round.RoundService;
-import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
-import com.example.thief_king.service.game.score.ScoreService;
 import com.example.thief_king.service.game.trick.TrickService;
+import com.example.thief_king.service.participation.ParticipacionService;
 import com.example.thief_king.service.player.PlayerService;
 
 import org.springframework.transaction.annotation.Transactional;
@@ -46,10 +34,11 @@ public class PlayService {
   private final GameStateValidator gameStateValidator;
   private final TrickService trickService;
   private final CardService cardService;
+  private final ParticipacionService participacionService;
 
   public PlayService(GameService gameService, PlayerService playerService, GameStateManager gameStateManager,
       GameEventPublisher gameEventPublisher, GameStateValidator gameStateValidator, TrickService trickService,
-      CardService cardService) {
+      CardService cardService, ParticipacionService participacionService) {
 
       this.gameService = gameService;
       this.playerService = playerService;
@@ -58,10 +47,15 @@ public class PlayService {
       this.gameStateValidator = gameStateValidator;
       this.trickService = trickService;
       this.cardService = cardService;
+      this.participacionService = participacionService;
   }
 
   @Transactional
   public void playCard(String email, Long gameId, Integer cardId, GataLadronaMode gataLadronaMode) {
+    if (!participacionService.existsPlayerInGame(email, gameId)) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No perteneces a esta partida");
+    }
+
     Game game = gameService.findById(gameId);
     gameStateValidator.validateGameInProgress(game);
 
@@ -117,17 +111,8 @@ public class PlayService {
   }
 
   private void advanceTurnAfterPlay(Round currentRound, GameState gameState, Integer playerIndex) {
-    int numPlayers = gameState.getPlayers().size();
-    int nextPlayerIndex = (playerIndex + 1) % numPlayers;
+    int nextPlayerIndex = gameState.getNextActivePlayer(playerIndex);
 
     currentRound.setTurn(nextPlayerIndex);
-  }
-
-  public Play getLastPlay(Trick currentTrick) {
-    if (currentTrick == null || currentTrick.getPlays().isEmpty() || currentTrick.getPlays() == null) {
-      return null;
-    }
-
-    return currentTrick.getPlays().stream().max(Comparator.comparing(Play::getOrder)).orElse(null);
   }
 }

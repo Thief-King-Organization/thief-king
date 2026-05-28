@@ -20,6 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -396,7 +397,7 @@ class GameResultServiceTest {
                 new PlayerOnGame(3, "Charlie", 100)
         );
 
-        gameResultService.persistResults(game, players);
+        gameResultService.persistResults(game, players, Set.of());
 
         verify(gameResultRepository)
                 .saveAll(resultsCaptor.capture());
@@ -417,6 +418,25 @@ class GameResultServiceTest {
     }
 
     @Test
+    void persistResultsDeletesExistingResultsBeforeInsert() {
+        Player player = createPlayer();
+        when(playerRepository.findById(1)).thenReturn(Optional.of(player));
+
+        Game game = createGame(1L);
+        List<PlayerOnGame> players = List.of(
+                new PlayerOnGame(1, "Alice", 150));
+
+        gameResultService.persistResults(game, players, Set.of());
+
+        // Must delete existing rows before inserting
+        verify(gameResultRepository).deleteByGameId(game.getId());
+        // Must flush after delete so saveAll doesn't see stale data
+        verify(gameResultRepository).flush();
+        // Must still save the new results
+        verify(gameResultRepository).saveAll(anyList());
+    }
+
+    @Test
     void persistResultsThrowsWhenPlayerNotFound() {
 
         when(playerRepository.findById(99))
@@ -430,7 +450,7 @@ class GameResultServiceTest {
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> gameResultService.persistResults(game, players)
+                () -> gameResultService.persistResults(game, players, Set.of())
         );
     }
 }

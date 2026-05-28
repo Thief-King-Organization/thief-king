@@ -9,5 +9,6 @@ public record PlayerTableStateDTO(
     Integer apuesta,
     Boolean esYo,
     Boolean esTurno,
-    CardDTO cartaEnMesa
+    CardDTO cartaEnMesa,
+    Boolean inactive
 ) {}

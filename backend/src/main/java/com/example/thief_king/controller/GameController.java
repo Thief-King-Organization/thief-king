@@ -12,9 +12,10 @@ import com.example.thief_king.model.dto.game.PlayCardDTO;
 import com.example.thief_king.model.dto.game.TableStateDTO;
 import com.example.thief_king.model.dto.game.chat.ChatMessageDTO;
 import com.example.thief_king.model.entity.partida.Game;
-import com.example.thief_king.model.entity.partida.Play;
 import com.example.thief_king.service.game.GameService;
+import com.example.thief_king.service.game.GameStateManager;
 import com.example.thief_king.service.game.bet.BetService;
+import com.example.thief_king.service.game.leave.LeaveGameService;
 import com.example.thief_king.service.game.play.PlayService;
 import com.example.thief_king.service.game.ranking.RankingService;
 import com.example.thief_king.service.game.round.RoundSummaryService;
@@ -35,14 +36,16 @@ public class GameController {
 
   private final GameService gameService;
   private final BetService betService;
+  private final LeaveGameService leaveGameService;
   private final PlayService playService;
   private final RoundSummaryService roundSummaryService;
   private final RankingService rankingService;
 
-  public GameController(GameService gameService, BetService betService, PlayService playService, 
-    RoundSummaryService roundSummaryService, RankingService rankingService) {
+  public GameController(GameService gameService, BetService betService, LeaveGameService leaveGameService,
+    PlayService playService, RoundSummaryService roundSummaryService, RankingService rankingService) {
       this.gameService = gameService;
       this.betService = betService;
+      this.leaveGameService = leaveGameService;
       this.playService = playService;
       this.roundSummaryService = roundSummaryService;
       this.rankingService = rankingService;
@@ -82,15 +85,17 @@ public class GameController {
   }
 
   @GetMapping("/{id}/lobby")
-  public ResponseEntity<LobbyDTO> getLobby(@PathVariable Long id) {
-    return ResponseEntity.ok(gameService.getLobbyData(id));
-  }
-
-  @PostMapping("/{id}/leave")
-  public ResponseEntity<Void> leaveGame(
+  public ResponseEntity<LobbyDTO> getLobby(
       Authentication authentication,
       @PathVariable Long id) {
-    gameService.abandonarPartida(authentication.getName(), id);
+    return ResponseEntity.ok(gameService.getLobbyData(authentication.getName(), id));
+  }
+
+  @PostMapping("/{id}/leave_lobby")
+  public ResponseEntity<Void> leaveLobby(
+      Authentication authentication,
+      @PathVariable Long id) {
+    gameService.leaveLobby(authentication.getName(), id);
     return ResponseEntity.noContent().build();
   }
 
@@ -167,6 +172,14 @@ public class GameController {
     return ResponseEntity.noContent().build();
   }
 
+  @PostMapping("/{id}/leave_game")
+  public ResponseEntity<Void> leaveGame(
+      Authentication authentication,
+      @PathVariable Long id) {
+    leaveGameService.leaveGame(authentication.getName(), id);
+    return ResponseEntity.noContent().build();
+  }
+
   @GetMapping("/{id}/ranking")
   public ResponseEntity<FinalRankingDTO> getFinalRanking(
       Authentication authentication,
@@ -174,4 +187,5 @@ public class GameController {
     ) {
       return ResponseEntity.ok(rankingService.getFinalRanking(authentication.getName(), id));
   }
+
 }

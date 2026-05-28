@@ -10,8 +10,6 @@ import com.example.thief_king.model.entity.records.PlayerOnGame;
 import com.example.thief_king.model.enums.GameStateEnum;
 import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.repository.GameRepository;
-import com.example.thief_king.service.game.GameEventPublisher;
-import com.example.thief_king.service.game.GameStateManager;
 import com.example.thief_king.service.game.ranking.RankingService;
 import com.example.thief_king.service.game.round.RoundFactory;
 import com.example.thief_king.service.game.round.RoundService;
@@ -31,6 +29,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Set;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -108,7 +107,6 @@ class RoundServiceTest {
     );
 
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
-    verify(scoreService, never()).calculateAllPlayersRoundPoints(any(), any(), any());
   }
 
   @Test
@@ -119,19 +117,14 @@ class RoundServiceTest {
     nextRound.setLeader(1);
 
     GameState gameState = createGameState(currentRound);
-    List<RoundScoreDTO> scores = createScores();
 
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
-    when(scoreService.calculateAllPlayersRoundPoints(gameState, game, currentRound)).thenReturn(scores);
     when(roundFactory.createRound(eq(2), eq(2), any(Deck.class))).thenReturn(nextRound);
     when(roundEventsScheduler.schedule(any(Runnable.class), any(Instant.class))).thenReturn(null);
 
     roundService.advanceToNextRound(game);
 
-    verify(scoreService).calculateAllPlayersRoundPoints(gameState, game, currentRound);
-    verify(gameStateManager).applyRoundScores(GAME_ID, scores);
     verify(gameStateManager).replaceCurrentRound(GAME_ID, nextRound);
-    verify(rankingService).saveRoundResults(game, gameState, currentRound, scores);
 
     assertEquals(2, game.getRondaActual());
     assertEquals(1, game.getTurnoActual());
@@ -140,6 +133,48 @@ class RoundServiceTest {
     verify(gameEventPublisher).publishTableStateChanged(GAME_ID);
     verify(gameEventPublisher).roundPhase(GAME_ID, 2, "SHUFFLING");
     verify(roundEventsScheduler, times(2)).schedule(any(Runnable.class), any(Instant.class));
+  }
+
+  @Test
+  void advanceToNextRoundCorrectsLeaderWhenOnInactivePlayer() {
+    Game game = createGame(GameStateEnum.EN_CURSO);
+    Round currentRound = createRound(1, RoundPhase.PUNTUACION);
+    Round nextRound = createRound(2, RoundPhase.REPARTO);
+    nextRound.setLeader(2);
+
+    GameState gameState = createGameStateWith4Players(currentRound, Set.of(2));
+
+    when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
+    when(roundFactory.createRound(eq(2), eq(4), any(Deck.class))).thenReturn(nextRound);
+    when(roundEventsScheduler.schedule(any(Runnable.class), any(Instant.class))).thenReturn(null);
+
+    roundService.advanceToNextRound(game);
+
+    verify(gameStateManager).replaceCurrentRound(GAME_ID, nextRound);
+    assertEquals(2, game.getRondaActual());
+    assertEquals(3, game.getTurnoActual());
+    verify(gameRepository).save(game);
+  }
+
+  @Test
+  void advanceToNextRoundKeepsLeaderWhenOnActivePlayer() {
+    Game game = createGame(GameStateEnum.EN_CURSO);
+    Round currentRound = createRound(1, RoundPhase.PUNTUACION);
+    Round nextRound = createRound(2, RoundPhase.REPARTO);
+    nextRound.setLeader(2);
+
+    GameState gameState = createGameStateWith4Players(currentRound, Set.of(1));
+
+    when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
+    when(roundFactory.createRound(eq(2), eq(4), any(Deck.class))).thenReturn(nextRound);
+    when(roundEventsScheduler.schedule(any(Runnable.class), any(Instant.class))).thenReturn(null);
+
+    roundService.advanceToNextRound(game);
+
+    verify(gameStateManager).replaceCurrentRound(GAME_ID, nextRound);
+    assertEquals(2, game.getRondaActual());
+    assertEquals(2, game.getTurnoActual());
+    verify(gameRepository).save(game);
   }
 
   @Test
@@ -153,7 +188,6 @@ class RoundServiceTest {
     GameState gameState = createGameState(currentRound);
 
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
-    when(scoreService.calculateAllPlayersRoundPoints(gameState, game, currentRound)).thenReturn(createScores());
     when(roundFactory.createRound(eq(2), eq(2), any(Deck.class))).thenReturn(nextRound);
     when(roundEventsScheduler.schedule(any(Runnable.class), any(Instant.class))).thenReturn(null);
 
@@ -172,7 +206,6 @@ class RoundServiceTest {
     GameState gameState = createGameState(currentRound);
 
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
-    when(scoreService.calculateAllPlayersRoundPoints(gameState, game, currentRound)).thenReturn(createScores());
     when(roundFactory.createRound(eq(2), eq(2), any(Deck.class))).thenReturn(nextRound);
     when(roundEventsScheduler.schedule(any(Runnable.class), any(Instant.class))).thenReturn(null);
 
@@ -198,7 +231,6 @@ class RoundServiceTest {
     GameState gameState = createGameState(currentRound);
 
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
-    when(scoreService.calculateAllPlayersRoundPoints(gameState, game, currentRound)).thenReturn(createScores());
     when(roundFactory.createRound(eq(2), eq(2), any(Deck.class))).thenReturn(nextRound);
     when(roundEventsScheduler.schedule(any(Runnable.class), any(Instant.class))).thenReturn(null);
 
@@ -224,14 +256,11 @@ class RoundServiceTest {
     GameState gameState = createGameState(currentRound);
 
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
-    when(scoreService.calculateAllPlayersRoundPoints(gameState, game, currentRound)).thenReturn(createScores());
 
     roundService.advanceToNextRound(game);
 
-    verify(scoreService).calculateAllPlayersRoundPoints(gameState, game, currentRound);
-    verify(rankingService).saveRoundResults(game, gameState, currentRound, createScores());
-    verify(gameStateManager).applyRoundScores(GAME_ID, createScores());
     verify(gameStateManager).finishGame(game, gameState);
+    verify(gameEventPublisher).roundPhase(GAME_ID, 10, "GAME_FINISHED");
 
     verify(roundFactory, never()).createRound(anyInt(), anyInt(), any());
     verify(gameEventPublisher, never()).roundPhase(eq(GAME_ID), anyInt(), eq("SHUFFLING"));
@@ -271,7 +300,6 @@ class RoundServiceTest {
 
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
     when(gameRepository.findById(GAME_ID)).thenReturn(Optional.of(game));
-    when(scoreService.calculateAllPlayersRoundPoints(gameState, game, currentRound)).thenReturn(createScores());
     when(roundFactory.createRound(eq(2), eq(2), any(Deck.class))).thenReturn(nextRound);
     when(roundEventsScheduler.schedule(any(Runnable.class), any(Instant.class))).thenReturn(null);
 
@@ -305,6 +333,22 @@ class RoundServiceTest {
         .build();
   }
 
+  private GameState createGameStateWith4Players(Round round, Set<Integer> inactivePlayerIds) {
+    return GameState.builder()
+        .gameId(GAME_ID)
+        .roundNumber(round.getRoundNumber())
+        .players(List.of(
+            new PlayerOnGame(10, "player0", 0),
+            new PlayerOnGame(11, "player1", 0),
+            new PlayerOnGame(12, "player2", 0),
+            new PlayerOnGame(13, "player3", 0)
+        ))
+        .currentRound(round)
+        .cardTypes(createCardTypes())
+        .inactivePlayerIds(inactivePlayerIds)
+        .build();
+  }
+
   private Round createRound(Integer roundNumber, RoundPhase phase) {
     return Round.builder()
         .roundNumber(roundNumber)
@@ -315,14 +359,15 @@ class RoundServiceTest {
         .wonTricks(new HashMap<>())
         .results(new ArrayList<>())
         .completedTricks(new ArrayList<>())
+        .hands(new ArrayList<>())
         .summaryAcknowledgements(new java.util.HashSet<>())
         .build();
   }
 
   private List<RoundScoreDTO> createScores() {
     return List.of(
-        new RoundScoreDTO("player1", 1, 1, 20, 0, 20, 20, true),
-        new RoundScoreDTO("player2", 0, 0, 10, 0, 10, 10, false)
+        new RoundScoreDTO("player1", 1, 1, 20, 0, 20, 20, true, false),
+        new RoundScoreDTO("player2", 0, 0, 10, 0, 10, 10, false, false)
     );
   }
 

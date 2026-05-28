@@ -1,3 +1,6 @@
+import { apiFetch } from "./api";
+import { API_ENDPOINTS } from "./endpoints";
+
 export type CardDTO = {
     id: number;
     tipoId: string;
@@ -28,8 +31,6 @@ export type BetUpdateEventDTO = {
   roundNumber: number;
   phase: "BETS" | "GAMEPLAY";
   currentTurn: number | null;
-  lastPlayerIndex: number;
-  lastBetAmount: number;
   bets: Record<number, number>;
 };
 
@@ -43,6 +44,7 @@ export type PlayerTableStateDTO = {
   esYo: boolean;
   esTurno: boolean;
   cartaEnMesa: CardDTO | null;
+  inactive?: boolean;
 };
 
 export type TableStateDTO = {
@@ -78,6 +80,15 @@ export type RoundScoreDTO = {
   roundTotalPoints: number;
   accumulatedScore: number;
   isWinner: boolean;
+  leftGame?: boolean;
+};
+
+export type PlayerLeftGameEventDTO = {
+  gameId: number;
+  playerId: number;
+  alias: string;
+  playerIndex: number;
+  activePlayerCount: number;
 };
 
 export type FinalRankingDTO = {
@@ -95,21 +106,7 @@ export type RankingAchievementDTO = {
 };
 
 export async function getMyHand(gameId: number): Promise<HandDTO> {
-    const token = localStorage.getItem("token");
-
-    const response = await fetch(`http://localhost:8080/api/games/${gameId}/hand`, {
-        method: "GET",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-        },
-    });
-
-    if (!response.ok) {
-        throw new Error("No se pudo obtener la mano");
-    }
-
-    return response.json();
+    return apiFetch<HandDTO>(API_ENDPOINTS.GAMES.HAND(gameId));
 }
 
 export async function getTableState(gameId: number): Promise<TableStateDTO> {
@@ -227,4 +224,11 @@ export async function getFinalRanking(gameId: number): Promise<FinalRankingDTO> 
     }
 
     return response.json();
+}
+
+export function leaveGame(id: number): Promise<void> {
+    return apiFetch<void>(API_ENDPOINTS.LOBBY.LEAVE_GAME(id), {
+        method: "POST",
+        skipAuthLogout: true,
+    });
 }
