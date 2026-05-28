@@ -1054,7 +1054,8 @@ class PartidaServiceTest {
 
     when(partidaRepository.findById(game.getId())).thenReturn(Optional.of(game));
     when(jugadorService.getJugadorByEmail(HOST_EMAIL)).thenReturn(Optional.of(host));
-    when(gameStateManager.getGameState(game.getId())).thenReturn(null);
+    when(gameStateManager.getGameState(game.getId()))
+        .thenThrow(new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error al obtener el estado del juego"));
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
@@ -1316,7 +1317,8 @@ class PartidaServiceTest {
 
     when(partidaRepository.findById(game.getId())).thenReturn(Optional.of(game));
     when(jugadorService.getJugadorByEmail(HOST_EMAIL)).thenReturn(Optional.of(host));
-    when(gameStateManager.getGameState(game.getId())).thenReturn(null);
+    when(gameStateManager.getGameState(game.getId()))
+        .thenThrow(new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error al obtener el estado del juego"));
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,

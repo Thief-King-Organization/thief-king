@@ -3,6 +3,7 @@ package com.example.thief_king.service;
 import com.example.thief_king.model.entity.partida.*;
 import com.example.thief_king.model.entity.records.PlayerOnGame;
 import com.example.thief_king.model.entity.rol.Player;
+import com.example.thief_king.model.enums.CardCategory;
 import com.example.thief_king.model.enums.GameStateEnum;
 import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.model.enums.ScoringMethod;
@@ -100,6 +101,9 @@ class PlayServiceTest {
     doNothing().when(gameStateValidator).validatePlayerTurn(round, 1);
     when(gameStateValidator.getCurrentRoundOrThrow(state)).thenReturn(round);
 
+    when(cardService.getCardFromPlayerHand(round, 1, 999))
+        .thenThrow(new ResponseStatusException(HttpStatus.CONFLICT, "La carta no está en tu mano"));
+
     ResponseStatusException ex = assertThrows(
         ResponseStatusException.class,
         () -> playService.playCard(PLAYER_EMAIL, GAME_ID, 999, null)
@@ -132,6 +136,10 @@ class PlayServiceTest {
     doNothing().when(gameStateValidator).validateRoundInPlayingPhase(round);
     doNothing().when(gameStateValidator).validatePlayerTurn(round, 1);
     when(gameStateValidator.getCurrentRoundOrThrow(state)).thenReturn(round);
+
+    when(cardService.getCardFromPlayerHand(round, 1, 10)).thenReturn(card(10));
+    when(trickService.getCurrentTrick(round))
+        .thenThrow(new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "La ronda no tiene una baza activa"));
 
     ResponseStatusException ex = assertThrows(
         ResponseStatusException.class,
@@ -176,6 +184,11 @@ class PlayServiceTest {
     doNothing().when(gameStateValidator).validateRoundInPlayingPhase(round);
     doNothing().when(gameStateValidator).validatePlayerTurn(round, 1);
     when(gameStateValidator.getCurrentRoundOrThrow(state)).thenReturn(round);
+
+    when(cardService.getCardFromPlayerHand(round, 1, 10)).thenReturn(card(10));
+    when(trickService.getCurrentTrick(round)).thenReturn(trick);
+    doThrow(new ResponseStatusException(HttpStatus.CONFLICT, "Ya has jugado una carta en esta baza"))
+        .when(trickService).validatePlayerHasNotPlayedInCurrentTrick(trick, 1);
 
     ResponseStatusException ex = assertThrows(
         ResponseStatusException.class,
@@ -235,6 +248,16 @@ class PlayServiceTest {
     doNothing().when(gameStateValidator).validatePlayerTurn(round, 1);
     when(gameStateValidator.getCurrentRoundOrThrow(state)).thenReturn(round);
 
+    when(cardService.getCardFromPlayerHand(round, 1, 10)).thenReturn(card(10));
+    when(trickService.getCurrentTrick(round)).thenReturn(trick);
+    doAnswer(inv -> {
+        Round r = inv.getArgument(0);
+        Integer pIdx = inv.getArgument(1);
+        Integer cId = inv.getArgument(2);
+        r.getHands().get(pIdx).getCards().removeIf(c -> c.getId().equals(cId));
+        return null;
+    }).when(cardService).removeCardFromPlayerHand(any(), anyInt(), anyInt());
+
     playService.playCard(PLAYER_EMAIL, GAME_ID, 10, null);
 
     assertEquals(0, round.getHands().get(1).getCards().size());
@@ -280,6 +303,30 @@ class PlayServiceTest {
     doNothing().when(gameStateValidator).validatePlayerTurn(round, 1);
     when(gameStateValidator.getCurrentRoundOrThrow(state)).thenReturn(round);
 
+    when(cardService.getCardFromPlayerHand(round, 1, 10)).thenReturn(card(10));
+    when(trickService.getCurrentTrick(round)).thenReturn(trick);
+    doAnswer(inv -> {
+        Round r = inv.getArgument(0);
+        Integer pIdx = inv.getArgument(1);
+        Integer cId = inv.getArgument(2);
+        r.getHands().get(pIdx).getCards().removeIf(c -> c.getId().equals(cId));
+        return null;
+    }).when(cardService).removeCardFromPlayerHand(any(), anyInt(), anyInt());
+    when(trickService.isTrickComplete(any(Trick.class), any(GameState.class))).thenReturn(true);
+    doAnswer(inv -> {
+        Round r = inv.getArgument(0);
+        Trick t = inv.getArgument(1);
+        t.setIsClosed(true);
+        Trick newTrick = Trick.builder()
+            .leader(0)
+            .turn(t.getTurn() + 1)
+            .isClosed(false)
+            .plays(new ArrayList<>())
+            .build();
+        r.setCurrentTrick(newTrick);
+        return null;
+    }).when(trickService).finishTrick(any(), any(), any(), anyLong(), any());
+
     playService.playCard(PLAYER_EMAIL, GAME_ID, 10, null);
 
     assertNotNull(round.getCurrentTrick());
@@ -288,7 +335,7 @@ class PlayServiceTest {
     doNothing().when(gameStateValidator).validateRoundInPlayingPhase(round);
     doNothing().when(gameStateValidator).validatePlayerTurn(round, 1);
     when(gameStateValidator.getCurrentRoundOrThrow(state)).thenReturn(round);
-    when(classicRules.determineTrickWinner(any(Trick.class))).thenReturn(
+    lenient().when(classicRules.determineTrickWinner(any(Trick.class))).thenReturn(
         Play.builder().playerIndex(0).build()
     );
 
@@ -334,9 +381,24 @@ class PlayServiceTest {
     doNothing().when(gameStateValidator).validateRoundInPlayingPhase(round);
     doNothing().when(gameStateValidator).validatePlayerTurn(round, 1);
     when(gameStateValidator.getCurrentRoundOrThrow(state)).thenReturn(round);
-    when(classicRules.determineTrickWinner(any(Trick.class))).thenReturn(
-         Play.builder().playerIndex(0).build()
-     );
+
+    when(cardService.getCardFromPlayerHand(round, 1, 10)).thenReturn(card(10));
+    when(trickService.getCurrentTrick(round)).thenReturn(trick);
+    doAnswer(inv -> {
+        Round r = inv.getArgument(0);
+        Integer pIdx = inv.getArgument(1);
+        Integer cId = inv.getArgument(2);
+        r.getHands().get(pIdx).getCards().removeIf(c -> c.getId().equals(cId));
+        return null;
+    }).when(cardService).removeCardFromPlayerHand(any(), anyInt(), anyInt());
+    when(trickService.isTrickComplete(any(Trick.class), any(GameState.class))).thenReturn(true);
+    doAnswer(inv -> {
+        Round r = inv.getArgument(0);
+        r.setRoundPhase(RoundPhase.PUNTUACION);
+        r.setCurrentTrick(null);
+        r.setTurn(null);
+        return null;
+    }).when(trickService).finishTrick(any(), any(), any(), anyLong(), any());
     playService.playCard(PLAYER_EMAIL, GAME_ID, 10, null);
 
     assertEquals(RoundPhase.PUNTUACION, round.getRoundPhase());
@@ -350,9 +412,9 @@ class PlayServiceTest {
 
   private Game createGame() {
     Game game = mock(Game.class);
-    when(game.getScoringMethod()).thenReturn(ScoringMethod.CLASSIC);
-    when(game.getId()).thenReturn(GAME_ID);
-    when(game.getEstado()).thenReturn(GameStateEnum.EN_CURSO);
+    lenient().when(game.getScoringMethod()).thenReturn(ScoringMethod.CLASSIC);
+    lenient().when(game.getId()).thenReturn(GAME_ID);
+    lenient().when(game.getEstado()).thenReturn(GameStateEnum.EN_CURSO);
     return game;
   }
 
@@ -403,6 +465,7 @@ class PlayServiceTest {
   private Card card(int id) {
     return Card.builder()
         .id(id)
+        .cardType(CardType.builder().id("ct-" + id).category(CardCategory.NUMERO).build())
         .build();
   }
 }

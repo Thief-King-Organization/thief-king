@@ -5,6 +5,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
+import com.example.thief_king.service.game.bet.BetValidator;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -36,6 +38,7 @@ public class BetService {
   private final GameEventPublisher gameEventPublisher;
   private final GameStateValidator gameStateValidator;
   private final ParticipacionService participacionService;
+  private final BetValidator betValidator;
 
   public BetService(
       GameService gameService,
@@ -43,7 +46,8 @@ public class BetService {
       GameStateManager gameStateManager,
       GameEventPublisher gameEventPublisher,
       GameStateValidator gameStateValidator,
-      ParticipacionService participacionService
+      ParticipacionService participacionService,
+      BetValidator betValidator
   ) {
     this.gameService = gameService;
     this.playerService = playerService;
@@ -51,6 +55,7 @@ public class BetService {
     this.gameEventPublisher = gameEventPublisher;
     this.gameStateValidator = gameStateValidator;
     this.participacionService = participacionService;
+    this.betValidator = betValidator;
   }
 
   @Transactional
@@ -90,32 +95,6 @@ public class BetService {
     publishRoundPhaseIfNeeded(gameId, currentRound);
   }
 
-  public boolean areAllBetsDone(Round round, int numPlayers, Set<Integer> inactivePlayerIds) {
-    return round.getBets() != null && round.getBets().size() == numPlayers - inactivePlayerIds.size();
-  }
-
-  public Integer nextPlayerWithoutBet(Round round, int numPlayers, int fromIndex, Set<Integer> inactivePlayerIds) {
-    for (int i = 1; i <= numPlayers; i++) {
-      int next = (fromIndex + i) % numPlayers;
-      if (!round.getBets().containsKey(next) && !inactivePlayerIds.contains(next)) {
-        return next;
-      }
-    }
-    return null;
-  }
-
-  public boolean isLastPlayerToBet(Round round, int numPlayers, Set<Integer> inactivePlayerIds) {
-    int activeCount = numPlayers - inactivePlayerIds.size();
-    return round.getBets() != null && round.getBets().size() == activeCount - 1;
-  }
-
-  public int getPreviousBetsTotal(Round round) {
-    if (round.getBets() == null || round.getBets().isEmpty()) {
-      return 0;
-    }
-    return round.getBets().values().stream().mapToInt(Integer::intValue).sum();
-  }
-
   private void initializeBetsIfNeeded(Round currentRound) {
     if (currentRound.getBets() == null) {
       currentRound.setBets(new HashMap<>());
@@ -138,11 +117,11 @@ public class BetService {
   }
 
   private void validateLastPlayerRestriction(Round currentRound, int numPlayers, int roundNumber, int betAmount, Set<Integer> inactivePlayerIds) {
-    if (!this.isLastPlayerToBet(currentRound, numPlayers, inactivePlayerIds)) {
+    if (!betValidator.isLastPlayerToBet(currentRound, numPlayers, inactivePlayerIds)) {
       return;
     }
 
-    int previousBetsTotal = this.getPreviousBetsTotal(currentRound);
+    int previousBetsTotal = betValidator.getPreviousBetsTotal(currentRound);
     int forbiddenBet = roundNumber - previousBetsTotal;
 
     if (betAmount == forbiddenBet) {
@@ -158,7 +137,7 @@ public class BetService {
   }
 
   private void advanceRoundAfterBet(Round currentRound, int numPlayers, Integer playerIndex, Set<Integer> inactivePlayerIds) {
-    if (this.areAllBetsDone(currentRound, numPlayers, inactivePlayerIds)) {
+    if (betValidator.areAllBetsDone(currentRound, numPlayers, inactivePlayerIds)) {
       currentRound.setRoundPhase(RoundPhase.JUEGO);
       currentRound.setTurn(currentRound.getLeader());
 
@@ -173,7 +152,7 @@ public class BetService {
       return;
     }
 
-    Integer nextPlayer = this.nextPlayerWithoutBet(currentRound, numPlayers, playerIndex, inactivePlayerIds);
+    Integer nextPlayer = betValidator.getNextPlayerWithoutBet(currentRound, numPlayers, playerIndex, inactivePlayerIds);
     currentRound.setTurn(nextPlayer);
   }
 

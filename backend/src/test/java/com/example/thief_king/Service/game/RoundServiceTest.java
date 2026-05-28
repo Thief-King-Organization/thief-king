@@ -281,9 +281,12 @@ class RoundServiceTest {
 
   @Test
   void advanceToNextRoundIfStillInScoreSummaryDoesNothingIfRoundIsNoLongerInScorePhase() {
-    Round currentRound = createRound(1, RoundPhase.APUESTAS);
-    GameState gameState = createGameState(currentRound);
+    Round currentRound = mock(Round.class);
+    when(currentRound.getRoundNumber()).thenReturn(1);
+    when(currentRound.getRoundPhase()).thenReturn(RoundPhase.APUESTAS);
 
+    GameState gameState = mock(GameState.class);
+    when(gameState.getCurrentRound()).thenReturn(currentRound);
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
 
     roundService.advanceToNextRoundIfStillInScoreSummary(GAME_ID, 1);
