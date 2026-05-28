@@ -36,7 +36,7 @@ export function TopPlayer({ player, position, revealed }: TopPlayerProps) {
   return (
     <article className={`top-player top-player--${position} ${revealed ? "top-player--revealed" : ""}`}>
       <div className="top-player-avatar">
-        {position === 1 && <span className="winner-crown">♛</span>}
+        {position === 1}
         <span className="top-player-position">{position}</span>
       </div>
 

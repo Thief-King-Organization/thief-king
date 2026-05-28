@@ -171,8 +171,19 @@ public class RoundService {
 
   @Transactional
   public void advanceToNextRoundIfStillInScoreSummary(Long gameId, Integer expectedRoundNumber) {
-    GameState gameState = gameStateManager.getGameState(gameId);
-    Round currentRound = getCurrentRound(gameState);
+    GameState gameState;
+
+    try {
+      gameState = gameStateManager.getGameState(gameId);
+    } catch (ResponseStatusException ex) {
+      return;
+    }
+
+    Round currentRound = gameState.getCurrentRound();
+
+    if (currentRound == null) {
+      return;
+    }
 
     if (!currentRound.getRoundNumber().equals(expectedRoundNumber)) {
       return;
@@ -183,10 +194,11 @@ public class RoundService {
     }
 
     Game game = gameRepository.findById(gameId)
-        .orElseThrow(() -> new ResponseStatusException(
-            HttpStatus.NOT_FOUND,
-            "Partida no encontrada"
-        ));
+        .orElse(null);
+
+    if (game == null || game.getEstado() != GameStateEnum.EN_CURSO) {
+      return;
+    }
 
     advanceToNextRound(game);
   }

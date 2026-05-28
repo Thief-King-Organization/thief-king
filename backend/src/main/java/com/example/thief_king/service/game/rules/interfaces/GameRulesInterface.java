@@ -9,4 +9,6 @@ public interface GameRulesInterface {
   Integer calculateRoundPoints(Integer roundNumber, Integer bet, Integer wonTricks);
 
   Integer calculateTrickBonusPoints(Integer winnerPlayerIndex, Trick trick);
+
+  Play determineTrickWinnerIgnoringPolice(Trick trick);
 }

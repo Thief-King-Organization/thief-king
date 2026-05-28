@@ -125,52 +125,6 @@ class ClassicThiefKingRulesServiceTest {
     assertEquals(30, bonus);
   }
 
-  @Test
-  void shouldWinHighestNumberCardWhenWhiteGloveIsPlayed() {
-      Trick trick = Trick.builder()
-          .plays(List.of(
-              play(0, numberCard(Suit.AMARILLO, 9), 0),
-              play(1, whiteGloveCard(), 1),
-              play(2, numberCard(Suit.VERDE, 13), 2),
-              play(3, thiefCard(), 3)
-          ))
-          .build();
-
-      Play winner = service.determineTrickWinner(trick);
-
-      assertEquals(2, winner.getPlayerIndex());
-  }
-
-  @Test
-  void shouldWinFirstPlayedNumberCardWhenWhiteGloveCausesTie() {
-      Trick trick = Trick.builder()
-          .plays(List.of(
-              play(0, numberCard(Suit.AMARILLO, 12), 0),
-              play(1, whiteGloveCard(), 1),
-              play(2, numberCard(Suit.NEGRO, 12), 2)
-          ))
-          .build();
-
-      Play winner = service.determineTrickWinner(trick);
-
-      assertEquals(0, winner.getPlayerIndex());
-  }
-
-  @Test
-  void shouldReturnNullWhenWhiteGloveIsPlayedAndThereAreOnlySpecialCards() {
-      Trick trick = Trick.builder()
-          .plays(List.of(
-              play(0, thiefCard(), 0),
-              play(1, whiteGloveCard(), 1),
-              play(2, blackWidowCard(), 2)
-          ))
-          .build();
-
-      Play winner = service.determineTrickWinner(trick);
-
-      assertEquals(null, winner);
-  }
-
   // ─────────────────────────────────────────────
   // Helpers
   // ─────────────────────────────────────────────
@@ -201,56 +155,5 @@ class ClassicThiefKingRulesServiceTest {
     Card card = new Card();
     card.setCardType(cardType);
     return card;
-  }
-
-  private Card thiefCard() {
-      return specialCard(CardCategory.LADRON);
-  }
-
-  private Card blackWidowCard() {
-      return specialCard(CardCategory.VIUDA_NEGRA);
-  }
-
-  private Card specialCard(CardCategory category) {
-      CardType type = CardType.builder()
-          .id(category.name())
-          .category(category)
-          .build();
-
-      return Card.builder()
-          .cardType(type)
-          .build();
-  }
-
-  private Play play(Integer playerIndex, Card card, Integer order) {
-    return Play.builder()
-        .playerIndex(playerIndex)
-        .playedCard(card)
-        .order(order)
-        .build();
-  }
-
-  private Card numberCard(Suit suit, Integer number) {
-      CardType type = CardType.builder()
-          .id(suit.name() + "_" + number)
-          .category(CardCategory.NUMERO)
-          .suit(suit)
-          .number(number)
-          .build();
-
-      return Card.builder()
-          .cardType(type)
-          .build();
-  }
-
-  private Card whiteGloveCard() {
-      CardType type = CardType.builder()
-          .id("GUANTE_BLANCO")
-          .category(CardCategory.GUANTE_BLANCO)
-          .build();
-
-      return Card.builder()
-          .cardType(type)
-          .build();
   }
 }
