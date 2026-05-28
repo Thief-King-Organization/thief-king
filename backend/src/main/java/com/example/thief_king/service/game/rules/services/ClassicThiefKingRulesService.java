@@ -14,44 +14,30 @@ import com.example.thief_king.service.game.rules.utils.CardRulesHelper;
 
 @Service("classicRules")
 public class ClassicThiefKingRulesService implements GameRulesInterface {
-  
-  private static final Integer CURRENT_WINS = 1;
-  private static final Integer POSSIBLE_WINS = -1;
-  private final CardRulesHelper cardRulesHelper;
 
-  public ClassicThiefKingRulesService(CardRulesHelper cardRulesHelper) {
+  private final CardRulesHelper cardRulesHelper;
+  private final ClassicTrickResolver classicTrickResolver;
+
+  public ClassicThiefKingRulesService(CardRulesHelper cardRulesHelper, ClassicTrickResolver classicTrickResolver){
     this.cardRulesHelper = cardRulesHelper;
+    this.classicTrickResolver = classicTrickResolver;
   }
 
   @Override
   public Play determineTrickWinner(Trick trick) {
-      validateTrickHasPlays(trick);
+    return classicTrickResolver.determineTrickWinner(trick);
+  }
 
-      if (trickContainsWhiteGlove(trick)) {
-        return determineWinnerWithWhiteGlove(trick);
-      }
-
-      if (isAllEscapes(trick)) {
-        return trick.getPlays().get(0); 
-      }
-
-      return trick.getPlays().stream()
-        .reduce((currentWinner, possibleWinner) -> 
-          comparePlays(currentWinner, possibleWinner, trick) >= 0
-            ? currentWinner
-            : possibleWinner
-        ).orElseThrow(() -> 
-            new IllegalStateException("No se pudo determinar el ganador de la baza."));
+  @Override
+  public Play determineTrickWinnerIgnoringPolice(Trick trick) {
+    return classicTrickResolver.determineTrickWinnerIgnoringPolice(trick);
   }
 
   @Override
   public Integer calculateRoundPoints(Integer roundNumber, Integer bet, Integer wonTricks) {
-    Integer points;
-
-    points = bet == 0 ? calculatePointsIfBetZero(roundNumber, wonTricks) 
-      : calculatePointsIfBetNonZero(bet, wonTricks);
-    
-    return points;
+    return bet == 0
+        ? calculatePointsIfBetZero(roundNumber, bet, wonTricks)
+        : calculatePointsIfBetNonZero(bet, wonTricks);
   }
 
   @Override
@@ -89,7 +75,7 @@ public class ClassicThiefKingRulesService implements GameRulesInterface {
     return bonus;
   }
 
-  private Integer calculatePointsIfBetZero(Integer roundNumber, Integer wonTricks) {
+  private Integer calculatePointsIfBetZero(Integer roundNumber, Integer bet, Integer wonTricks) {
     return wonTricks == 0 ? roundNumber * 10 : -roundNumber * 10;
   }
 
@@ -100,134 +86,11 @@ public class ClassicThiefKingRulesService implements GameRulesInterface {
 
     return -10 * Math.abs(bet - wonTricks);
   }
-  
 
   private void validateTrickHasPlays(Trick trick) {
     if (trick.getPlays() == null || trick.getPlays().isEmpty()) {
       throw new IllegalArgumentException("La baza debe tener al menos una jugada.");
     }
-  }
-
-  private boolean isAllEscapes(Trick trick) {
-    return trick.getPlays().stream()
-        .allMatch(cardRulesHelper::isEscapePlay);
-  }
-  
-  private Integer comparePlays(Play currentWinner, Play possibleWinner, Trick trick) {
-    if (winByClassicSpecialCardsRules(currentWinner, possibleWinner, trick)) {
-      return CURRENT_WINS;
-    }
-
-    if (winByClassicSpecialCardsRules(possibleWinner, currentWinner, trick)) {
-      return POSSIBLE_WINS;
-    }
-
-    return compareNumberCards(currentWinner.getPlayedCard(), possibleWinner.getPlayedCard(), trick);
-  }
-
-  private Integer compareNumberCards(Card currentWinnerCard, Card possibleWinnerCard, Trick trick) {
-    if (!cardRulesHelper.isNumberCard(currentWinnerCard) || !cardRulesHelper.isNumberCard(possibleWinnerCard)) {
-      return CURRENT_WINS;
-    }
-
-    Suit leadSuit = cardRulesHelper.getLeadSuit(trick);
-
-    Suit currentSuit = currentWinnerCard.getCardType().getSuit();
-    Suit possibleSuit = possibleWinnerCard.getCardType().getSuit();
-
-    boolean currentIsTrump = cardRulesHelper.isTrump(currentWinnerCard);
-    boolean possibleIsTrump = cardRulesHelper.isTrump(possibleWinnerCard);
-
-    if (currentIsTrump && !possibleIsTrump) {
-      return CURRENT_WINS;
-    }
-
-    if (!currentIsTrump && possibleIsTrump) {
-      return POSSIBLE_WINS;
-    }
-
-    boolean currentFollowsLead = currentSuit == leadSuit;
-    boolean possibleFollowsLead = possibleSuit == leadSuit;
-
-    if (currentFollowsLead && !possibleFollowsLead) {
-      return CURRENT_WINS;
-    }
-
-    if (!currentFollowsLead && possibleFollowsLead) {
-      return POSSIBLE_WINS;
-    }
-
-    Integer currentNumber = currentWinnerCard.getCardType().getNumber();
-    Integer possibleNumber = possibleWinnerCard.getCardType().getNumber();
-
-    return currentNumber >= possibleNumber ? CURRENT_WINS : POSSIBLE_WINS;
-  }
-
-
-  private boolean winByClassicSpecialCardsRules(Play play1, Play play2, Trick trick) {
-    Card card1 = play1.getPlayedCard();
-    Card card2 = play2.getPlayedCard();
-    
-    if (cardRulesHelper.isEscapePlay(play1)) {
-      return false;
-    }
-
-    if (cardRulesHelper.isEscapePlay(play2)) {
-      return true;
-    }
-
-    if (checkBlackWidowVsOthersWithContext(play1, play2, trick)) {
-      return true;
-    }
-
-    if (checkBlackWidowVsOthersWithContext(play2, play1, trick)) {
-      return false;
-    }
-
-    if (cardRulesHelper.isBlackWidow(card1) && cardRulesHelper.isThiefKing(card2)) {
-      return true;
-    }
-
-    if (cardRulesHelper.isThiefKing(card1) && cardRulesHelper.isThiefPlay(play2)) {
-      return true;
-    }
-
-    if (cardRulesHelper.isThiefPlay(play1) && cardRulesHelper.isBlackWidow(card2)) {
-      return true;
-    }
-
-    boolean play1IsSpecial = cardRulesHelper.isThiefKing(card1) || cardRulesHelper.isThiefPlay(play1) || cardRulesHelper.isBlackWidow(card1);
-    return play1IsSpecial && cardRulesHelper.isNumberCard(card2);
-  }
-
-  private boolean checkBlackWidowVsOthersWithContext(Play play1, Play play2, Trick trick) {
-    Card card1 = play1.getPlayedCard();
-    Card card2 = play2.getPlayedCard();
-
-    if (!cardRulesHelper.isBlackWidow(card1) || cardRulesHelper.isBlackWidow(card2)) {
-      return false;
-    }
-    return hasBlackWidowAndThiefKing(trick);
-  }  
-
-  private boolean hasBlackWidowAndThiefKing(Trick trick) {
-    boolean hasBlackWidow = trick.getPlays().stream()
-        .anyMatch(play -> cardRulesHelper.isBlackWidow(play.getPlayedCard()));
-
-    boolean hasThiefKing = trick.getPlays().stream()
-        .anyMatch(play -> cardRulesHelper.isThiefKing(play.getPlayedCard()));
-
-    return hasBlackWidow && hasThiefKing;
-  }
-
-  public boolean playerHasLeadSuit(List<Card> playerHand, Suit leadSuit) {
-    if (leadSuit == null) {
-      return false;
-    }
-
-    return playerHand.stream()
-        .filter(cardRulesHelper::isNumberCard)
-        .anyMatch(card -> card.getCardType().getSuit() == leadSuit);
   }
 
   private Integer calculateCapturedFourteenBonus(Trick trick) {
@@ -238,6 +101,16 @@ public class ClassicThiefKingRulesService implements GameRulesInterface {
         .filter(card -> Integer.valueOf(14).equals(card.getCardType().getNumber()))
         .mapToInt(card -> cardRulesHelper.isTrump(card) ? 20 : 10)
         .sum();
+  }
+
+  public boolean playerHasLeadSuit(List<Card> playerHand, Suit leadSuit) {
+    if (leadSuit == null) {
+      return false;
+    }
+
+    return playerHand.stream()
+        .filter(cardRulesHelper::isNumberCard)
+        .anyMatch(card -> card.getCardType().getSuit() == leadSuit);
   }
 
   public Card getLeadCard(Trick trick) {
@@ -251,34 +124,4 @@ public class ClassicThiefKingRulesService implements GameRulesInterface {
         .findFirst()
         .orElse(null);
   }
-
-  private boolean trickContainsWhiteGlove(Trick trick) {
-    return trick.getPlays().stream()
-        .map(Play::getPlayedCard)
-        .anyMatch(cardRulesHelper::isWhiteGlove);
-  }
-
-  private Play determineWinnerWithWhiteGlove(Trick trick) {
-    List<Play> numberPlays = trick.getPlays().stream()
-        .filter(play -> cardRulesHelper.isNumberCard(play.getPlayedCard()))
-        .toList();
-
-    if (numberPlays.isEmpty()) {
-        return null;
-    }
-
-    return numberPlays.stream()
-        .reduce((currentWinner, possibleWinner) -> {
-            Integer currentNumber = currentWinner.getPlayedCard().getCardType().getNumber();
-            Integer possibleNumber = possibleWinner.getPlayedCard().getCardType().getNumber();
-
-            if (possibleNumber > currentNumber) {
-                return possibleWinner;
-            }
-
-            return currentWinner;
-        })
-        .orElse(null);
-  }
-
 }
