@@ -60,4 +60,8 @@ public class GameRoundResult {
 
   @Column(nullable = false)
   private Boolean isWinner;
+
+  @Column(name = "left_game", nullable = false)
+  @Builder.Default
+  private Boolean leftGame = false;
 }

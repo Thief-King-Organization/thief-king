@@ -1,13 +1,17 @@
 package com.example.thief_king.service;
 
+import com.example.thief_king.model.dto.game.RoundScoreDTO;
+import com.example.thief_king.model.entity.partida.Deck;
 import com.example.thief_king.model.entity.partida.GameState;
 import com.example.thief_king.model.entity.partida.CardType;
+import com.example.thief_king.model.entity.partida.Round;
 import com.example.thief_king.model.entity.records.PlayerOnGame;
 import com.example.thief_king.model.enums.CardCategory;
 import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.model.enums.Suit;
 import com.example.thief_king.service.game.GameStateManager;
 import com.example.thief_king.service.game.result.GameResultService;
+import com.example.thief_king.service.game.round.RoundFactory;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,11 +25,14 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class GameStateManagerTest {
 
   @Mock private GameResultService gameResultService;
+  @Mock private RoundFactory roundFactory;
 
   private GameStateManager gameStateManager;
   private List<CardType> tipoCartas;
@@ -35,7 +42,7 @@ class GameStateManagerTest {
 
   @BeforeEach
   void setUp() {
-    gameStateManager = new GameStateManager(null, null, null, gameResultService);
+    gameStateManager = new GameStateManager(roundFactory, null, gameResultService);
     tipoCartas = crearTipoCartasCompletas();
     jugadores = List.of(
         new PlayerOnGame(1, "Player1", 0),
@@ -106,12 +113,43 @@ class GameStateManagerTest {
   }
 
   @Test
-  void eliminarJuegoEliminaElEstado() {
-    gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
-    assertNotNull(gameStateManager.getGameState(PARTIDA_ID));
+  void shouldAccumulateScoresAcrossTwoRounds() {
+    Round mockRound = Round.builder()
+        .roundNumber(1)
+        .hands(new ArrayList<>())
+        .build();
+    when(roundFactory.createRound(anyInt(), anyInt(), any(Deck.class)))
+        .thenReturn(mockRound);
 
-    gameStateManager.eliminarJuego(PARTIDA_ID);
-    assertNull(gameStateManager.getGameState(PARTIDA_ID));
+    gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
+
+    // Round 1: each player gets accumulatedScore=60
+    List<RoundScoreDTO> round1Scores = List.of(
+        new RoundScoreDTO("Player1", null, null, null, null, null, 60, null, null),
+        new RoundScoreDTO("Player2", null, null, null, null, null, 60, null, null),
+        new RoundScoreDTO("Player3", null, null, null, null, null, 60, null, null)
+    );
+    gameStateManager.applyRoundScores(PARTIDA_ID, round1Scores);
+
+    GameState state = gameStateManager.getGameState(PARTIDA_ID);
+    for (PlayerOnGame player : state.getPlayers()) {
+      assertEquals(60, player.puntosTotales(),
+          "After round 1, player " + player.alias() + " should have 60 total points");
+    }
+
+    // Round 2: accumulatedScore reflects sum (60 + 80 = 140)
+    List<RoundScoreDTO> round2Scores = List.of(
+        new RoundScoreDTO("Player1", null, null, null, null, null, 140, null, null),
+        new RoundScoreDTO("Player2", null, null, null, null, null, 140, null, null),
+        new RoundScoreDTO("Player3", null, null, null, null, null, 140, null, null)
+    );
+    gameStateManager.applyRoundScores(PARTIDA_ID, round2Scores);
+
+    state = gameStateManager.getGameState(PARTIDA_ID);
+    for (PlayerOnGame player : state.getPlayers()) {
+      assertEquals(140, player.puntosTotales(),
+          "After round 2, player " + player.alias() + " should have 140 total points");
+    }
   }
 
   private List<CardType> crearTipoCartasCompletas() {

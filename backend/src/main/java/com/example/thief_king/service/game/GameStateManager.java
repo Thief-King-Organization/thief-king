@@ -4,7 +4,6 @@ import com.example.thief_king.model.dto.game.RoundScoreDTO;
 import com.example.thief_king.model.entity.partida.*;
 import com.example.thief_king.model.entity.records.PlayerOnGame;
 import com.example.thief_king.model.enums.GameStateEnum;
-import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.repository.GameRepository;
 import com.example.thief_king.service.game.result.GameResultService;
 import com.example.thief_king.service.game.round.RoundFactory;
@@ -23,13 +22,11 @@ public class GameStateManager {
   private final ConcurrentHashMap<Long, GameState> activeGames = new ConcurrentHashMap<>();
   private final RoundFactory roundFactory;
   private final GameRepository gameRepository;
-  private final GameEventPublisher gameEventPublisher;
   private final GameResultService gameResultService;
   
-  public GameStateManager(RoundFactory roundFactory, GameRepository gameRepository, GameEventPublisher gameEventPublisher, GameResultService gameResultService) {
+  public GameStateManager(RoundFactory roundFactory, GameRepository gameRepository, GameResultService gameResultService) {
     this.roundFactory = roundFactory;
     this.gameRepository = gameRepository;
-    this.gameEventPublisher = gameEventPublisher;
     this.gameResultService = gameResultService;
   }
   public GameState createGame(Long partidaId, List<PlayerOnGame> jugadores, List<CardType> tipoCartas) {
@@ -59,10 +56,6 @@ public class GameStateManager {
     return game;
   }
 
-  public void eliminarJuego(Long partidaId) {
-    activeGames.remove(partidaId);
-  }
-
   public void replaceCurrentRound(Long gameId, Round round) {
 
     GameState gameState = getGameState(gameId);
@@ -75,14 +68,22 @@ public class GameStateManager {
 
     GameState gameState = getGameState(gameId);
 
-    List<PlayerOnGame> updatedPlayers = gameState.getPlayers().stream()
-      .map(player -> {RoundScoreDTO score = roundScores.stream()
+    List<PlayerOnGame> updatedPlayers = new ArrayList<>();
+    List<PlayerOnGame> players = gameState.getPlayers();
+
+    for (int i = 0; i < players.size(); i++) {
+      PlayerOnGame player = players.get(i);
+      if (gameState.getInactivePlayerIds().contains(i)) {
+        updatedPlayers.add(player);
+        continue;
+      }
+      RoundScoreDTO score = roundScores.stream()
         .filter(s -> s.alias().equals(player.alias()))
         .findFirst()
         .orElseThrow();
-        
-        return new PlayerOnGame(player.jugadorId(), player.alias(), score.accumulatedScore());
-      }).toList();
+
+      updatedPlayers.add(new PlayerOnGame(player.jugadorId(), player.alias(), score.accumulatedScore()));
+    }
 
     gameState.setPlayers(updatedPlayers);
   }
@@ -92,7 +93,9 @@ public class GameStateManager {
     game.setEndDate(LocalDateTime.now());
     gameRepository.save(game);
 
-    gameResultService.persistResults(game, gameState.getPlayers());
+    gameResultService.persistResults(game, gameState.getPlayers(), gameState.getInactivePlayerIds());
+
+    activeGames.remove(game.getId());
   }
 
 }

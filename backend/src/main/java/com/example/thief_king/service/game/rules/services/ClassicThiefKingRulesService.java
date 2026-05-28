@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 import com.example.thief_king.model.entity.partida.Card;
 import com.example.thief_king.model.entity.partida.Play;
 import com.example.thief_king.model.entity.partida.Trick;
-import com.example.thief_king.model.enums.CardCategory;
 import com.example.thief_king.model.enums.Suit;
 import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
 import com.example.thief_king.service.game.rules.utils.CardRulesHelper;
@@ -43,7 +42,7 @@ public class ClassicThiefKingRulesService implements GameRulesInterface {
   public Integer calculateRoundPoints(Integer roundNumber, Integer bet, Integer wonTricks) {
     Integer points;
 
-    points = bet == 0 ? calculatePointsIfBetZero(roundNumber, bet, wonTricks) 
+    points = bet == 0 ? calculatePointsIfBetZero(roundNumber, wonTricks) 
       : calculatePointsIfBetNonZero(bet, wonTricks);
     
     return points;
@@ -84,7 +83,7 @@ public class ClassicThiefKingRulesService implements GameRulesInterface {
     return bonus;
   }
 
-  private Integer calculatePointsIfBetZero(Integer roundNumber, Integer bet, Integer wonTricks) {
+  private Integer calculatePointsIfBetZero(Integer roundNumber, Integer wonTricks) {
     return wonTricks == 0 ? roundNumber * 10 : -roundNumber * 10;
   }
 

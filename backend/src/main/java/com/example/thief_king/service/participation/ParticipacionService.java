@@ -48,6 +48,11 @@ public class ParticipacionService {
       return participacionRepository.existsById(id);
     }
 
+    @Transactional(readOnly = true)
+    public boolean existsPlayerInGame(String email, Long gameId) {
+      return participacionRepository.existsPlayerInGame(email, gameId);
+    }
+
     @Transactional
     public void flush(){
       participacionRepository.flush();

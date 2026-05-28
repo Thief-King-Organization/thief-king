@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PATHS } from "../routes/paths";
 import { useAuth } from "../auth/useAuth";
 import { Modal } from "../components/Modal";
 import { LogoutIcon } from "../assets/LogoutIcon";
 import { createGame } from "../services/games";
+import { getActiveLobby, getLobby } from "../services/lobby";
 import "../styles/home.css";
 
 export default function Home() {
@@ -17,6 +18,20 @@ export default function Home() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [maxJugadores, setMaxJugadores] = useState(4);
   const [creating, setCreating] = useState(false);
+  const [activeGame, setActiveGame] = useState<{ id: number; estado: string } | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    getActiveLobby()
+      .then(({ id }) => getLobby(id))
+      .then((lobby) => {
+        if (!cancelled && (lobby.estado === "LOBBY" || lobby.estado === "EN_CURSO")) {
+          setActiveGame({ id: lobby.id, estado: lobby.estado });
+        }
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
 
   const handleLogout = () => {
     void Promise.resolve(logout()).then(() => {
@@ -54,6 +69,28 @@ export default function Home() {
   };
 
   return (
+    <>
+      {activeGame && (
+        <div className="active-game-banner">
+          <span>
+            {activeGame.estado === "LOBBY"
+              ? "Tienes una sala de espera activa"
+              : "Tienes una partida en curso"}
+          </span>
+          <button
+            className="banner-return-btn"
+            onClick={() => nav(
+              (activeGame.estado === "LOBBY"
+                ? PATHS.LOBBY
+                : PATHS.GAME
+              ).replace(":gameId", String(activeGame.id)),
+              { replace: true }
+            )}
+          >
+            {activeGame.estado === "LOBBY" ? "Volver a la sala" : "Reconectar"}
+          </button>
+        </div>
+      )}
     <div className="home-container">
       
       <Modal
@@ -188,6 +225,7 @@ export default function Home() {
         </div>
       </div>
     </div>
+    </>  
   );
 }
 

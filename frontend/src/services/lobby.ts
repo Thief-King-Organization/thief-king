@@ -21,7 +21,7 @@ export function getLobby(id: number) {
 }
 
 export function leaveLobby(id: number) {
-    return apiFetch<void>(API_ENDPOINTS.LOBBY.LEAVE(id), {
+    return apiFetch<void>(API_ENDPOINTS.LOBBY.LEAVE_LOBBY(id), {
         method: "POST",
         skipAuthLogout: true,
     });

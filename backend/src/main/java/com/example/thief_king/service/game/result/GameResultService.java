@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
@@ -32,12 +33,32 @@ public class GameResultService {
     }
 
     @Transactional
-    public void persistResults(Game game, List<PlayerOnGame> players) {
+    public void persistResults(Game game, List<PlayerOnGame> players, Set<Integer> inactivePlayerIds) {
         LocalDateTime now = LocalDateTime.now();
 
-        List<PlayerOnGame> sorted = players.stream()
-                .sorted(Comparator.comparingInt(PlayerOnGame::puntosTotales).reversed())
-                .toList();
+        // Separate active and inactive players by index
+        List<PlayerOnGame> activePlayers = new ArrayList<>();
+        List<PlayerOnGame> inactivePlayersList = new ArrayList<>();
+        for (int i = 0; i < players.size(); i++) {
+            if (inactivePlayerIds.contains(i)) {
+                inactivePlayersList.add(players.get(i));
+            } else {
+                activePlayers.add(players.get(i));
+            }
+        }
+
+        // Sort each group by score descending, null-safe
+        Comparator<PlayerOnGame> byScoreDesc = Comparator.comparing(
+                PlayerOnGame::puntosTotales,
+                Comparator.nullsLast(Comparator.reverseOrder())
+        );
+        activePlayers.sort(byScoreDesc);
+        inactivePlayersList.sort(byScoreDesc);
+
+        // Combine: active first, then inactive
+        List<PlayerOnGame> sorted = new ArrayList<>();
+        sorted.addAll(activePlayers);
+        sorted.addAll(inactivePlayersList);
 
         List<GameResult> results = sorted.stream()
                 .map(pog -> {
@@ -57,6 +78,9 @@ public class GameResultService {
                 })
                 .toList();
 
+        // Delete existing results for idempotency before inserting new ones
+        gameResultRepository.deleteByGameId(game.getId());
+        gameResultRepository.flush();
         gameResultRepository.saveAll(results);
     }
 

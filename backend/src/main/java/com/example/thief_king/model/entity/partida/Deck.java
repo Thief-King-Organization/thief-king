@@ -30,6 +30,11 @@ public class Deck {
     return mazo;
   }
 
+  public void addCards(List<Card> returnedCards) {
+    cards.addAll(returnedCards);
+    barajar();
+  }
+
   public void barajar() {
     Collections.shuffle(cards);
   }

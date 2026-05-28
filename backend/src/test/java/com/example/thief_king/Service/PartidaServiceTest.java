@@ -32,6 +32,7 @@ import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
 import com.example.thief_king.service.participation.ParticipacionService;
 import com.example.thief_king.service.player.PlayerService;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -88,6 +89,11 @@ class PartidaServiceTest {
   private static final String HOST_EMAIL = "host@test.com";
   private static final Long PARTIDA_ID = 100L;
   private static final String VALID_CODE_10 = "ABCDEFGHIJ";
+
+  @BeforeEach
+  void setUp() {
+    lenient().when(participacionService.existsPlayerInGame(anyString(), anyLong())).thenReturn(true);
+  }
 
   @Test
   void createPartidaPublicaCorrectly() {
@@ -381,7 +387,7 @@ class PartidaServiceTest {
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> partidaService.abandonarPartida(email, gameId));
+        () -> partidaService.leaveLobby(email, gameId));
 
     assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
     assertEquals("Partida no encontrada", ex.getReason());
@@ -401,7 +407,7 @@ class PartidaServiceTest {
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> partidaService.abandonarPartida(PLAYER_EMAIL, gameId));
+        () -> partidaService.leaveLobby(PLAYER_EMAIL, gameId));
 
     assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
     assertEquals("Usuario no encontrado", ex.getReason());
@@ -423,7 +429,7 @@ class PartidaServiceTest {
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> partidaService.abandonarPartida(PLAYER_EMAIL, gameId));
+        () -> partidaService.leaveLobby(PLAYER_EMAIL, gameId));
 
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
     assertEquals("No estás en esta partida", ex.getReason());
@@ -443,7 +449,7 @@ class PartidaServiceTest {
     when(participacionService.countByPartidaId(gameId)).thenReturn(0L);
 
     // WHEN
-    partidaService.abandonarPartida(HOST_EMAIL, gameId);
+    partidaService.leaveLobby(HOST_EMAIL, gameId);
 
     // THEN
     verify(participacionService).deleteById(any(ParticipationId.class));
@@ -467,7 +473,7 @@ class PartidaServiceTest {
     when(participacionService.countByPartidaId(gameId)).thenReturn(0L);
 
     // WHEN
-    partidaService.abandonarPartida(HOST_EMAIL, gameId);
+    partidaService.leaveLobby(HOST_EMAIL, gameId);
 
     // THEN
     verify(partidaRepository).delete(partida);
@@ -490,7 +496,7 @@ class PartidaServiceTest {
     when(participacionService.findAllByPartidaId(gameId)).thenReturn(java.util.List.of());
 
     // WHEN
-    partidaService.abandonarPartida(PLAYER_EMAIL, gameId);
+    partidaService.leaveLobby(PLAYER_EMAIL, gameId);
 
     // THEN
     verify(participacionService).deleteById(any(ParticipationId.class));
@@ -515,7 +521,7 @@ class PartidaServiceTest {
     when(participacionService.findAllByPartidaId(gameId)).thenReturn(java.util.List.of());
 
     // WHEN
-    partidaService.abandonarPartida(PLAYER_EMAIL, gameId);
+    partidaService.leaveLobby(PLAYER_EMAIL, gameId);
 
     // THEN
     verify(participacionService).deleteById(any(ParticipationId.class));
@@ -543,7 +549,7 @@ class PartidaServiceTest {
     when(participacionService.findAllByPartidaId(gameId)).thenReturn(java.util.List.of(newHostParticipacion));
 
     // WHEN
-    partidaService.abandonarPartida(HOST_EMAIL, gameId);
+    partidaService.leaveLobby(HOST_EMAIL, gameId);
 
     // THEN
     verify(participacionService).deleteById(any(ParticipationId.class));
@@ -645,11 +651,12 @@ class PartidaServiceTest {
 
     Participation participacion = createParticipation(anfitrion, partida, true);
 
+    when(participacionService.existsPlayerInGame(anfitrion.getEmail(), gameId)).thenReturn(true);
     when(partidaRepository.findById(gameId)).thenReturn(Optional.of(partida));
     when(participacionService.findAllByPartidaId(gameId)).thenReturn(java.util.List.of(participacion));
 
     // WHEN
-    LobbyDTO result = partidaService.getLobbyData(gameId);
+    LobbyDTO result = partidaService.getLobbyData(anfitrion.getEmail(), gameId);
 
     // THEN
     assertNotNull(result);
@@ -665,14 +672,30 @@ class PartidaServiceTest {
   void getLobbyDataFailsIfGameNotFound() {
     // GIVEN
     Long gameId = 999L;
+    when(participacionService.existsPlayerInGame(PLAYER_EMAIL, gameId)).thenReturn(true);
     when(partidaRepository.findById(gameId)).thenReturn(Optional.empty());
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        () -> partidaService.getLobbyData(gameId));
+        () -> partidaService.getLobbyData(PLAYER_EMAIL, gameId));
 
     assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
     assertEquals("Partida no encontrada", ex.getReason());
+  }
+
+  @Test
+  void getLobbyDataFailsIfPlayerNotInGame() {
+    // GIVEN
+    when(participacionService.existsPlayerInGame(anyString(), anyLong())).thenReturn(false);
+
+    // WHEN & THEN
+    ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+        () -> partidaService.getLobbyData(PLAYER_EMAIL, PARTIDA_ID));
+
+    assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+    assertEquals("No perteneces a esta partida", ex.getReason());
+
+    verify(partidaRepository, never()).findById(anyLong());
   }
 
   // ──────────────────────────────────────────────────
@@ -1067,6 +1090,8 @@ class PartidaServiceTest {
     when(partidaRepository.findById(gameId)).thenReturn(Optional.of(game));
     when(jugadorService.getJugadorByEmail(HOST_EMAIL)).thenReturn(Optional.of(requester));
     when(gameStateManager.getGameState(gameId)).thenReturn(gameState);
+    when(jugadorService.findPlayerIndex(any(), eq(99)))
+        .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "El jugador no pertenece a esta partida"));
 
     // WHEN & THEN
     ResponseStatusException ex = assertThrows(ResponseStatusException.class,
@@ -1110,6 +1135,26 @@ class PartidaServiceTest {
 
     assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
     assertEquals("No se encontró la mano del jugador", ex.getReason());
+  }
+
+  // ──────────────────────────────────────────────────
+  // TESTS: getMyHand — 403 participation validation
+  // ──────────────────────────────────────────────────
+
+  @Test
+  void getMyHandFailsIfPlayerNotInGame() {
+    // GIVEN
+    when(participacionService.existsPlayerInGame(anyString(), anyLong())).thenReturn(false);
+
+    // WHEN & THEN
+    ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+        () -> partidaService.getMyHand(PLAYER_EMAIL, PARTIDA_ID));
+
+    assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+    assertEquals("No perteneces a esta partida", ex.getReason());
+
+    verify(jugadorService, never()).getJugadorByEmail(anyString());
+    verify(gameStateManager, never()).getGameState(anyLong());
   }
 
   // ──────────────────────────────────────────────────
@@ -1279,6 +1324,26 @@ class PartidaServiceTest {
 
     assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, ex.getStatusCode());
     assertEquals("Error al obtener el estado del juego", ex.getReason());
+  }
+
+  // ──────────────────────────────────────────────────
+  // TESTS: getTableState — 403 participation validation
+  // ──────────────────────────────────────────────────
+
+  @Test
+  void getTableStateFailsIfPlayerNotInGame() {
+    // GIVEN
+    when(participacionService.existsPlayerInGame(anyString(), anyLong())).thenReturn(false);
+
+    // WHEN & THEN
+    ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+        () -> partidaService.getTableState(PLAYER_EMAIL, PARTIDA_ID));
+
+    assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+    assertEquals("No perteneces a esta partida", ex.getReason());
+
+    verify(jugadorService, never()).getJugadorByEmail(anyString());
+    verify(gameStateManager, never()).getGameState(anyLong());
   }
 
   // Tests de carta ganadora C1.10

@@ -18,8 +18,10 @@ import com.example.thief_king.model.entity.partida.Round;
 import com.example.thief_king.model.entity.partida.Trick;
 import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.service.game.GameEventPublisher;
+import com.example.thief_king.service.game.GameStateManager;
 import com.example.thief_king.service.game.round.RoundService;
 import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
+import com.example.thief_king.service.game.ranking.RankingService;
 import com.example.thief_king.service.game.score.ScoreService;
 
 @Service
@@ -32,14 +34,19 @@ public class TrickService {
   private final Map<String, GameRulesInterface> strategies;
   private final RoundService roundService;
   private final TaskScheduler taskScheduler;
+  private final RankingService rankingService;
+  private final GameStateManager gameStateManager;
 
   public TrickService(ScoreService scoreService, GameEventPublisher gameEventPublisher, 
-    Map<String, GameRulesInterface> strategies, RoundService roundService, TaskScheduler taskScheduler) {
+    Map<String, GameRulesInterface> strategies, RoundService roundService, TaskScheduler taskScheduler,
+    RankingService rankingService, GameStateManager gameStateManager) {
       this.scoreService = scoreService;
       this.gameEventPublisher = gameEventPublisher;
       this.strategies = strategies;
       this.roundService = roundService;
       this.taskScheduler = taskScheduler;
+      this.rankingService = rankingService;
+      this.gameStateManager = gameStateManager;
   }
    
   public Trick getCurrentTrick(Round currentRound) {
@@ -69,7 +76,7 @@ public class TrickService {
   }
 
   public boolean isTrickComplete(Trick currentTrick, GameState gameState) {
-    return currentTrick.getPlays().size() == gameState.getPlayers().size();
+    return currentTrick.getPlays().size() == gameState.getActivePlayerCount();
   }
 
   public void finishTrick(Round currentRound, Trick currentTrick, GameState gameState, Long gameId, Game game) {
@@ -90,7 +97,10 @@ public class TrickService {
 
       List<RoundScoreDTO> roundScores = scoreService.calculateAllPlayersRoundPoints(gameState, game, currentRound);
 
+      rankingService.saveRoundResults(game, gameState, currentRound, roundScores);
+
       gameEventPublisher.roundScore(gameId, roundScores);
+      gameStateManager.applyRoundScores(gameId, roundScores);
       roundService.scheduleAutomaticAdvanceToNextRound(gameId, currentRound.getRoundNumber());
 
       return;

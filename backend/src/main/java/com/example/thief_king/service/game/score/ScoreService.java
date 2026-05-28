@@ -5,17 +5,15 @@ import org.springframework.stereotype.Service;
 import com.example.thief_king.model.dto.game.RoundScoreDTO;
 import com.example.thief_king.model.entity.partida.Game;
 import com.example.thief_king.model.entity.partida.GameState;
-import com.example.thief_king.model.entity.partida.Play;
 import com.example.thief_king.model.entity.partida.Round;
 import com.example.thief_king.model.entity.partida.Trick;
 import com.example.thief_king.model.entity.records.PlayerOnGame;
-import com.example.thief_king.model.enums.ScoringMethod;
-import com.example.thief_king.service.game.GameStateManager;
 import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Service
 public class ScoreService {
@@ -49,10 +47,15 @@ public class ScoreService {
     Map<Integer, Integer> bets = round.getBets();
     Map<Integer, Integer> wonTricksMap = round.getWonTricks();
     List<Trick> completedTricks = round.getCompletedTricks() != null ? round.getCompletedTricks() : List.of();
+    Set<Integer> inactivePlayerIds = gameState.getInactivePlayerIds();
 
     List<RoundScoreDTO> results = new ArrayList<>();
 
     for (int i = 0; i < players.size(); i++) {
+      if (inactivePlayerIds.contains(i)) {
+        continue;
+      }
+
       RoundScoreDTO score = buildPlayerRoundScore(
           players.get(i),
           i,
@@ -72,7 +75,7 @@ public class ScoreService {
   }
 
   private RoundScoreDTO buildPlayerRoundScore(PlayerOnGame player, Integer playerIndex, Map<Integer, Integer> bets,
-     Map<Integer, Integer> wonTricksMap, List<Trick> completedTricks, Game game, Round round) {
+      Map<Integer, Integer> wonTricksMap, List<Trick> completedTricks, Game game, Round round) {
     
     Integer bet = bets.get(playerIndex);
     if (bet == null) {
@@ -98,7 +101,8 @@ public class ScoreService {
         trickBonus,
         roundPoints,
         accumulatedScore,
-        false
+        false,
+        false // leftGame=false: only active players reach this point; inactive players are skipped above
     );
   }
 
@@ -119,7 +123,8 @@ public class ScoreService {
             score.trickBonusPoints(),
             score.roundTotalPoints(),
             score.accumulatedScore(),
-            hasPositiveWinner && score.roundTotalPoints().equals(maxRoundTotalPoints)
+            hasPositiveWinner && score.roundTotalPoints().equals(maxRoundTotalPoints),
+            score.leftGame()
         ))
         .toList();
   }

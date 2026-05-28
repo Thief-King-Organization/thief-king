@@ -2,19 +2,19 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createStompClient } from "../../realtime/stompClient";
 import type { Client } from "@stomp/stompjs";
 import { makeBet, getTableState, acknowledgeRoundSummary, type RoundEventDTO, type TableStateDTO, 
-  type BetUpdateEventDTO, playCard, type GataLadronaMode, type RoundScoreDTO } from "../../services/game";
+  type BetUpdateEventDTO, playCard, type GataLadronaMode, type RoundScoreDTO, type PlayerLeftGameEventDTO, leaveGame } from "../../services/game";
 
 type UiPhase = "IDLE" | "SHUFFLING" | "HAND_PREVIEW" | "BETTING" | "GAMEPLAY" | "SCORE_SUMMARY" | "GAME_FINISHED";
 
 export function useGame(gameId: number) {
   const [tableState, setTableState] = useState<TableStateDTO | null>(null);
   const [loading, setLoading] = useState(true);
-  const [roundEvent, setRoundEvent] = useState<RoundEventDTO | null>(null);
   const [submittingBet, setSubmittingBet] = useState(false);
   const [betEvent, setBetEvent] = useState<BetUpdateEventDTO | null>(null);
   const [uiPhase, setUiPhase] = useState<UiPhase>("IDLE");
   const [roundScores, setRoundScores] = useState<RoundScoreDTO[] | null>(null);
   const [gameFinished, setGameFinished] = useState(false);
+  const [playerLeftEvent, setPlayerLeftEvent] = useState<PlayerLeftGameEventDTO | null>(null);
 
   const previewTimeoutRef = useRef<number | null>(null);
   const scoreSummaryTimeoutRef = useRef<number | null>(null);
@@ -31,6 +31,8 @@ export function useGame(gameId: number) {
     try {
       const state = await getTableState(gameId);
       setTableState(state);
+    } catch (e) {
+      console.warn("No se pudo obtener el estado de la mesa", e);
     } finally {
       setLoading(false);
     }
@@ -110,7 +112,6 @@ export function useGame(gameId: number) {
       client.subscribe(`/topic/game/${gameId}/round`, async (msg) => {
         setStompClient(client);
         const event: RoundEventDTO = JSON.parse(msg.body);
-        setRoundEvent(event);
 
         clearTimers();
         if (event.fase === "GAME_FINISHED") {
@@ -189,6 +190,17 @@ export function useGame(gameId: number) {
       client.subscribe(`/topic/table/${gameId}`, async () => {
         await loadState();
       });
+
+      client.subscribe(`/topic/game/${gameId}/player-left`, async (msg) => {
+        const event: PlayerLeftGameEventDTO = JSON.parse(msg.body);
+        setPlayerLeftEvent(event);
+        try {
+          await loadState();
+        } catch {
+          // Game may have finished — table state no longer available
+        }
+      });
+
     };
 
     client.activate();
@@ -200,14 +212,18 @@ export function useGame(gameId: number) {
     };
   }, [gameId, loadState, dismissScoreSummary]);
 
+  const leaveGameAction = useCallback(async () => {
+    await leaveGame(gameId);
+  }, [gameId]);
+
   return {
     tableState,
     loading,
-    roundEvent,
     betEvent,
     uiPhase,
     roundScores,
     gameFinished,
+    playerLeftEvent,
     submittingBet,
     makeBetAction,
     submittingPlayCard,
@@ -216,5 +232,6 @@ export function useGame(gameId: number) {
     dismissScoreSummary,
     scoreSummaryDuration: SCORE_SUMMARY_DURATION,
     stompClient,
+    leaveGame: leaveGameAction,
   };
 }

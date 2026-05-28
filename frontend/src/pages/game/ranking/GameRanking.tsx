@@ -41,13 +41,16 @@ export default function GameRanking() {
     if (ranking.length === 0) return;
 
     const order = [3, 2, 1, 4];
-    const timers = order.map((place, index) =>
-      window.setTimeout(() => {
-        setRevealed((current) => [...current, place]);
-      }, index * REVEAL_DELAY)
-    );
 
-    return () => timers.forEach(window.clearTimeout);
+    const timers = order.map((place, index) => {
+      const revealPlace = () => {
+        setRevealed((current) => [...current, place]);
+      };
+
+      return globalThis.setTimeout(revealPlace, index * REVEAL_DELAY);
+    });
+
+    return () => timers.forEach(globalThis.clearTimeout);
   }, [ranking.length]);
 
   const safeRanking = Array.isArray(ranking) ? ranking : [];
@@ -78,7 +81,7 @@ export default function GameRanking() {
 
       {safeRanking.length === 0 && (
         <p className="ranking-empty">
-          No se han recibido datos del ranking final.
+          No hay puntuaciones
         </p>
       )}
 
@@ -126,9 +129,12 @@ export default function GameRanking() {
         >
           {rest.length > 0 ? (
             rest.map((player, index) => (
-              <div key={player.alias} className="ranking-rest-row">
+              <div key={player.alias} className={`ranking-rest-row ${player.leftGame ? "ranking-rest-row--left" : ""}`}>
                 <span className="ranking-rest-position">{index + 4}.</span>
-                <span className="ranking-rest-name">{player.alias}</span>
+                <span className="ranking-rest-name">
+                  {player.alias}
+                  {player.leftGame && <span className="leave-game-badge">leave_game</span>}
+                </span>
                 <span className="ranking-rest-score">{player.accumulatedScore} pts</span>
               </div>
             ))

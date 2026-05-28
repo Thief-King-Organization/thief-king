@@ -62,8 +62,8 @@ class RankingServiceTest {
     Player player2 = createPlayer(2, "player2");
 
     List<RoundScoreDTO> scores = List.of(
-        new RoundScoreDTO("player1", 1, 1, 20, 0, 20, 30, true),
-        new RoundScoreDTO("player2", 0, 0, 10, 0, 10, 5, false)
+        new RoundScoreDTO("player1", 1, 1, 20, 0, 20, 30, true, false),
+        new RoundScoreDTO("player2", 0, 0, 10, 0, 10, 5, false, false)
     );
 
     when(playerRepository.getReferenceById(1)).thenReturn(player1);
@@ -101,7 +101,7 @@ class RankingServiceTest {
     GameState gameState = createGameState();
 
     List<RoundScoreDTO> scores = List.of(
-        new RoundScoreDTO("unknown", 1, 1, 20, 0, 20, 20, true)
+        new RoundScoreDTO("unknown", 1, 1, 20, 0, 20, 20, true, false)
     );
 
     ResponseStatusException ex = assertThrows(

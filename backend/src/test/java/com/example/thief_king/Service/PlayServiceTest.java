@@ -16,12 +16,12 @@ import com.example.thief_king.service.game.play.PlayService;
 import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
 import com.example.thief_king.service.game.rules.services.ClassicThiefKingRulesService;
 import com.example.thief_king.service.game.trick.TrickService;
+import com.example.thief_king.service.participation.ParticipacionService;
 import com.example.thief_king.service.player.PlayerService;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.BeforeEach;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
@@ -32,6 +32,7 @@ import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 
 @ExtendWith(MockitoExtension.class)
 class PlayServiceTest {
@@ -46,6 +47,7 @@ class PlayServiceTest {
   @Mock private ClassicThiefKingRulesService classicRules;
   @Mock private TrickService trickService;
   @Mock private CardService cardService;
+  @Mock private ParticipacionService participacionService;
 
   private PlayService playService;
   private Map<String, GameRulesInterface> strategies;
@@ -64,8 +66,11 @@ class PlayServiceTest {
         gameEventPublisher,
         gameStateValidator,
         trickService,
-        cardService
+        cardService,
+        participacionService
     );
+
+    when(participacionService.existsPlayerInGame(PLAYER_EMAIL, GAME_ID)).thenReturn(true);
   }
 
   // ─────────────────────────────────────────────
@@ -178,6 +183,25 @@ class PlayServiceTest {
     );
 
     assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+  }
+
+  // ─────────────────────────────────────────────
+  // playCard - 403 participation validation
+  // ─────────────────────────────────────────────
+
+  @Test
+  void playCardFailsIfPlayerNotInGame() {
+    when(participacionService.existsPlayerInGame(PLAYER_EMAIL, GAME_ID)).thenReturn(false);
+
+    ResponseStatusException ex = assertThrows(
+        ResponseStatusException.class,
+        () -> playService.playCard(PLAYER_EMAIL, GAME_ID, 999, null)
+    );
+
+    assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+    assertEquals("No perteneces a esta partida", ex.getReason());
+    verify(gameService, never()).findById(anyLong());
+    verify(gameStateManager, never()).getGameState(anyLong());
   }
 
   // ─────────────────────────────────────────────

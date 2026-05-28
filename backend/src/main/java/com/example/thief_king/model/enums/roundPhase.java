@@ -4,6 +4,5 @@ public enum RoundPhase {
   REPARTO,
   APUESTAS,
   JUEGO,
-  PUNTUACION,
-  CERRADA
+  PUNTUACION
 }

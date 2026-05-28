@@ -1,8 +1,10 @@
 package com.example.thief_king.service.game.ranking;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
@@ -45,9 +47,35 @@ public class RankingService {
   public void saveRoundResults(Game game, GameState gameState, Round round, List<RoundScoreDTO> roundScores) {
     gameRoundResultRepository.deleteByGameIdAndRoundNumber(game.getId(), round.getRoundNumber());
 
-    List<GameRoundResult> results = roundScores.stream()
-        .map(score -> toEntity(game, gameState, round, score))
-        .toList();
+    List<GameRoundResult> results = new ArrayList<>();
+
+    // Active players from round scores
+    for (RoundScoreDTO score : roundScores) {
+      results.add(toEntity(game, gameState, round, score));
+    }
+
+    // Inactive players — create entries with leftGame=true
+    Set<Integer> inactiveIds = gameState.getInactivePlayerIds();
+    for (Integer inactiveIdx : inactiveIds) {
+      if (inactiveIdx < 0 || inactiveIdx >= gameState.getPlayers().size()) continue;
+      PlayerOnGame pog = gameState.getPlayers().get(inactiveIdx);
+      Player player = playerRepository.getReferenceById(pog.jugadorId());
+
+      results.add(GameRoundResult.builder()
+          .game(game)
+          .player(player)
+          .roundNumber(round.getRoundNumber())
+          .alias(pog.alias())
+          .bet(0)
+          .wonTricks(0)
+          .roundBasePoints(0)
+          .trickBonusPoints(0)
+          .roundTotalPoints(0)
+          .accumulatedScore(pog.puntosTotales() != null ? pog.puntosTotales() : 0)
+          .isWinner(false)
+          .leftGame(true)
+          .build());
+    }
 
     gameRoundResultRepository.saveAllAndFlush(results);
   }
@@ -67,12 +95,19 @@ public class RankingService {
       return new FinalRankingDTO(game.getId(), List.of(), 0, List.of());
     }
 
-    Integer lastRoundNumber = allResults.stream().map(GameRoundResult::getRoundNumber).max(Integer::compareTo).orElse(0);
+    Integer lastRoundNumber = allResults.stream()
+        .map(GameRoundResult::getRoundNumber)
+        .max(Integer::compareTo)
+        .orElse(0);
 
     List<RoundScoreDTO> finalScores = allResults.stream()
         .filter(result -> result.getRoundNumber().equals(lastRoundNumber))
         .map(this::toRoundScoreDTO)
-        .sorted(Comparator.comparing(RoundScoreDTO::accumulatedScore).reversed())
+        .sorted(
+            Comparator.comparing(RoundScoreDTO::leftGame)
+                .thenComparing(Comparator.comparing(RoundScoreDTO::accumulatedScore,
+                    Comparator.nullsLast(Comparator.reverseOrder())))
+        )
         .toList();
 
     List<RankingAchievementDTO> achievements = buildAchievements(allResults);
@@ -120,7 +155,8 @@ public class RankingService {
         result.getTrickBonusPoints(),
         result.getRoundTotalPoints(),
         result.getAccumulatedScore(),
-        result.getIsWinner()
+        result.getIsWinner(),
+        result.getLeftGame()
     );
   }
 
