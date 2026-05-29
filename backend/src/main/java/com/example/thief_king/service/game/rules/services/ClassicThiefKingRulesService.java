@@ -26,12 +26,11 @@ public class ClassicThiefKingRulesService implements GameRulesInterface {
   @Override
   public Play determineTrickWinner(Trick trick) {
     return trickHelper.determineTrickWinner(trick);
-    return classicTrickResolver.determineTrickWinner(trick);
   }
 
   @Override
   public Play determineTrickWinnerIgnoringPolice(Trick trick) {
-    return classicTrickResolver.determineTrickWinnerIgnoringPolice(trick);
+    return trickHelper.determineTrickWinnerIgnoringPolice(trick);
   }
 
   @Override

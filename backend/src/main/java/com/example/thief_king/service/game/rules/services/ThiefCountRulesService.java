@@ -36,6 +36,11 @@ public class ThiefCountRulesService implements GameRulesInterface {
   }
 
   @Override
+  public Play determineTrickWinnerIgnoringPolice(Trick trick) {
+    return trickHelper.determineTrickWinnerIgnoringPolice(trick);
+  }
+
+  @Override
   public double getAccuracyMultiplier(Integer bet, Integer wonTricks) {
     int diff = Math.abs(bet - wonTricks);
     if (diff == 0) return 1.0;

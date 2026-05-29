@@ -1,6 +1,5 @@
 package com.example.thief_king.service.game.rules.utils;
 
-import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.stereotype.Component;
@@ -25,11 +24,15 @@ public class TrickRulesHelper {
   // Public — shared trick-resolution logic
   // ─────────────────────────────────────────────
 
+  // ─────────────────────────────────────────────
+  // Public — trick resolution with/without police
+  // ─────────────────────────────────────────────
+
   public Play determineTrickWinner(Trick trick) {
     validateTrickHasPlays(trick);
 
-    if (trickContainsWhiteGlove(trick)) {
-      return determineWinnerWithWhiteGlove(trick);
+    if (trickContainsSpecialEffectCard(trick)) {
+      return determineWinnerWithSpecialEffect(trick);
     }
 
     if (isAllEscapes(trick)) {
@@ -43,6 +46,27 @@ public class TrickRulesHelper {
                 : possibleWinner
         ).orElseThrow(() ->
             new IllegalStateException("No se pudo determinar el ganador de la baza."));
+  }
+
+  public Play determineTrickWinnerIgnoringPolice(Trick trick) {
+    validateTrickHasPlays(trick);
+
+    Trick trickWithoutPolice = Trick.builder()
+        .leader(trick.getLeader())
+        .turn(trick.getTurn())
+        .isClosed(trick.getIsClosed())
+        .plays(
+            trick.getPlays().stream()
+                .filter(play -> !cardRulesHelper.isPolice(play.getPlayedCard()))
+                .toList()
+        )
+        .build();
+
+    if (trickWithoutPolice.getPlays().isEmpty()) {
+      return null;
+    }
+
+    return determineTrickWinner(trickWithoutPolice);
   }
 
   public Integer calculateTrickBonusPoints(Integer winnerPlayerIndex, Trick trick) {
@@ -194,10 +218,61 @@ public class TrickRulesHelper {
     return cardRulesHelper.hasBlackWidowAndThiefKing(trick);
   }
 
-  private boolean trickContainsWhiteGlove(Trick trick) {
+  private boolean trickContainsSpecialEffectCard(Trick trick) {
     return trick.getPlays().stream()
         .map(Play::getPlayedCard)
-        .anyMatch(cardRulesHelper::isWhiteGlove);
+        .anyMatch(card ->
+            cardRulesHelper.isWhiteGlove(card)
+                || cardRulesHelper.isPolice(card)
+        );
+  }
+
+  private Play findLastEffectPlay(Trick trick) {
+    return trick.getPlays().stream()
+        .filter(play ->
+            cardRulesHelper.isWhiteGlove(play.getPlayedCard())
+                || cardRulesHelper.isPolice(play.getPlayedCard())
+        )
+        .reduce((current, possible) ->
+            possible.getOrder() > current.getOrder()
+                ? possible
+                : current
+        )
+        .orElse(null);
+  }
+
+  private Play determineWinnerWithSpecialEffect(Trick trick) {
+    Play lastEffectPlay = findLastEffectPlay(trick);
+
+    if (lastEffectPlay == null) {
+      return determineWinnerWithClassicRules(trick);
+    }
+
+    Card lastEffectCard = lastEffectPlay.getPlayedCard();
+
+    if (cardRulesHelper.isWhiteGlove(lastEffectCard)) {
+      return determineWinnerWithWhiteGlove(trick);
+    }
+
+    if (cardRulesHelper.isPolice(lastEffectCard)) {
+      return null;
+    }
+
+    return determineWinnerWithClassicRules(trick);
+  }
+
+  private Play determineWinnerWithClassicRules(Trick trick) {
+    if (isAllEscapes(trick)) {
+      return trick.getPlays().get(0);
+    }
+
+    return trick.getPlays().stream()
+        .reduce((currentWinner, possibleWinner) ->
+            comparePlays(currentWinner, possibleWinner, trick) >= 0
+                ? currentWinner
+                : possibleWinner
+        )
+        .orElseThrow(() -> new IllegalStateException("No se pudo determinar el ganador de la baza."));
   }
 
   private Play determineWinnerWithWhiteGlove(Trick trick) {
