@@ -32,8 +32,9 @@ export function useHistory() {
         }
     }, []);
 
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- Race condition handling with fetchIdRef is correct
     useEffect(() => {
+        // Fetch-on-mount and refetch-on-filter-change with race-condition guard (fetchIdRef).
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchHistory(filters);
     }, [filters, fetchHistory]);
 

@@ -35,6 +35,8 @@ export function usePlayerStats() {
     }, []);
 
     useEffect(() => {
+        // Fetch-on-mount with race-condition guard (fetchIdRef).
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         void fetchStats();
     }, [fetchStats]);
 
