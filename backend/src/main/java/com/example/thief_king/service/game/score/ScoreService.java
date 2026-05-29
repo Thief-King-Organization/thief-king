@@ -85,10 +85,10 @@ public class ScoreService {
 
     Integer wonTricks = wonTricksMap.getOrDefault(playerIndex, 0);
     Integer baseRoundPoints = calculateRoundPoints(game, bet, wonTricks, round.getRoundNumber());
-    boolean successfulBet = bet.equals(wonTricks);
-    Integer trickBonus = successfulBet
-    ? calculateTrickBonusForPlayer(game, playerIndex, completedTricks)
-    : 0;
+    GameRulesInterface rules = getRulesForGame(game);
+    double multiplier = rules.getAccuracyMultiplier(bet, wonTricks);
+    Integer rawBonus = calculateTrickBonusForPlayer(game, playerIndex, completedTricks);
+    Integer trickBonus = (int)(rawBonus * multiplier);
     Integer roundPoints = baseRoundPoints + trickBonus;
     Integer accumulatedScore =
         (player.puntosTotales() != null ? player.puntosTotales() : 0)

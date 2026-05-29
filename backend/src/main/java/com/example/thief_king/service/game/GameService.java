@@ -29,6 +29,7 @@ import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
 import com.example.thief_king.service.participation.ParticipacionService;
 import com.example.thief_king.service.player.PlayerService;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -64,7 +65,7 @@ public class GameService {
   public GameService(GameRepository partidaRepository, PlayerService jugadorService,
       ParticipacionService participacionService, GameEventPublisher gameEventPublisher,
       PartidaMapper partidaMapper, GameStateManager gameStateManager,
-      TipoCartaRepository tipoCartaRepository, GameRulesInterface gameRules,
+      TipoCartaRepository tipoCartaRepository, @Qualifier("classicRules") GameRulesInterface gameRules,
       RoundService roundService, PlayerService playerService) {
     this.partidaRepository = partidaRepository;
     this.jugadorService = jugadorService;

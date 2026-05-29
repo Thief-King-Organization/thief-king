@@ -9,4 +9,8 @@ public interface GameRulesInterface {
   Integer calculateRoundPoints(Integer roundNumber, Integer bet, Integer wonTricks);
 
   Integer calculateTrickBonusPoints(Integer winnerPlayerIndex, Trick trick);
+
+  default double getAccuracyMultiplier(Integer bet, Integer wonTricks) {
+    return bet.equals(wonTricks) ? 1.0 : 0.0;
+  }
 }

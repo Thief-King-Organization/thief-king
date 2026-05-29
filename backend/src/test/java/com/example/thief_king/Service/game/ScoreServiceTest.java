@@ -16,6 +16,7 @@ import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.model.enums.ScoringMethod;
 import com.example.thief_king.model.enums.Suit;
 import com.example.thief_king.service.game.rules.services.ClassicThiefKingRulesService;
+import com.example.thief_king.service.game.rules.services.ThiefCountRulesService;
 import com.example.thief_king.service.game.score.ScoreService;
 
 import org.junit.jupiter.api.Test;
@@ -32,6 +33,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -39,6 +42,9 @@ class ScoreServiceTest {
 
   @Mock
   private ClassicThiefKingRulesService classicRules;
+
+  @Mock
+  private ThiefCountRulesService thiefCountRules;
 
   private ScoreService scoreService;
 
@@ -48,6 +54,7 @@ class ScoreServiceTest {
   void init() {
     Map<String, com.example.thief_king.service.game.rules.interfaces.GameRulesInterface> strategies = new HashMap<>();
     strategies.put("classicRules", classicRules);
+    strategies.put("thief_countRules", thiefCountRules);
     scoreService = new ScoreService(strategies);
   }
 
@@ -223,6 +230,95 @@ class ScoreServiceTest {
   }
 
   // ─────────────────────────────────────────────
+  // THIEF_COUNT — Bonus accuracy scaling
+  // ─────────────────────────────────────────────
+
+  @Test
+  void calculateAllPlayersRoundPointsThiefCountOffByOne_scalesBonusByAccuracyMultiplier() {
+    Game game = createGame(ScoringMethod.THIEF_COUNT);
+    GameState gameState = createGameState(1);
+
+    Play winningPlay = createPlay(0, createCard(CardCategory.LADRON, null, null));
+    Trick completedTrick = createTrickWithPlays(winningPlay);
+
+    Round round = createRoundWithTricks(1,
+        Map.of(0, 2),       // bet 2
+        Map.of(0, 1),       // won 1 → off-by-1, accuracy 0.5
+        List.of(completedTrick));
+
+    // Mock ThiefCountRulesService behavior
+    when(thiefCountRules.calculateRoundPoints(1, 2, 1)).thenReturn(5);   // 10/2 = 5
+    when(thiefCountRules.getAccuracyMultiplier(2, 1)).thenReturn(0.5);   // off-by-1 → 0.5
+    when(thiefCountRules.determineTrickWinner(any())).thenReturn(winningPlay);
+    when(thiefCountRules.calculateTrickBonusPoints(anyInt(), any())).thenReturn(20); // raw bonus = 20
+
+    List<RoundScoreDTO> results = scoreService.calculateAllPlayersRoundPoints(gameState, game, round);
+
+    assertEquals(1, results.size());
+    RoundScoreDTO score = results.get(0);
+    assertEquals(5, score.roundBasePoints());
+    // Raw bonus 20 × accuracy 0.5 = 10
+    assertEquals(10, score.trickBonusPoints());
+    assertEquals(15, score.roundTotalPoints()); // 5 + 10
+  }
+
+  @Test
+  void calculateAllPlayersRoundPointsThiefCountExactBet_awardsFullBonus() {
+    Game game = createGame(ScoringMethod.THIEF_COUNT);
+    GameState gameState = createGameState(1);
+
+    Play winningPlay = createPlay(0, createCard(CardCategory.LADRON, null, null));
+    Trick completedTrick = createTrickWithPlays(winningPlay);
+
+    Round round = createRoundWithTricks(1,
+        Map.of(0, 2),       // bet 2
+        Map.of(0, 2),       // won 2 → exact, accuracy 1.0
+        List.of(completedTrick));
+
+    when(thiefCountRules.calculateRoundPoints(1, 2, 2)).thenReturn(10);   // 1*10 = 10
+    when(thiefCountRules.getAccuracyMultiplier(2, 2)).thenReturn(1.0);    // exact → 1.0
+    when(thiefCountRules.determineTrickWinner(any())).thenReturn(winningPlay);
+    when(thiefCountRules.calculateTrickBonusPoints(anyInt(), any())).thenReturn(20);
+
+    List<RoundScoreDTO> results = scoreService.calculateAllPlayersRoundPoints(gameState, game, round);
+
+    assertEquals(1, results.size());
+    RoundScoreDTO score = results.get(0);
+    assertEquals(10, score.roundBasePoints());
+    // Raw bonus 20 × accuracy 1.0 = 20 (full bonus)
+    assertEquals(20, score.trickBonusPoints());
+    assertEquals(30, score.roundTotalPoints()); // 10 + 20
+  }
+
+  @Test
+  void calculateAllPlayersRoundPointsThiefCountMissedBet_awardsZeroBonus() {
+    Game game = createGame(ScoringMethod.THIEF_COUNT);
+    GameState gameState = createGameState(1);
+
+    Play winningPlay = createPlay(0, createCard(CardCategory.LADRON, null, null));
+    Trick completedTrick = createTrickWithPlays(winningPlay);
+
+    Round round = createRoundWithTricks(1,
+        Map.of(0, 2),       // bet 2
+        Map.of(0, 4),       // won 4 → off-by-2, accuracy 0.0
+        List.of(completedTrick));
+
+    when(thiefCountRules.calculateRoundPoints(1, 2, 4)).thenReturn(0);    // off-by-2 → 0
+    when(thiefCountRules.getAccuracyMultiplier(2, 4)).thenReturn(0.0);    // off-by-2 → 0.0
+    when(thiefCountRules.determineTrickWinner(any())).thenReturn(winningPlay);
+    when(thiefCountRules.calculateTrickBonusPoints(anyInt(), any())).thenReturn(20);
+
+    List<RoundScoreDTO> results = scoreService.calculateAllPlayersRoundPoints(gameState, game, round);
+
+    assertEquals(1, results.size());
+    RoundScoreDTO score = results.get(0);
+    assertEquals(0, score.roundBasePoints());
+    // Raw bonus 20 × accuracy 0.0 = 0
+    assertEquals(0, score.trickBonusPoints());
+    assertEquals(0, score.roundTotalPoints());
+  }
+
+  // ─────────────────────────────────────────────
   // Helpers
   // ─────────────────────────────────────────────
 
@@ -290,6 +386,17 @@ class ScoreServiceTest {
         .roundPhase(RoundPhase.PUNTUACION)
         .bets(bets)
         .wonTricks(wonTricks)
+        .build();
+  }
+
+  private Round createRoundWithTricks(int roundNumber, Map<Integer, Integer> bets,
+      Map<Integer, Integer> wonTricks, List<Trick> completedTricks) {
+    return Round.builder()
+        .roundNumber(roundNumber)
+        .roundPhase(RoundPhase.PUNTUACION)
+        .bets(bets)
+        .wonTricks(wonTricks)
+        .completedTricks(completedTricks)
         .build();
   }
 }
