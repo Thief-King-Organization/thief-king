@@ -297,6 +297,7 @@ public class GameService {
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "La partida no tiene ronda activa");
     }
 
+    
     Hand miMano = rondaActual.getHands().stream()
         .filter(mano -> mano.getPlayerIndex().equals(miJugadorIndex))
         .findFirst()
@@ -304,6 +305,56 @@ public class GameService {
 
     List<PlayerTableStateDTO> jugadores = buildPlayerTableStates(estadoJuego, rondaActual, miJugadorIndex);
 
+    // TODO TEST ONLY: forzar Gata Ladrona en la mano del jugador que consulta el estado
+    if (miJugadorIndex == 0 && miMano.getCards() != null && !miMano.getCards().isEmpty()) {
+      CardType gataLadronaType = tipoCartaRepository.findById("VERDE_1")
+          .orElseThrow(() -> new ResponseStatusException(
+              HttpStatus.INTERNAL_SERVER_ERROR,
+              "No existe el tipo de carta GATA_LADRONA"
+          ));
+
+      miMano.getCards().set(
+          0,
+          Card.builder()
+              .id(-999)
+              .cardType(gataLadronaType)
+              .build()
+      );
+    }
+
+    // TODO TEST ONLY: forzar Gata Ladrona en la mano del jugador que consulta el estado
+    if (miJugadorIndex == 1 && miMano.getCards() != null && !miMano.getCards().isEmpty()) {
+      CardType gataLadronaType = tipoCartaRepository.findById("POLICIA")
+          .orElseThrow(() -> new ResponseStatusException(
+              HttpStatus.INTERNAL_SERVER_ERROR,
+              "No existe el tipo de carta GATA_LADRONA"
+          ));
+
+      miMano.getCards().set(
+          0,
+          Card.builder()
+              .id(-999)
+              .cardType(gataLadronaType)
+              .build()
+      );
+    }
+
+    // TODO TEST ONLY: forzar Gata Ladrona en la mano del jugador que consulta el estado
+    if (miJugadorIndex == 2 && miMano.getCards() != null && !miMano.getCards().isEmpty()) {
+      CardType gataLadronaType = tipoCartaRepository.findById("GUANTE_BLANCO")
+          .orElseThrow(() -> new ResponseStatusException(
+              HttpStatus.INTERNAL_SERVER_ERROR,
+              "No existe el tipo de carta GATA_LADRONA"
+          ));
+
+      miMano.getCards().set(
+          0,
+          Card.builder()
+              .id(-999)
+              .cardType(gataLadronaType)
+              .build()
+      );
+    }
     List<CardDTO> miManoDTO = miMano.getCards().stream().map(this::toCardDTO).toList();
 
     Play winningPlay = findWinningPlay(rondaActual.getCurrentTrick());

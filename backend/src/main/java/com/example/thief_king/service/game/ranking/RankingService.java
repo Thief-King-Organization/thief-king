@@ -181,7 +181,7 @@ public class RankingService {
             "Maestro de bazas",
             entry.getKey(),
             entry.getValue(),
-            "bazas"
+            "bazas ganadas"
         ))
         .orElse(new RankingAchievementDTO("Maestro de bazas", "—", 0, "bazas ganadas"));
   }

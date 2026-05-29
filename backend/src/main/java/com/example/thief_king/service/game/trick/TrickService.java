@@ -96,7 +96,8 @@ public class TrickService {
     addCompletedTrick(currentRound, currentTrick);
 
     Integer whiteGlovePlayerIndex = cardRulesHelper.findWhiteGlovePlayerIndex(currentTrick);
-    Integer nextLeader = winnerIndex != null ? winnerIndex : whiteGlovePlayerIndex;
+    Integer nextLeader = winnerIndex != null ? winnerIndex 
+      : findNextLeaderWhenTrickIsCancelled(rules, currentRound, currentTrick);
 
     currentRound.setLeader(nextLeader);
     currentRound.setTurn(null);
@@ -165,5 +166,41 @@ public class TrickService {
     }
 
     return rules;
+  }
+
+  private Integer findNextLeaderWhenTrickIsCancelled(GameRulesInterface gameRules, Round currentRound, Trick currentTrick) {
+    Play lastEffectPlay = findLastEffectPlay(currentTrick);
+
+    if (lastEffectPlay == null) {
+      return currentRound.getLeader();
+    }
+
+    if (cardRulesHelper.isWhiteGlove(lastEffectPlay.getPlayedCard())) {
+      return lastEffectPlay.getPlayerIndex();
+    }
+
+    if (cardRulesHelper.isPolice(lastEffectPlay.getPlayedCard())) {
+      Play theoreticalWinner = gameRules.determineTrickWinnerIgnoringPolice(currentTrick);
+
+      return theoreticalWinner != null
+          ? theoreticalWinner.getPlayerIndex()
+          : lastEffectPlay.getPlayerIndex();
+    }
+
+    return currentRound.getLeader();
+  }
+
+  private Play findLastEffectPlay(Trick trick) {
+    return trick.getPlays().stream()
+        .filter(play ->
+            cardRulesHelper.isWhiteGlove(play.getPlayedCard())
+                || cardRulesHelper.isPolice(play.getPlayedCard())
+        )
+        .reduce((current, possible) ->
+            possible.getOrder() > current.getOrder()
+                ? possible
+                : current
+        )
+        .orElse(null);
   }
 }

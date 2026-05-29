@@ -340,19 +340,31 @@ class TrickServiceTest {
             .completedTricks(new ArrayList<>())
             .build();
 
+        Card thief = thiefCard();
+        Card whiteGlove = whiteGloveCard();
+        Card blackWidow = blackWidowCard();
+
         Trick trick = Trick.builder()
             .leader(0)
             .turn(1)
             .isClosed(false)
             .plays(List.of(
-                play(0, thiefCard(), 0),
-                play(1, whiteGloveCard(), 1),
-                play(2, blackWidowCard(), 2)
+                play(0, thief, 0),
+                play(1, whiteGlove, 1),
+                play(2, blackWidow, 2)
             ))
             .build();
 
         given(classicRules.determineTrickWinner(trick)).willReturn(null);
-        given(cardRulesHelper.findWhiteGlovePlayerIndex(trick)).willReturn(1);
+
+        given(cardRulesHelper.isWhiteGlove(thief)).willReturn(false);
+        given(cardRulesHelper.isPolice(thief)).willReturn(false);
+
+        given(cardRulesHelper.isWhiteGlove(whiteGlove)).willReturn(true);
+        given(cardRulesHelper.isPolice(whiteGlove)).willReturn(false);
+
+        given(cardRulesHelper.isWhiteGlove(blackWidow)).willReturn(false);
+        given(cardRulesHelper.isPolice(blackWidow)).willReturn(false);
 
         trickService.finishTrick(round, trick, gameState, gameId, game);
 
@@ -360,6 +372,74 @@ class TrickServiceTest {
         assertThat(round.getCompletedTricks()).contains(trick);
         assertThat(round.getWonTricks()).isEmpty();
         assertThat(round.getLeader()).isEqualTo(1);
+        assertThat(round.getTurn()).isNull();
+
+        verify(taskScheduler).schedule(any(Runnable.class), any(Instant.class));
+        verify(gameEventPublisher, never()).roundScore(any(), any());
+    }
+
+    @Test
+    void shouldSetTheoreticalWinnerAsNextLeaderWhenPoliceCancelsTrick() {
+        Long gameId = 1L;
+
+        Game game = Game.builder()
+            .scoringMethod(ScoringMethod.CLASSIC)
+            .build();
+
+        GameState gameState = GameState.builder()
+            .players(Arrays.asList(null, null, null, null))
+            .build();
+
+        Round round = Round.builder()
+            .roundNumber(2)
+            .leader(0)
+            .turn(0)
+            .wonTricks(new HashMap<>())
+            .completedTricks(new ArrayList<>())
+            .build();
+
+        Card numberOne = numberCard();
+        Card numberTwo = numberCard();
+        Card thiefKing = thiefKingCard();
+        Card police = policeCard();
+
+        Play theoreticalWinner = play(2, thiefKing, 2);
+
+        Trick trick = Trick.builder()
+            .leader(0)
+            .turn(1)
+            .isClosed(false)
+            .plays(List.of(
+                play(0, numberOne, 0),
+                play(1, numberTwo, 1),
+                theoreticalWinner,
+                play(3, police, 3)
+            ))
+            .build();
+
+        given(classicRules.determineTrickWinner(trick)).willReturn(null);
+
+        given(cardRulesHelper.isWhiteGlove(numberOne)).willReturn(false);
+        given(cardRulesHelper.isPolice(numberOne)).willReturn(false);
+
+        given(cardRulesHelper.isWhiteGlove(numberTwo)).willReturn(false);
+        given(cardRulesHelper.isPolice(numberTwo)).willReturn(false);
+
+        given(cardRulesHelper.isWhiteGlove(thiefKing)).willReturn(false);
+        given(cardRulesHelper.isPolice(thiefKing)).willReturn(false);
+
+        given(cardRulesHelper.isWhiteGlove(police)).willReturn(false);
+        given(cardRulesHelper.isPolice(police)).willReturn(true);
+
+        given(classicRules.determineTrickWinnerIgnoringPolice(trick))
+            .willReturn(theoreticalWinner);
+
+        trickService.finishTrick(round, trick, gameState, gameId, game);
+
+        assertThat(trick.getIsClosed()).isTrue();
+        assertThat(round.getCompletedTricks()).contains(trick);
+        assertThat(round.getWonTricks()).isEmpty();
+        assertThat(round.getLeader()).isEqualTo(2);
         assertThat(round.getTurn()).isNull();
 
         verify(taskScheduler).schedule(any(Runnable.class), any(Instant.class));
@@ -407,5 +487,13 @@ class TrickServiceTest {
         return Card.builder()
             .cardType(cardType)
             .build();
+    }
+
+    private Card policeCard() {
+      return specialCard("POLICIA", CardCategory.POLICIA);
+    }
+
+    private Card thiefKingCard() {
+      return specialCard("REY_LADRON", CardCategory.REY_LADRON);
     }
 }

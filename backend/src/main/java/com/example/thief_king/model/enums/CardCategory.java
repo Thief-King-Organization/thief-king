@@ -7,5 +7,6 @@ public enum CardCategory {
   VIUDA_NEGRA,
   REY_LADRON,
   HUIDA,
-  GUANTE_BLANCO
+  GUANTE_BLANCO,
+  POLICIA
 }

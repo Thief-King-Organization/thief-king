@@ -106,4 +106,16 @@ public class CardRulesHelper {
           .findFirst()
           .orElse(trick.getLeader());
   }
+
+  public boolean isPolice(Card card) {
+    return card.getCardType().getCategory() == CardCategory.POLICIA;
+  }
+
+  public Integer findPolicePlayerIndex(Trick trick) {
+    return trick.getPlays().stream()
+        .filter(play -> isPolice(play.getPlayedCard()))
+        .map(Play::getPlayerIndex)
+        .findFirst()
+        .orElse(trick.getLeader());
+  }
 }

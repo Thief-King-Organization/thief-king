@@ -26,16 +26,19 @@ public class ClassicThiefKingRulesService implements GameRulesInterface {
   @Override
   public Play determineTrickWinner(Trick trick) {
     return trickHelper.determineTrickWinner(trick);
+    return classicTrickResolver.determineTrickWinner(trick);
+  }
+
+  @Override
+  public Play determineTrickWinnerIgnoringPolice(Trick trick) {
+    return classicTrickResolver.determineTrickWinnerIgnoringPolice(trick);
   }
 
   @Override
   public Integer calculateRoundPoints(Integer roundNumber, Integer bet, Integer wonTricks) {
-    Integer points;
-
-    points = bet == 0 ? calculatePointsIfBetZero(roundNumber, wonTricks)
-      : calculatePointsIfBetNonZero(bet, wonTricks);
-
-    return points;
+    return bet == 0
+        ? calculatePointsIfBetZero(roundNumber, bet, wonTricks)
+        : calculatePointsIfBetNonZero(bet, wonTricks);
   }
 
   @Override
@@ -43,7 +46,7 @@ public class ClassicThiefKingRulesService implements GameRulesInterface {
     return trickHelper.calculateTrickBonusPoints(winnerPlayerIndex, trick);
   }
 
-  private Integer calculatePointsIfBetZero(Integer roundNumber, Integer wonTricks) {
+  private Integer calculatePointsIfBetZero(Integer roundNumber, Integer bet, Integer wonTricks) {
     return wonTricks == 0 ? roundNumber * 10 : -roundNumber * 10;
   }
 
@@ -76,5 +79,4 @@ public class ClassicThiefKingRulesService implements GameRulesInterface {
         .findFirst()
         .orElse(null);
   }
-
 }
