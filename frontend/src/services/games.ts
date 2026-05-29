@@ -4,6 +4,7 @@ import { API_ENDPOINTS } from "./endpoints";
 export type CreateGameRequest = {
     maxJugadores: number;
     esPrivada: boolean;
+    scoringMethod?: string;
 };
 
 export type CreateGameResponse = {
@@ -15,6 +16,7 @@ export type PublicGame = {
     maxJugadores: number;
     jugadoresActuales: number;
     anfitrion: string;
+    scoringMethod?: string;
 };
 
 export function createGame(req: CreateGameRequest) {

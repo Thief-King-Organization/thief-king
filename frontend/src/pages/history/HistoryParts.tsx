@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import type { GameHistoryDTO, RankingAchievementDTO } from "../../services/history";
+import { SCORING_LABEL } from "../../constants/scoring";
 
 interface FiltersProps {
     from: string;
@@ -88,7 +89,7 @@ export const GameCard: React.FC<GameCardProps> = ({ game }) => {
                 <span className="history-card-date">{dateStr}</span>
 
                 <span className="history-card-method">
-                    {game.scoringMethod}
+                    {SCORING_LABEL[game.scoringMethod] ?? game.scoringMethod}
                 </span>
 
                 <span className={`history-card-arrow ${isExpanded ? "open" : ""}`}>

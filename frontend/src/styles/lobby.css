@@ -80,6 +80,17 @@
     margin-top: 0.5rem;
     display: flex;
     flex-direction: column;
+    gap: 0.25rem;
+}
+
+.lobby-mode-tag {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    font-style: normal;
+    color: var(--tk-gold-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
     align-items: center;
     gap: 0.8rem;
     width: 100%;
