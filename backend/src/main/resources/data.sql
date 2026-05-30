@@ -52,43 +52,43 @@ SELECT * FROM (VALUES
   ('AMARILLO_14', 'NUMERO', 'AMARILLO', 14, 'Amarillo 14'),
 
   -- Black suit (Trump) - 14 cards
-  ('NEGRO_1',  'NUMERO', 'NEGRO', 1,  'Negro 1'),
-  ('NEGRO_2',  'NUMERO', 'NEGRO', 2,  'Negro 2'),
-  ('NEGRO_3',  'NUMERO', 'NEGRO', 3,  'Negro 3'),
-  ('NEGRO_4',  'NUMERO', 'NEGRO', 4,  'Negro 4'),
-  ('NEGRO_5',  'NUMERO', 'NEGRO', 5,  'Negro 5'),
-  ('NEGRO_6',  'NUMERO', 'NEGRO', 6,  'Negro 6'),
-  ('NEGRO_7',  'NUMERO', 'NEGRO', 7,  'Negro 7'),
-  ('NEGRO_8',  'NUMERO', 'NEGRO', 8,  'Negro 8'),
-  ('NEGRO_9',  'NUMERO', 'NEGRO', 9,  'Negro 9'),
-  ('NEGRO_10', 'NUMERO', 'NEGRO', 10, 'Negro 10'),
-  ('NEGRO_11', 'NUMERO', 'NEGRO', 11, 'Negro 11'),
-  ('NEGRO_12', 'NUMERO', 'NEGRO', 12, 'Negro 12'),
-  ('NEGRO_13', 'NUMERO', 'NEGRO', 13, 'Negro 13'),
-  ('NEGRO_14', 'NUMERO', 'NEGRO', 14, 'Negro 14'),
+  ('NEGRO_1',  'NUMERO', 'NEGRO', 1,  'Triunfo — El palo negro es triunfo. Gana a cualquier otro palo.'),
+  ('NEGRO_2',  'NUMERO', 'NEGRO', 2,  'Triunfo — El palo negro es triunfo. Gana a cualquier otro palo.'),
+  ('NEGRO_3',  'NUMERO', 'NEGRO', 3,  'Triunfo — El palo negro es triunfo. Gana a cualquier otro palo.'),
+  ('NEGRO_4',  'NUMERO', 'NEGRO', 4,  'Triunfo — El palo negro es triunfo. Gana a cualquier otro palo.'),
+  ('NEGRO_5',  'NUMERO', 'NEGRO', 5,  'Triunfo — El palo negro es triunfo. Gana a cualquier otro palo.'),
+  ('NEGRO_6',  'NUMERO', 'NEGRO', 6,  'Triunfo — El palo negro es triunfo. Gana a cualquier otro palo.'),
+  ('NEGRO_7',  'NUMERO', 'NEGRO', 7,  'Triunfo — El palo negro es triunfo. Gana a cualquier otro palo.'),
+  ('NEGRO_8',  'NUMERO', 'NEGRO', 8,  'Triunfo — El palo negro es triunfo. Gana a cualquier otro palo.'),
+  ('NEGRO_9',  'NUMERO', 'NEGRO', 9,  'Triunfo — El palo negro es triunfo. Gana a cualquier otro palo.'),
+  ('NEGRO_10', 'NUMERO', 'NEGRO', 10, 'Triunfo — El palo negro es triunfo. Gana a cualquier otro palo.'),
+  ('NEGRO_11', 'NUMERO', 'NEGRO', 11, 'Triunfo — El palo negro es triunfo. Gana a cualquier otro palo.'),
+  ('NEGRO_12', 'NUMERO', 'NEGRO', 12, 'Triunfo — El palo negro es triunfo. Gana a cualquier otro palo.'),
+  ('NEGRO_13', 'NUMERO', 'NEGRO', 13, 'Triunfo — El palo negro es triunfo. Gana a cualquier otro palo.'),
+  ('NEGRO_14', 'NUMERO', 'NEGRO', 14, 'Triunfo — El palo negro es triunfo. Gana a cualquier otro palo.'),
 
   -- Escape cards (Huida) - 5 cards
-  ('HUIDA_1', 'HUIDA', NULL, NULL, 'Huida 1'),
-  ('HUIDA_2', 'HUIDA', NULL, NULL, 'Huida 2'),
-  ('HUIDA_3', 'HUIDA', NULL, NULL, 'Huida 3'),
-  ('HUIDA_4', 'HUIDA', NULL, NULL, 'Huida 4'),
-  ('HUIDA_5', 'HUIDA', NULL, NULL, 'Huida 5'),
+  ('HUIDA_1', 'HUIDA', NULL, NULL, 'Huida — No gana ninguna baza. Siempre pierde, solo sirve para descartar.'),
+  ('HUIDA_2', 'HUIDA', NULL, NULL, 'Huida — No gana ninguna baza. Siempre pierde, solo sirve para descartar.'),
+  ('HUIDA_3', 'HUIDA', NULL, NULL, 'Huida — No gana ninguna baza. Siempre pierde, solo sirve para descartar.'),
+  ('HUIDA_4', 'HUIDA', NULL, NULL, 'Huida — No gana ninguna baza. Siempre pierde, solo sirve para descartar.'),
+  ('HUIDA_5', 'HUIDA', NULL, NULL, 'Huida — No gana ninguna baza. Siempre pierde, solo sirve para descartar.'),
 
   -- Pirate cards (Ladrón) - 5 cards
-  ('AMANTE_BANDIDO', 'LADRON', NULL, NULL, 'Ladrón 1'),
-  ('BARON_ROSSO', 'LADRON', NULL, NULL, 'Ladrón 2'),
-  ('JULIA_JADE', 'LADRON', NULL, NULL, 'Ladrón 3'),
-  ('KIKO_KIKEZ', 'LADRON', NULL, NULL, 'Ladrón 4'),
-  ('ROSA_DEL_ANIO', 'LADRON', NULL, NULL, 'Ladrón 5'),
+  ('AMANTE_BANDIDO', 'LADRON', NULL, NULL, 'Ladrón — Roba la baza. Gana a cartas numéricas y a Viuda Negra. Pierde contra Rey Ladrón.'),
+  ('BARON_ROSSO', 'LADRON', NULL, NULL, 'Ladrón — Roba la baza. Gana a cartas numéricas y a Viuda Negra. Pierde contra Rey Ladrón.'),
+  ('JULIA_JADE', 'LADRON', NULL, NULL, 'Ladrón — Roba la baza. Gana a cartas numéricas y a Viuda Negra. Pierde contra Rey Ladrón.'),
+  ('KIKO_KIKEZ', 'LADRON', NULL, NULL, 'Ladrón — Roba la baza. Gana a cartas numéricas y a Viuda Negra. Pierde contra Rey Ladrón.'),
+  ('ROSA_DEL_ANIO', 'LADRON', NULL, NULL, 'Ladrón — Roba la baza. Gana a cartas numéricas y a Viuda Negra. Pierde contra Rey Ladrón.'),
 
   -- Mermaid cards (Viuda Negra) - 2 cards
-  ('VIUDA_NEGRA_1', 'VIUDA_NEGRA', NULL, NULL, 'Viuda Negra 1'),
-  ('VIUDA_NEGRA_2', 'VIUDA_NEGRA', NULL, NULL, 'Viuda Negra 2'),
+  ('VIUDA_NEGRA_1', 'VIUDA_NEGRA', NULL, NULL, 'Viuda Negra — Gana a Rey Ladrón y a cartas numéricas. Pierde contra Ladrones. Si Rey Ladrón está en la misma baza, gana a todo.'),
+  ('VIUDA_NEGRA_2', 'VIUDA_NEGRA', NULL, NULL, 'Viuda Negra — Gana a Rey Ladrón y a cartas numéricas. Pierde contra Ladrones. Si Rey Ladrón está en la misma baza, gana a todo.'),
 
   -- Tigress (Gata Ladrona) - 1 card
-  ('GATA_LADRONA', 'GATA_LADRONA', NULL, NULL, 'Gata Ladrona'),
+  ('GATA_LADRONA', 'GATA_LADRONA', NULL, NULL, 'Gata Ladrona — Puede jugarse como Huida (no gana la baza) o como Ladrón (roba la baza). Eliges al jugarla.'),
 
   -- Skull King (Rey Ladrón) - 1 card
-  ('REY_LADRON', 'REY_LADRON', NULL, NULL, 'Rey Ladrón')
+  ('REY_LADRON', 'REY_LADRON', NULL, NULL, 'Rey Ladrón — Gana a Ladrones y a cartas numéricas. Pierde siempre contra Viuda Negra.')
 ) AS v(id, category, suit, number, description)
 WHERE NOT EXISTS (SELECT 1 FROM card_types);
