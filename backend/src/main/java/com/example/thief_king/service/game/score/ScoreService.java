@@ -67,9 +67,7 @@ public class ScoreService {
           round
       );
 
-      if (score != null) {
-        results.add(score);
-      }
+      results.add(score);
     }
 
     return results;
@@ -80,7 +78,17 @@ public class ScoreService {
     
     Integer bet = bets.get(playerIndex);
     if (bet == null) {
-      return null;
+      return new RoundScoreDTO(
+          player.alias(),
+          0,                          // bet=0
+          0,                          // wonTricks=0
+          0,                          // roundBasePoints=0
+          0,                          // trickBonusPoints=0
+          0,                          // roundTotalPoints=0
+          player.puntosTotales() != null ? player.puntosTotales() : 0,
+          false,                      // isWinner=false
+          false                       // leftGame=false
+      );
     }
 
     Integer wonTricks = wonTricksMap.getOrDefault(playerIndex, 0);

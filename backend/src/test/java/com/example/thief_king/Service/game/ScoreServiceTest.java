@@ -319,6 +319,63 @@ class ScoreServiceTest {
   }
 
   // ─────────────────────────────────────────────
+  // Defensive: missing bet returns zero-score instead of null
+  // ─────────────────────────────────────────────
+
+  @Test
+  void calculateAllPlayersRoundPointsBetMissingReturnsZeroScoreForThatPlayer() {
+    Game game = createGame(ScoringMethod.CLASSIC);
+    GameState gameState = createGameState(2);
+    // Round with bets for player 0 only — player 1's bet is missing
+    Round round = createRound(1, Map.of(0, 2), Map.of(0, 2, 1, 1));
+
+    when(classicRules.calculateRoundPoints(1, 2, 2)).thenReturn(60);
+
+    List<RoundScoreDTO> results = scoreService.calculateAllPlayersRoundPoints(gameState, game, round);
+
+    // Both players must be present in results — no silent exclusion
+    assertEquals(2, results.size(), "Both players should have a score entry");
+
+    RoundScoreDTO player0Result = results.stream()
+        .filter(r -> r.alias().equals("Player0"))
+        .findFirst()
+        .orElseThrow();
+    // Player 0 had a bet of 2 and won 2 → normal scoring
+    assertEquals(60, player0Result.roundBasePoints());
+    assertEquals(60, player0Result.accumulatedScore());
+
+    RoundScoreDTO player1Result = results.stream()
+        .filter(r -> r.alias().equals("Player1"))
+        .findFirst()
+        .orElseThrow();
+    // Player 1 had no bet → zero-score defaults
+    assertEquals(0, player1Result.bet(), "Missing bet should default to 0");
+    assertEquals(0, player1Result.wonTricks(), "wonTricks should be 0 for missing bet");
+    assertEquals(0, player1Result.roundBasePoints(), "roundBasePoints should be 0 for missing bet");
+    assertEquals(0, player1Result.trickBonusPoints(), "trickBonusPoints should be 0 for missing bet");
+    assertEquals(0, player1Result.roundTotalPoints(), "roundTotalPoints should be 0 for missing bet");
+    assertEquals(0, player1Result.accumulatedScore(), "accumulatedScore should be player's current score (0) for missing bet");
+  }
+
+  @Test
+  void calculateAllPlayersRoundPointsAllBetsMissingReturnsZeroScoresForAllPlayers() {
+    Game game = createGame(ScoringMethod.CLASSIC);
+    GameState gameState = createGameState(2);
+    // Round with no bets at all
+    Round round = createRound(1, Map.of(), Map.of(0, 2, 1, 1));
+
+    List<RoundScoreDTO> results = scoreService.calculateAllPlayersRoundPoints(gameState, game, round);
+
+    assertEquals(2, results.size(), "All players should have a score entry even with no bets");
+
+    for (RoundScoreDTO score : results) {
+      assertEquals(0, score.bet(), "Bet should default to 0 when missing");
+      assertEquals(0, score.roundBasePoints(), "roundBasePoints should be 0 with no bet");
+      assertEquals(0, score.roundTotalPoints(), "roundTotalPoints should be 0 with no bet");
+    }
+  }
+
+  // ─────────────────────────────────────────────
   // Helpers
   // ─────────────────────────────────────────────
 
