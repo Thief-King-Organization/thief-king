@@ -1,6 +1,5 @@
 package com.example.thief_king.service.game.rules.services;
 
-import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -11,26 +10,27 @@ import com.example.thief_king.model.entity.partida.Trick;
 import com.example.thief_king.model.enums.Suit;
 import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
 import com.example.thief_king.service.game.rules.utils.CardRulesHelper;
+import com.example.thief_king.service.game.rules.utils.TrickRulesHelper;
 
 @Service("classicRules")
 public class ClassicThiefKingRulesService implements GameRulesInterface {
 
   private final CardRulesHelper cardRulesHelper;
-  private final ClassicTrickResolver classicTrickResolver;
+  private final TrickRulesHelper trickHelper;
 
-  public ClassicThiefKingRulesService(CardRulesHelper cardRulesHelper, ClassicTrickResolver classicTrickResolver){
+  public ClassicThiefKingRulesService(CardRulesHelper cardRulesHelper, TrickRulesHelper trickHelper) {
     this.cardRulesHelper = cardRulesHelper;
-    this.classicTrickResolver = classicTrickResolver;
+    this.trickHelper = trickHelper;
   }
 
   @Override
   public Play determineTrickWinner(Trick trick) {
-    return classicTrickResolver.determineTrickWinner(trick);
+    return trickHelper.determineTrickWinner(trick);
   }
 
   @Override
   public Play determineTrickWinnerIgnoringPolice(Trick trick) {
-    return classicTrickResolver.determineTrickWinnerIgnoringPolice(trick);
+    return trickHelper.determineTrickWinnerIgnoringPolice(trick);
   }
 
   @Override
@@ -42,37 +42,7 @@ public class ClassicThiefKingRulesService implements GameRulesInterface {
 
   @Override
   public Integer calculateTrickBonusPoints(Integer winnerPlayerIndex, Trick trick) {
-    validateTrickHasPlays(trick);
-
-    Integer bonus = 0;
-
-    Play winnerPlay = trick.getPlays()
-        .stream()
-        .filter(play -> play.getPlayerIndex().equals(winnerPlayerIndex))
-        .findFirst()
-        .orElse(null);
-
-    if (winnerPlay == null) {
-      return 0;
-    }
-
-    Card winningCard = winnerPlay.getPlayedCard();
-
-    if (cardRulesHelper.isBlackWidow(winningCard) && cardRulesHelper.trickContainsThiefKing(trick)) {
-      bonus += 40;
-    }
-
-    if (cardRulesHelper.isThiefKing(winningCard)) {
-      bonus += cardRulesHelper.countThiefPlays(trick) * 30;
-    }
-
-    if (cardRulesHelper.isThiefPlay(winnerPlay)) {
-      bonus += cardRulesHelper.countBlackWidows(trick) * 20;
-    }
-
-    bonus += calculateCapturedFourteenBonus(trick);
-
-    return bonus;
+    return trickHelper.calculateTrickBonusPoints(winnerPlayerIndex, trick);
   }
 
   private Integer calculatePointsIfBetZero(Integer roundNumber, Integer bet, Integer wonTricks) {
@@ -87,22 +57,6 @@ public class ClassicThiefKingRulesService implements GameRulesInterface {
     return -10 * Math.abs(bet - wonTricks);
   }
 
-  private void validateTrickHasPlays(Trick trick) {
-    if (trick.getPlays() == null || trick.getPlays().isEmpty()) {
-      throw new IllegalArgumentException("La baza debe tener al menos una jugada.");
-    }
-  }
-
-  private Integer calculateCapturedFourteenBonus(Trick trick) {
-    return trick.getPlays()
-        .stream()
-        .map(Play::getPlayedCard)
-        .filter(cardRulesHelper::isNumberCard)
-        .filter(card -> Integer.valueOf(14).equals(card.getCardType().getNumber()))
-        .mapToInt(card -> cardRulesHelper.isTrump(card) ? 20 : 10)
-        .sum();
-  }
-
   public boolean playerHasLeadSuit(List<Card> playerHand, Suit leadSuit) {
     if (leadSuit == null) {
       return false;
@@ -114,7 +68,7 @@ public class ClassicThiefKingRulesService implements GameRulesInterface {
   }
 
   public Card getLeadCard(Trick trick) {
-    validateTrickHasPlays(trick);
+    trickHelper.validateTrickHasPlays(trick);
 
     return trick.getPlays()
         .stream()

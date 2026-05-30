@@ -15,6 +15,7 @@ export default function Home() {
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [esPrivada, setEsPrivada] = useState(false);
+  const [scoringMethod, setScoringMethod] = useState<string>("CLASSIC");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [maxJugadores, setMaxJugadores] = useState(4);
   const [creating, setCreating] = useState(false);
@@ -44,7 +45,8 @@ export default function Home() {
       try {
           const response = await createGame({
               maxJugadores: maxJugadores,
-              esPrivada: esPrivada 
+              esPrivada: esPrivada,
+              scoringMethod: scoringMethod,
           });
           
           setShowCreateModal(false);
@@ -150,6 +152,26 @@ export default function Home() {
                             {num}
                         </button>
                     ))}
+                </div>
+            </fieldset>
+
+            <fieldset className="game-form-group">
+                <legend className="game-form-label">Modo de Puntuación</legend>
+                <div className="game-type-selector">
+                    <button 
+                        className={`type-btn ${scoringMethod === "CLASSIC" ? 'selected' : ''}`}
+                        onClick={() => setScoringMethod("CLASSIC")}
+                        type="button"
+                    >
+                        Clásico
+                    </button>
+                    <button 
+                        className={`type-btn ${scoringMethod === "THIEF_COUNT" ? 'selected' : ''}`}
+                        onClick={() => setScoringMethod("THIEF_COUNT")}
+                        type="button"
+                    >
+                        Recuento del ladrón
+                    </button>
                 </div>
             </fieldset>
 

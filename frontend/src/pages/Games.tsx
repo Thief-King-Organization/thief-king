@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { PATHS } from "../routes/paths";
 import { usePublicGames } from "../hooks/usePublicGames";
 import { joinGame, joinGameByCode } from "../services/games";
+import { SCORING_LABEL } from "../constants/scoring";
 import "../styles/games.css";
 
 export default function Games() {
@@ -151,6 +152,9 @@ export default function Games() {
                       <div className="game-meta">
                         <div className="game-header-row">
                             <span className="game-id">Sala de {g.anfitrion}</span>
+                            <span className="game-mode-tag">
+                              {SCORING_LABEL[g.scoringMethod ?? "CLASSIC"]}
+                            </span>
                         </div>
 
                         <div className="game-capacity">

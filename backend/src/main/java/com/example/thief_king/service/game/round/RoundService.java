@@ -1,10 +1,14 @@
 package com.example.thief_king.service.game.round;
 
-import java.time.Instant;
 import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.scheduling.TaskScheduler;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -27,15 +31,23 @@ import com.example.thief_king.service.game.score.ScoreService;
 @Service
 public class RoundService {
 
+  private static final Logger log = LoggerFactory.getLogger(RoundService.class);
   private static final int MAX_ROUNDS = 2;
   private final GameStateManager gameStateManager;
   private final RoundFactory roundFactory;
   private final GameEventPublisher gameEventPublisher;
-  private final TaskScheduler roundEventsScheduler;
+  private final ScheduledExecutorService roundEventsScheduler;
   private final GameRepository gameRepository;
 
+  @Autowired
   public RoundService(GameStateManager gameStateManager, RoundFactory roundFactory, GameEventPublisher gameEventPublisher, 
-    TaskScheduler roundEventsScheduler, GameRepository gameRepository) {
+    GameRepository gameRepository) {
+      this(gameStateManager, roundFactory, gameEventPublisher, Executors.newSingleThreadScheduledExecutor(), gameRepository);
+  }
+
+  // Public for testing (cross-package access)
+  public RoundService(GameStateManager gameStateManager, RoundFactory roundFactory, GameEventPublisher gameEventPublisher, 
+    ScheduledExecutorService roundEventsScheduler, GameRepository gameRepository) {
       this.gameStateManager = gameStateManager;
       this.roundFactory = roundFactory;
       this.gameEventPublisher = gameEventPublisher;
@@ -144,28 +156,45 @@ public class RoundService {
 
     roundEventsScheduler.schedule(
         () -> {
-          gameEventPublisher.roundPhase(gameId, roundNumber, "DEALT");
-          gameEventPublisher.publishTableStateChanged(gameId);
+          try {
+            gameEventPublisher.roundPhase(gameId, roundNumber, "DEALT");
+            gameEventPublisher.publishTableStateChanged(gameId);
+          } catch (Exception e) {
+            log.error("Error publishing DEALT event for game {}: {}", gameId, e.getMessage(), e);
+          }
         },
-        Instant.now().plusMillis(1000)
+        1,
+        TimeUnit.SECONDS
     );
 
     roundEventsScheduler.schedule(
         () -> {
-          nextRound.setRoundPhase(RoundPhase.APUESTAS);
-          nextRound.setTurn(nextRound.getLeader());
+          try {
+            nextRound.setRoundPhase(RoundPhase.APUESTAS);
+            nextRound.setTurn(nextRound.getLeader());
 
-          gameEventPublisher.roundPhase(gameId, roundNumber, "BETS");
-          gameEventPublisher.publishTableStateChanged(gameId);
+            gameEventPublisher.roundPhase(gameId, roundNumber, "BETS");
+            gameEventPublisher.publishTableStateChanged(gameId);
+          } catch (Exception e) {
+            log.error("Error publishing BETS event for game {}: {}", gameId, e.getMessage(), e);
+          }
         },
-        Instant.now().plusMillis(2500)
+        2500,
+        TimeUnit.MILLISECONDS
     );
   }
 
   public void scheduleAutomaticAdvanceToNextRound(Long gameId, Integer roundNumber) {
     roundEventsScheduler.schedule(
-        () -> advanceToNextRoundIfStillInScoreSummary(gameId, roundNumber),
-        Instant.now().plusSeconds(30)
+        () -> {
+          try {
+            advanceToNextRoundIfStillInScoreSummary(gameId, roundNumber);
+          } catch (Exception e) {
+            log.error("Error in automatic round advance for game {}: {}", gameId, e.getMessage(), e);
+          }
+        },
+        30,
+        TimeUnit.SECONDS
     );
   }
 

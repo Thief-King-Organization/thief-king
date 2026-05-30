@@ -13,6 +13,7 @@ export type LobbyData = {
     codigo: string | null;
     estado: string;
     anfitrion: string;
+    scoringMethod?: string;
     jugadores: PlayerInLobby[];
 };
 

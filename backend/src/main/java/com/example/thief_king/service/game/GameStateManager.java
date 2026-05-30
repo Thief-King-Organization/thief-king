@@ -8,6 +8,8 @@ import com.example.thief_king.repository.GameRepository;
 import com.example.thief_king.service.game.result.GameResultService;
 import com.example.thief_king.service.game.round.RoundFactory;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -18,6 +20,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class GameStateManager {
+
+  private static final Logger log = LoggerFactory.getLogger(GameStateManager.class);
 
   private final ConcurrentHashMap<Long, GameState> activeGames = new ConcurrentHashMap<>();
   private final RoundFactory roundFactory;
@@ -80,9 +84,14 @@ public class GameStateManager {
       RoundScoreDTO score = roundScores.stream()
         .filter(s -> s.alias().equals(player.alias()))
         .findFirst()
-        .orElseThrow();
+        .orElse(null);
 
-      updatedPlayers.add(new PlayerOnGame(player.jugadorId(), player.alias(), score.accumulatedScore()));
+      if (score != null) {
+        updatedPlayers.add(new PlayerOnGame(player.jugadorId(), player.alias(), score.accumulatedScore()));
+      } else {
+        log.warn("Score not found for player {} in game {}, preserving current score", player.alias(), gameId);
+        updatedPlayers.add(player);
+      }
     }
 
     gameState.setPlayers(updatedPlayers);

@@ -29,6 +29,7 @@ import com.example.thief_king.service.game.rules.interfaces.GameRulesInterface;
 import com.example.thief_king.service.participation.ParticipacionService;
 import com.example.thief_king.service.player.PlayerService;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -64,7 +65,7 @@ public class GameService {
   public GameService(GameRepository partidaRepository, PlayerService jugadorService,
       ParticipacionService participacionService, GameEventPublisher gameEventPublisher,
       PartidaMapper partidaMapper, GameStateManager gameStateManager,
-      TipoCartaRepository tipoCartaRepository, GameRulesInterface gameRules,
+      TipoCartaRepository tipoCartaRepository, @Qualifier("classicRules") GameRulesInterface gameRules,
       RoundService roundService, PlayerService playerService) {
     this.partidaRepository = partidaRepository;
     this.jugadorService = jugadorService;
@@ -304,56 +305,6 @@ public class GameService {
 
     List<PlayerTableStateDTO> jugadores = buildPlayerTableStates(estadoJuego, rondaActual, miJugadorIndex);
 
-    // TODO TEST ONLY: forzar Gata Ladrona en la mano del jugador que consulta el estado
-    if (miJugadorIndex == 0 && miMano.getCards() != null && !miMano.getCards().isEmpty()) {
-      CardType gataLadronaType = tipoCartaRepository.findById("VERDE_1")
-          .orElseThrow(() -> new ResponseStatusException(
-              HttpStatus.INTERNAL_SERVER_ERROR,
-              "No existe el tipo de carta GATA_LADRONA"
-          ));
-
-      miMano.getCards().set(
-          0,
-          Card.builder()
-              .id(-999)
-              .cardType(gataLadronaType)
-              .build()
-      );
-    }
-
-    // TODO TEST ONLY: forzar Gata Ladrona en la mano del jugador que consulta el estado
-    if (miJugadorIndex == 1 && miMano.getCards() != null && !miMano.getCards().isEmpty()) {
-      CardType gataLadronaType = tipoCartaRepository.findById("POLICIA")
-          .orElseThrow(() -> new ResponseStatusException(
-              HttpStatus.INTERNAL_SERVER_ERROR,
-              "No existe el tipo de carta GATA_LADRONA"
-          ));
-
-      miMano.getCards().set(
-          0,
-          Card.builder()
-              .id(-999)
-              .cardType(gataLadronaType)
-              .build()
-      );
-    }
-
-    // TODO TEST ONLY: forzar Gata Ladrona en la mano del jugador que consulta el estado
-    if (miJugadorIndex == 2 && miMano.getCards() != null && !miMano.getCards().isEmpty()) {
-      CardType gataLadronaType = tipoCartaRepository.findById("GUANTE_BLANCO")
-          .orElseThrow(() -> new ResponseStatusException(
-              HttpStatus.INTERNAL_SERVER_ERROR,
-              "No existe el tipo de carta GATA_LADRONA"
-          ));
-
-      miMano.getCards().set(
-          0,
-          Card.builder()
-              .id(-999)
-              .cardType(gataLadronaType)
-              .build()
-      );
-    }
     List<CardDTO> miManoDTO = miMano.getCards().stream().map(this::toCardDTO).toList();
 
     Play winningPlay = findWinningPlay(rondaActual.getCurrentTrick());

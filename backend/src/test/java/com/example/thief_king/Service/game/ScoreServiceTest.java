@@ -16,6 +16,7 @@ import com.example.thief_king.model.enums.RoundPhase;
 import com.example.thief_king.model.enums.ScoringMethod;
 import com.example.thief_king.model.enums.Suit;
 import com.example.thief_king.service.game.rules.services.ClassicThiefKingRulesService;
+import com.example.thief_king.service.game.rules.services.ThiefCountRulesService;
 import com.example.thief_king.service.game.score.ScoreService;
 
 import org.junit.jupiter.api.Test;
@@ -32,6 +33,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -39,6 +42,9 @@ class ScoreServiceTest {
 
   @Mock
   private ClassicThiefKingRulesService classicRules;
+
+  @Mock
+  private ThiefCountRulesService thiefCountRules;
 
   private ScoreService scoreService;
 
@@ -48,6 +54,7 @@ class ScoreServiceTest {
   void init() {
     Map<String, com.example.thief_king.service.game.rules.interfaces.GameRulesInterface> strategies = new HashMap<>();
     strategies.put("classicRules", classicRules);
+    strategies.put("thief_countRules", thiefCountRules);
     scoreService = new ScoreService(strategies);
   }
 
@@ -223,6 +230,152 @@ class ScoreServiceTest {
   }
 
   // ─────────────────────────────────────────────
+  // THIEF_COUNT — Bonus accuracy scaling
+  // ─────────────────────────────────────────────
+
+  @Test
+  void calculateAllPlayersRoundPointsThiefCountOffByOne_scalesBonusByAccuracyMultiplier() {
+    Game game = createGame(ScoringMethod.THIEF_COUNT);
+    GameState gameState = createGameState(1);
+
+    Play winningPlay = createPlay(0, createCard(CardCategory.LADRON, null, null));
+    Trick completedTrick = createTrickWithPlays(winningPlay);
+
+    Round round = createRoundWithTricks(1,
+        Map.of(0, 2),       // bet 2
+        Map.of(0, 1),       // won 1 → off-by-1, accuracy 0.5
+        List.of(completedTrick));
+
+    // Mock ThiefCountRulesService behavior
+    when(thiefCountRules.calculateRoundPoints(1, 2, 1)).thenReturn(5);   // 10/2 = 5
+    when(thiefCountRules.getAccuracyMultiplier(2, 1)).thenReturn(0.5);   // off-by-1 → 0.5
+    when(thiefCountRules.determineTrickWinner(any())).thenReturn(winningPlay);
+    when(thiefCountRules.calculateTrickBonusPoints(anyInt(), any())).thenReturn(20); // raw bonus = 20
+
+    List<RoundScoreDTO> results = scoreService.calculateAllPlayersRoundPoints(gameState, game, round);
+
+    assertEquals(1, results.size());
+    RoundScoreDTO score = results.get(0);
+    assertEquals(5, score.roundBasePoints());
+    // Raw bonus 20 × accuracy 0.5 = 10
+    assertEquals(10, score.trickBonusPoints());
+    assertEquals(15, score.roundTotalPoints()); // 5 + 10
+  }
+
+  @Test
+  void calculateAllPlayersRoundPointsThiefCountExactBet_awardsFullBonus() {
+    Game game = createGame(ScoringMethod.THIEF_COUNT);
+    GameState gameState = createGameState(1);
+
+    Play winningPlay = createPlay(0, createCard(CardCategory.LADRON, null, null));
+    Trick completedTrick = createTrickWithPlays(winningPlay);
+
+    Round round = createRoundWithTricks(1,
+        Map.of(0, 2),       // bet 2
+        Map.of(0, 2),       // won 2 → exact, accuracy 1.0
+        List.of(completedTrick));
+
+    when(thiefCountRules.calculateRoundPoints(1, 2, 2)).thenReturn(10);   // 1*10 = 10
+    when(thiefCountRules.getAccuracyMultiplier(2, 2)).thenReturn(1.0);    // exact → 1.0
+    when(thiefCountRules.determineTrickWinner(any())).thenReturn(winningPlay);
+    when(thiefCountRules.calculateTrickBonusPoints(anyInt(), any())).thenReturn(20);
+
+    List<RoundScoreDTO> results = scoreService.calculateAllPlayersRoundPoints(gameState, game, round);
+
+    assertEquals(1, results.size());
+    RoundScoreDTO score = results.get(0);
+    assertEquals(10, score.roundBasePoints());
+    // Raw bonus 20 × accuracy 1.0 = 20 (full bonus)
+    assertEquals(20, score.trickBonusPoints());
+    assertEquals(30, score.roundTotalPoints()); // 10 + 20
+  }
+
+  @Test
+  void calculateAllPlayersRoundPointsThiefCountMissedBet_awardsZeroBonus() {
+    Game game = createGame(ScoringMethod.THIEF_COUNT);
+    GameState gameState = createGameState(1);
+
+    Play winningPlay = createPlay(0, createCard(CardCategory.LADRON, null, null));
+    Trick completedTrick = createTrickWithPlays(winningPlay);
+
+    Round round = createRoundWithTricks(1,
+        Map.of(0, 2),       // bet 2
+        Map.of(0, 4),       // won 4 → off-by-2, accuracy 0.0
+        List.of(completedTrick));
+
+    when(thiefCountRules.calculateRoundPoints(1, 2, 4)).thenReturn(0);    // off-by-2 → 0
+    when(thiefCountRules.getAccuracyMultiplier(2, 4)).thenReturn(0.0);    // off-by-2 → 0.0
+    when(thiefCountRules.determineTrickWinner(any())).thenReturn(winningPlay);
+    when(thiefCountRules.calculateTrickBonusPoints(anyInt(), any())).thenReturn(20);
+
+    List<RoundScoreDTO> results = scoreService.calculateAllPlayersRoundPoints(gameState, game, round);
+
+    assertEquals(1, results.size());
+    RoundScoreDTO score = results.get(0);
+    assertEquals(0, score.roundBasePoints());
+    // Raw bonus 20 × accuracy 0.0 = 0
+    assertEquals(0, score.trickBonusPoints());
+    assertEquals(0, score.roundTotalPoints());
+  }
+
+  // ─────────────────────────────────────────────
+  // Defensive: missing bet returns zero-score instead of null
+  // ─────────────────────────────────────────────
+
+  @Test
+  void calculateAllPlayersRoundPointsBetMissingReturnsZeroScoreForThatPlayer() {
+    Game game = createGame(ScoringMethod.CLASSIC);
+    GameState gameState = createGameState(2);
+    // Round with bets for player 0 only — player 1's bet is missing
+    Round round = createRound(1, Map.of(0, 2), Map.of(0, 2, 1, 1));
+
+    when(classicRules.calculateRoundPoints(1, 2, 2)).thenReturn(60);
+
+    List<RoundScoreDTO> results = scoreService.calculateAllPlayersRoundPoints(gameState, game, round);
+
+    // Both players must be present in results — no silent exclusion
+    assertEquals(2, results.size(), "Both players should have a score entry");
+
+    RoundScoreDTO player0Result = results.stream()
+        .filter(r -> r.alias().equals("Player0"))
+        .findFirst()
+        .orElseThrow();
+    // Player 0 had a bet of 2 and won 2 → normal scoring
+    assertEquals(60, player0Result.roundBasePoints());
+    assertEquals(60, player0Result.accumulatedScore());
+
+    RoundScoreDTO player1Result = results.stream()
+        .filter(r -> r.alias().equals("Player1"))
+        .findFirst()
+        .orElseThrow();
+    // Player 1 had no bet → zero-score defaults
+    assertEquals(0, player1Result.bet(), "Missing bet should default to 0");
+    assertEquals(0, player1Result.wonTricks(), "wonTricks should be 0 for missing bet");
+    assertEquals(0, player1Result.roundBasePoints(), "roundBasePoints should be 0 for missing bet");
+    assertEquals(0, player1Result.trickBonusPoints(), "trickBonusPoints should be 0 for missing bet");
+    assertEquals(0, player1Result.roundTotalPoints(), "roundTotalPoints should be 0 for missing bet");
+    assertEquals(0, player1Result.accumulatedScore(), "accumulatedScore should be player's current score (0) for missing bet");
+  }
+
+  @Test
+  void calculateAllPlayersRoundPointsAllBetsMissingReturnsZeroScoresForAllPlayers() {
+    Game game = createGame(ScoringMethod.CLASSIC);
+    GameState gameState = createGameState(2);
+    // Round with no bets at all
+    Round round = createRound(1, Map.of(), Map.of(0, 2, 1, 1));
+
+    List<RoundScoreDTO> results = scoreService.calculateAllPlayersRoundPoints(gameState, game, round);
+
+    assertEquals(2, results.size(), "All players should have a score entry even with no bets");
+
+    for (RoundScoreDTO score : results) {
+      assertEquals(0, score.bet(), "Bet should default to 0 when missing");
+      assertEquals(0, score.roundBasePoints(), "roundBasePoints should be 0 with no bet");
+      assertEquals(0, score.roundTotalPoints(), "roundTotalPoints should be 0 with no bet");
+    }
+  }
+
+  // ─────────────────────────────────────────────
   // Helpers
   // ─────────────────────────────────────────────
 
@@ -290,6 +443,17 @@ class ScoreServiceTest {
         .roundPhase(RoundPhase.PUNTUACION)
         .bets(bets)
         .wonTricks(wonTricks)
+        .build();
+  }
+
+  private Round createRoundWithTricks(int roundNumber, Map<Integer, Integer> bets,
+      Map<Integer, Integer> wonTricks, List<Trick> completedTricks) {
+    return Round.builder()
+        .roundNumber(roundNumber)
+        .roundPhase(RoundPhase.PUNTUACION)
+        .bets(bets)
+        .wonTricks(wonTricks)
+        .completedTricks(completedTricks)
         .build();
   }
 }

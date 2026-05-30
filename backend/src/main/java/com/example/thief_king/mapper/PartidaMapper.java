@@ -47,13 +47,14 @@ public class PartidaMapper {
         List<PlayerInLobbyDTO> players = participaciones.stream()
             .map(this::toPlayerInLobbyDTO)
             .toList();
-        return new LobbyDTO(
-            partida.getId(),
-            partida.getMaxJugadores(),
-            Boolean.TRUE.equals(partida.getEsPrivada()),
-            partida.getCodigo(),
-            partida.getEstado().name(),
-            partida.getAnfitrion().getAlias(),
-            players);
+    return new LobbyDTO(
+        partida.getId(),
+        partida.getMaxJugadores(),
+        Boolean.TRUE.equals(partida.getEsPrivada()),
+        partida.getCodigo(),
+        partida.getEstado().name(),
+        partida.getAnfitrion().getAlias(),
+        partida.getScoringMethod(),
+        players);
     }
 }

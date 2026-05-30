@@ -1,5 +1,6 @@
 package com.example.thief_king.model.dto;
 
+import com.example.thief_king.model.enums.ScoringMethod;
 import java.util.List;
 
 public record LobbyDTO(
@@ -9,5 +10,6 @@ public record LobbyDTO(
     String codigo,
     String estado,
     String anfitrion,
+    ScoringMethod scoringMethod,
     List<PlayerInLobbyDTO> jugadores) {
 }

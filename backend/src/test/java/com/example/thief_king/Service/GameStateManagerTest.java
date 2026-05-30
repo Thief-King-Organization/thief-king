@@ -45,7 +45,7 @@ class GameStateManagerTest {
   @BeforeEach
   void setUp() {
     gameStateManager = new GameStateManager(roundFactory, null, gameResultService);
-    tipoCartas = crearTipoCartasCompletas();
+    tipoCartas = createCompleteCardTypes();
     jugadores = List.of(
         new PlayerOnGame(1, "Player1", 0),
         new PlayerOnGame(2, "Player2", 0),
@@ -79,7 +79,7 @@ class GameStateManagerTest {
   }
 
   @Test
-  void crearJuegoCreaEstadoConJugadoresCorrectos() {
+  void createGameCreatesStateWithCorrectPlayers() {
     stubRoundFactoryToCreateRound();
     GameState estado = gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
 
@@ -90,7 +90,7 @@ class GameStateManagerTest {
   }
 
   @Test
-  void crearJuegoRepartaUnaCartaPorJugadorEnRonda1() {
+  void createGameDealsOneCardPerPlayerInRound1() {
     stubRoundFactoryToCreateRound();
     GameState estado = gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
 
@@ -101,7 +101,7 @@ class GameStateManagerTest {
   }
 
   @Test
-  void crearJuegoCartasRepartidasSonUnicas() {
+  void createGameDealtCardsAreUnique() {
     stubRoundFactoryToCreateRound();
     GameState estado = gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
 
@@ -116,7 +116,7 @@ class GameStateManagerTest {
   }
 
   @Test
-  void crearJuegoMazoTieneCartasRestantesCorrectas() {
+  void createGameDeckHasCorrectRemainingCards() {
     stubRoundFactoryToCreateRound();
     GameState estado = gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
 
@@ -124,7 +124,7 @@ class GameStateManagerTest {
   }
 
   @Test
-  void crearJuegoFaseEsApuestas() {
+  void createGamePhaseIsBetting() {
     stubRoundFactoryToCreateRound();
     GameState estado = gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
 
@@ -132,7 +132,7 @@ class GameStateManagerTest {
   }
 
   @Test
-  void obtenerJuegoDevuelveEstadoCreado() {
+  void getGameReturnsCreatedState() {
     stubRoundFactoryToCreateRound();
     gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
 
@@ -142,7 +142,7 @@ class GameStateManagerTest {
   }
 
   @Test
-  void obtenerJuegoDevuelveNullSiNoExiste() {
+  void getGameThrowsWhenNotFound() {
     ResponseStatusException ex = assertThrows(
         ResponseStatusException.class,
         () -> gameStateManager.getGameState(999L)
@@ -190,7 +190,67 @@ class GameStateManagerTest {
     }
   }
 
-  private List<CardType> crearTipoCartasCompletas() {
+  // ─────────────────────────────────────────────
+  // Defensive: missing player score does not crash
+  // ─────────────────────────────────────────────
+
+  @Test
+  void applyRoundScoresWhenPlayerScoreMissingSkipsThatPlayerWithoutCrashing() {
+    stubRoundFactoryToCreateRound();
+    GameState estado = gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
+
+    // Only provide scores for player 0 and player 2 — player 1 (alias "Player2") is missing
+    List<RoundScoreDTO> incompleteScores = List.of(
+        new RoundScoreDTO("Player1", 2, 2, 60, 0, 60, 60, false, false),
+        new RoundScoreDTO("Player3", null, null, null, null, null, 0, false, false)
+    );
+
+    // Must not throw
+    assertDoesNotThrow(() -> gameStateManager.applyRoundScores(PARTIDA_ID, incompleteScores));
+
+    GameState state = gameStateManager.getGameState(PARTIDA_ID);
+    List<PlayerOnGame> updatedPlayers = state.getPlayers();
+
+    // Player 0 ("Player1") had a score → updated to 60
+    PlayerOnGame player0 = updatedPlayers.stream()
+        .filter(p -> p.alias().equals("Player1"))
+        .findFirst()
+        .orElseThrow();
+    assertEquals(60, player0.puntosTotales(), "Matched player should be updated");
+
+    // Player 1 ("Player2") had no score → must still be present with original 0
+    PlayerOnGame player1 = updatedPlayers.stream()
+        .filter(p -> p.alias().equals("Player2"))
+        .findFirst()
+        .orElseThrow();
+    assertEquals(0, player1.puntosTotales(), "Player with missing score should retain original points");
+
+    // Player 2 ("Player3") had a score → updated to 0
+    PlayerOnGame player2 = updatedPlayers.stream()
+        .filter(p -> p.alias().equals("Player3"))
+        .findFirst()
+        .orElseThrow();
+    assertEquals(0, player2.puntosTotales(), "Player with zero score should be updated");
+  }
+
+  @Test
+  void applyRoundScoresWhenAllScoresMissingDoesNotCrashAndPreservesAllPlayers() {
+    stubRoundFactoryToCreateRound();
+    GameState estado = gameStateManager.createGame(PARTIDA_ID, jugadores, tipoCartas);
+
+    // Empty scores list — no player matches
+    List<RoundScoreDTO> emptyScores = List.of();
+
+    assertDoesNotThrow(() -> gameStateManager.applyRoundScores(PARTIDA_ID, emptyScores));
+
+    GameState state = gameStateManager.getGameState(PARTIDA_ID);
+    assertEquals(3, state.getPlayers().size(), "All players should be preserved");
+    for (PlayerOnGame player : state.getPlayers()) {
+      assertEquals(0, player.puntosTotales(), "All players should retain original points");
+    }
+  }
+
+  private List<CardType> createCompleteCardTypes() {
     List<CardType> tipos = new ArrayList<>();
 
     for (Suit palo : Suit.values()) {

@@ -4,6 +4,7 @@ import { useLobby } from "../../hooks/useLobby";
 import { useAuth } from "../../auth/useAuth";
 import { Modal } from "../../components/Modal";
 import { PATHS } from "../../routes/paths";
+import { SCORING_LABEL } from "../../constants/scoring";
 import "../../styles/lobby.css";
 
 export default function Lobby() {
@@ -113,6 +114,9 @@ export default function Lobby() {
                         <h1 className="lobby-title">Sala de Planificación</h1>
                         <div className="lobby-meta">
                             <span>Misión de  {lobby.anfitrion} {lobby.esPrivada ? "(Privada)" : "(Pública)"}</span>
+                            <span className="lobby-mode-tag">
+                                {SCORING_LABEL[lobby.scoringMethod ?? "CLASSIC"]}
+                            </span>
                             
                             <div className="capacity-wrapper">
                                 <span className="capacity-text">

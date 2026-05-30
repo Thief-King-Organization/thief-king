@@ -8,6 +8,7 @@ import com.example.thief_king.model.enums.CardCategory;
 import com.example.thief_king.model.enums.GataLadronaMode;
 import com.example.thief_king.model.enums.Suit;
 import com.example.thief_king.service.game.rules.utils.CardRulesHelper;
+import com.example.thief_king.service.game.rules.utils.TrickRulesHelper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -29,16 +30,19 @@ class ClassicThiefKingRulesServiceTest {
   @org.junit.jupiter.api.BeforeEach
   void init() {
     cardRulesHelper = new CardRulesHelper();
-    setCardRulesHelper(service, cardRulesHelper);
+    TrickRulesHelper trickHelper = new TrickRulesHelper(cardRulesHelper);
+
+    setField(service, "cardRulesHelper", cardRulesHelper);
+    setField(service, "trickHelper", trickHelper);
   }
 
-  private void setCardRulesHelper(ClassicThiefKingRulesService service, CardRulesHelper helper) {
+  private void setField(Object target, String fieldName, Object value) {
     try {
-      var field = ClassicThiefKingRulesService.class.getDeclaredField("cardRulesHelper");
+      var field = ClassicThiefKingRulesService.class.getDeclaredField(fieldName);
       field.setAccessible(true);
-      field.set(service, helper);
+      field.set(target, value);
     } catch (Exception e) {
-      throw new RuntimeException("Failed to inject CardRulesHelper", e);
+      throw new RuntimeException("Failed to inject " + fieldName, e);
     }
   }
 

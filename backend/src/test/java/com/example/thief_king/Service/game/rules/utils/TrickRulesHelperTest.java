@@ -1,4 +1,4 @@
-package com.example.thief_king.service.game.rules.services;
+package com.example.thief_king.service.game.rules.utils;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -14,16 +14,19 @@ import com.example.thief_king.model.entity.partida.Play;
 import com.example.thief_king.model.entity.partida.Trick;
 import com.example.thief_king.model.enums.CardCategory;
 import com.example.thief_king.model.enums.Suit;
-import com.example.thief_king.service.game.rules.utils.CardRulesHelper;
 
-class ClassicTrickResolverTest {
+class TrickRulesHelperTest {
 
-  private ClassicTrickResolver resolver;
+  private TrickRulesHelper helper;
 
   @BeforeEach
   void setUp() {
-    resolver = new ClassicTrickResolver(new CardRulesHelper());
+    helper = new TrickRulesHelper(new CardRulesHelper());
   }
+
+  // ─────────────────────────────────────────────
+  // determineTrickWinner — white glove cases
+  // ─────────────────────────────────────────────
 
   @Test
   void shouldWinHighestNumberCardWhenWhiteGloveIsPlayed() {
@@ -36,7 +39,7 @@ class ClassicTrickResolverTest {
         ))
         .build();
 
-    Play winner = resolver.determineTrickWinner(trick);
+    Play winner = helper.determineTrickWinner(trick);
 
     assertEquals(2, winner.getPlayerIndex());
   }
@@ -51,7 +54,7 @@ class ClassicTrickResolverTest {
         ))
         .build();
 
-    Play winner = resolver.determineTrickWinner(trick);
+    Play winner = helper.determineTrickWinner(trick);
 
     assertEquals(0, winner.getPlayerIndex());
   }
@@ -66,10 +69,14 @@ class ClassicTrickResolverTest {
         ))
         .build();
 
-    Play winner = resolver.determineTrickWinner(trick);
+    Play winner = helper.determineTrickWinner(trick);
 
     assertNull(winner);
   }
+
+  // ─────────────────────────────────────────────
+  // determineTrickWinner — police cases
+  // ─────────────────────────────────────────────
 
   @Test
   void shouldReturnNullWhenPoliceIsLastEffectCard() {
@@ -81,7 +88,7 @@ class ClassicTrickResolverTest {
         ))
         .build();
 
-    Play winner = resolver.determineTrickWinner(trick);
+    Play winner = helper.determineTrickWinner(trick);
 
     assertNull(winner);
   }
@@ -97,7 +104,7 @@ class ClassicTrickResolverTest {
         ))
         .build();
 
-    Play winner = resolver.determineTrickWinner(trick);
+    Play winner = helper.determineTrickWinner(trick);
 
     assertEquals(3, winner.getPlayerIndex());
   }
@@ -113,25 +120,9 @@ class ClassicTrickResolverTest {
         ))
         .build();
 
-    Play winner = resolver.determineTrickWinner(trick);
+    Play winner = helper.determineTrickWinner(trick);
 
     assertNull(winner);
-  }
-
-  @Test
-  void shouldDetermineTheoreticalWinnerIgnoringPolice() {
-    Trick trick = Trick.builder()
-        .plays(List.of(
-            play(0, numberCard(Suit.VERDE, 13), 0),
-            play(1, numberCard(Suit.NEGRO, 14), 1),
-            play(2, thiefKingCard(), 2),
-            play(3, policeCard(), 3)
-        ))
-        .build();
-
-    Play theoreticalWinner = resolver.determineTrickWinnerIgnoringPolice(trick);
-
-    assertEquals(2, theoreticalWinner.getPlayerIndex());
   }
 
   @Test
@@ -144,10 +135,34 @@ class ClassicTrickResolverTest {
         ))
         .build();
 
-    Play winner = resolver.determineTrickWinner(trick);
+    Play winner = helper.determineTrickWinner(trick);
 
     assertNull(winner);
   }
+
+  // ─────────────────────────────────────────────
+  // determineTrickWinnerIgnoringPolice
+  // ─────────────────────────────────────────────
+
+  @Test
+  void shouldDetermineTheoreticalWinnerIgnoringPolice() {
+    Trick trick = Trick.builder()
+        .plays(List.of(
+            play(0, numberCard(Suit.VERDE, 13), 0),
+            play(1, numberCard(Suit.NEGRO, 14), 1),
+            play(2, thiefKingCard(), 2),
+            play(3, policeCard(), 3)
+        ))
+        .build();
+
+    Play theoreticalWinner = helper.determineTrickWinnerIgnoringPolice(trick);
+
+    assertEquals(2, theoreticalWinner.getPlayerIndex());
+  }
+
+  // ─────────────────────────────────────────────
+  // Helpers
+  // ─────────────────────────────────────────────
 
   private Play play(Integer playerIndex, Card card, Integer order) {
     return Play.builder()

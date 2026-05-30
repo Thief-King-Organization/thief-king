@@ -12,7 +12,9 @@ public record CrearPartidaDTO(
 
         ScoringMethod scoringMethod) {
 
-  public CrearPartidaDTO(Integer maxJugadores, Boolean esPrivada) {
-    this(maxJugadores, esPrivada, ScoringMethod.CLASSIC);
+  public CrearPartidaDTO {
+    if (scoringMethod == null) {
+      scoringMethod = ScoringMethod.CLASSIC;
+    }
   }
 }

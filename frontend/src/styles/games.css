@@ -317,6 +317,18 @@
     color: #fff;
 }
 
+.game-mode-tag {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid rgba(200, 169, 81, 0.4);
+    border-radius: 3px;
+    color: var(--tk-gold-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
 /* Barra de Progreso Custom */
 .game-capacity {
     display: flex;

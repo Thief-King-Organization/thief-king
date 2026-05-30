@@ -22,15 +22,15 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
-import org.springframework.scheduling.TaskScheduler;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
 import java.util.Optional;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -43,7 +43,7 @@ class RoundServiceTest {
   @Mock private RoundFactory roundFactory;
   @Mock private ScoreService scoreService;
   @Mock private GameEventPublisher gameEventPublisher;
-  @Mock private TaskScheduler roundEventsScheduler;
+  @Mock private ScheduledExecutorService roundEventsScheduler;
   @Mock private GameRepository gameRepository;
   @Mock private RankingService rankingService;
 
@@ -118,7 +118,7 @@ class RoundServiceTest {
 
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
     when(roundFactory.createRound(eq(2), eq(2), any(Deck.class))).thenReturn(nextRound);
-    when(roundEventsScheduler.schedule(any(Runnable.class), any(Instant.class))).thenReturn(null);
+    when(roundEventsScheduler.schedule(any(Runnable.class), anyLong(), any(TimeUnit.class))).thenReturn(null);
 
     roundService.advanceToNextRound(game);
 
@@ -130,7 +130,7 @@ class RoundServiceTest {
 
     verify(gameEventPublisher).publishTableStateChanged(GAME_ID);
     verify(gameEventPublisher).roundPhase(GAME_ID, 2, "SHUFFLING");
-    verify(roundEventsScheduler, times(2)).schedule(any(Runnable.class), any(Instant.class));
+    verify(roundEventsScheduler, times(2)).schedule(any(Runnable.class), anyLong(), any(TimeUnit.class));
   }
 
   @Test
@@ -144,7 +144,7 @@ class RoundServiceTest {
 
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
     when(roundFactory.createRound(eq(2), eq(4), any(Deck.class))).thenReturn(nextRound);
-    when(roundEventsScheduler.schedule(any(Runnable.class), any(Instant.class))).thenReturn(null);
+    when(roundEventsScheduler.schedule(any(Runnable.class), anyLong(), any(TimeUnit.class))).thenReturn(null);
 
     roundService.advanceToNextRound(game);
 
@@ -165,7 +165,7 @@ class RoundServiceTest {
 
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
     when(roundFactory.createRound(eq(2), eq(4), any(Deck.class))).thenReturn(nextRound);
-    when(roundEventsScheduler.schedule(any(Runnable.class), any(Instant.class))).thenReturn(null);
+    when(roundEventsScheduler.schedule(any(Runnable.class), anyLong(), any(TimeUnit.class))).thenReturn(null);
 
     roundService.advanceToNextRound(game);
 
@@ -187,7 +187,7 @@ class RoundServiceTest {
 
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
     when(roundFactory.createRound(eq(2), eq(2), any(Deck.class))).thenReturn(nextRound);
-    when(roundEventsScheduler.schedule(any(Runnable.class), any(Instant.class))).thenReturn(null);
+    when(roundEventsScheduler.schedule(any(Runnable.class), anyLong(), any(TimeUnit.class))).thenReturn(null);
 
     roundService.advanceToNextRound(game);
 
@@ -205,12 +205,12 @@ class RoundServiceTest {
 
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
     when(roundFactory.createRound(eq(2), eq(2), any(Deck.class))).thenReturn(nextRound);
-    when(roundEventsScheduler.schedule(any(Runnable.class), any(Instant.class))).thenReturn(null);
+    when(roundEventsScheduler.schedule(any(Runnable.class), anyLong(), any(TimeUnit.class))).thenReturn(null);
 
     roundService.advanceToNextRound(game);
 
     ArgumentCaptor<Runnable> runnableCaptor = ArgumentCaptor.forClass(Runnable.class);
-    verify(roundEventsScheduler, times(2)).schedule(runnableCaptor.capture(), any(Instant.class));
+    verify(roundEventsScheduler, times(2)).schedule(runnableCaptor.capture(), anyLong(), any(TimeUnit.class));
 
     Runnable dealTask = runnableCaptor.getAllValues().get(0);
     dealTask.run();
@@ -230,12 +230,12 @@ class RoundServiceTest {
 
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
     when(roundFactory.createRound(eq(2), eq(2), any(Deck.class))).thenReturn(nextRound);
-    when(roundEventsScheduler.schedule(any(Runnable.class), any(Instant.class))).thenReturn(null);
+    when(roundEventsScheduler.schedule(any(Runnable.class), anyLong(), any(TimeUnit.class))).thenReturn(null);
 
     roundService.advanceToNextRound(game);
 
     ArgumentCaptor<Runnable> runnableCaptor = ArgumentCaptor.forClass(Runnable.class);
-    verify(roundEventsScheduler, times(2)).schedule(runnableCaptor.capture(), any(Instant.class));
+    verify(roundEventsScheduler, times(2)).schedule(runnableCaptor.capture(), anyLong(), any(TimeUnit.class));
 
     Runnable betTask = runnableCaptor.getAllValues().get(1);
     betTask.run();
@@ -262,7 +262,7 @@ class RoundServiceTest {
 
     verify(roundFactory, never()).createRound(anyInt(), anyInt(), any());
     verify(gameEventPublisher, never()).roundPhase(eq(GAME_ID), anyInt(), eq("SHUFFLING"));
-    verify(roundEventsScheduler, never()).schedule(any(Runnable.class), any(Instant.class));
+    verify(roundEventsScheduler, never()).schedule(any(Runnable.class), anyLong(), any(TimeUnit.class));
   }
 
   @Test
@@ -302,12 +302,66 @@ class RoundServiceTest {
     when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
     when(gameRepository.findById(GAME_ID)).thenReturn(Optional.of(game));
     when(roundFactory.createRound(eq(2), eq(2), any(Deck.class))).thenReturn(nextRound);
-    when(roundEventsScheduler.schedule(any(Runnable.class), any(Instant.class))).thenReturn(null);
+    when(roundEventsScheduler.schedule(any(Runnable.class), anyLong(), any(TimeUnit.class))).thenReturn(null);
 
     roundService.advanceToNextRoundIfStillInScoreSummary(GAME_ID, 1);
 
     verify(gameStateManager).replaceCurrentRound(GAME_ID, nextRound);
     verify(gameRepository).save(game);
+  }
+
+  // ─────────────────────────────────────────────
+  // Defensive: scheduled runnables wrap errors in try/catch
+  // ─────────────────────────────────────────────
+
+  @Test
+  void scheduledDealTaskDoesNotThrowWhenEventPublisherFails() {
+    Game game = createGame(GameStateEnum.EN_CURSO);
+    Round currentRound = createRound(1, RoundPhase.PUNTUACION);
+    Round nextRound = createRound(2, RoundPhase.REPARTO);
+
+    GameState gameState = createGameState(currentRound);
+
+    when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
+    when(roundFactory.createRound(eq(2), eq(2), any(Deck.class))).thenReturn(nextRound);
+    when(roundEventsScheduler.schedule(any(Runnable.class), anyLong(), any(TimeUnit.class))).thenReturn(null);
+
+    roundService.advanceToNextRound(game);
+
+    ArgumentCaptor<Runnable> runnableCaptor = ArgumentCaptor.forClass(Runnable.class);
+    verify(roundEventsScheduler, times(2)).schedule(runnableCaptor.capture(), anyLong(), any(TimeUnit.class));
+
+    Runnable dealTask = runnableCaptor.getAllValues().get(0);
+
+    // When event publisher throws, the scheduled task must NOT propagate the exception
+    doThrow(new RuntimeException("STOMP publish failed")).when(gameEventPublisher).roundPhase(GAME_ID, 2, "DEALT");
+
+    assertDoesNotThrow(dealTask::run, "Scheduled DEALT task must not throw even if STOMP fails");
+  }
+
+  @Test
+  void scheduledBetTaskDoesNotThrowWhenEventPublisherFails() {
+    Game game = createGame(GameStateEnum.EN_CURSO);
+    Round currentRound = createRound(1, RoundPhase.PUNTUACION);
+    Round nextRound = createRound(2, RoundPhase.REPARTO);
+    nextRound.setLeader(1);
+
+    GameState gameState = createGameState(currentRound);
+
+    when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
+    when(roundFactory.createRound(eq(2), eq(2), any(Deck.class))).thenReturn(nextRound);
+    when(roundEventsScheduler.schedule(any(Runnable.class), anyLong(), any(TimeUnit.class))).thenReturn(null);
+
+    roundService.advanceToNextRound(game);
+
+    ArgumentCaptor<Runnable> runnableCaptor = ArgumentCaptor.forClass(Runnable.class);
+    verify(roundEventsScheduler, times(2)).schedule(runnableCaptor.capture(), anyLong(), any(TimeUnit.class));
+
+    Runnable betTask = runnableCaptor.getAllValues().get(1);
+
+    doThrow(new RuntimeException("STOMP publish failed")).when(gameEventPublisher).roundPhase(GAME_ID, 2, "BETS");
+
+    assertDoesNotThrow(betTask::run, "Scheduled BETS task must not throw even if STOMP fails");
   }
 
   private Game createGame(GameStateEnum state) {

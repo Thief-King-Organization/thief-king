@@ -18,6 +18,9 @@ export function useTurnBanner({
   const timeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
+    // Synchronises banner display with game-phase/turn-key signals from WebSocket.
+    // setState is the intended output of this synchronisation effect, not a side-effect.
+    /* eslint-disable react-hooks/set-state-in-effect */
     if (!isGameplayPhase) {
       lastShownTurnKeyRef.current = null;
       setBannerPlayer(null);
@@ -49,6 +52,7 @@ export function useTurnBanner({
       setBannerPlayer(null);
       timeoutRef.current = null;
     }, 2000);
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, [activePlayer, isGameplayPhase, turnKey]);
 
   return bannerPlayer;
