@@ -14,6 +14,7 @@ import { Modal } from "../../components/Modal";
 import { PATHS } from "../../routes/paths";
 import type { CardDTO } from "../../services/game";
 import GameChat from "../../components/GameChat";
+import { HierarchyHelpModal } from "./HierarchyHelpModal";
 
 export default function Game() {
   const { gameId } = useParams();
@@ -107,6 +108,7 @@ export default function Game() {
   });
 
   const [showWinningPanel, setShowWinningPanel] = useState(false);
+  const [showHierarchyHelp, setShowHierarchyHelp] = useState(false);
   const [showLeaveGameModal, setShowLeaveGameModal] = useState(false);
   const [isLeavingGame, setIsLeavingGame] = useState(false);
   const leavingRef = useRef(false);
@@ -177,7 +179,7 @@ export default function Game() {
   };
 
   useEffect(() => {
-    if (gameFinished) {
+    if (gameFinished && !leavingRef.current) {
       navigate(`/game/${numericGameId}/ranking`, { replace: true });
     }
   }, [gameFinished, navigate, numericGameId]);
@@ -221,12 +223,25 @@ export default function Game() {
         </div>
       </div>
 
-      <button
-        className="winning-panel-toggle"
-        onClick={() => setShowWinningPanel(prev => !prev)}
-      >
-        {showWinningPanel ? "Ocultar" : "Ver carta ganadora"}
-      </button>
+      <div className="game-top-actions">
+        {(isBettingPhase || isGameplayPhase) && (
+          <button
+            className="hierarchy-help-toggle"
+            onClick={() => setShowHierarchyHelp(prev => !prev)}
+            title="Jerarquía de cartas"
+            aria-label="Ayuda de jerarquía de cartas"
+          >
+            ?
+          </button>
+        )}
+
+        <button
+          className="winning-panel-toggle"
+          onClick={() => setShowWinningPanel(prev => !prev)}
+        >
+          {showWinningPanel ? "Ocultar" : "Ver carta ganadora"}
+        </button>
+      </div>
 
       {showWinningPanel && tableState.winningCard && (
         <div className="winning-card-drawer">
@@ -442,6 +457,11 @@ export default function Game() {
           </p>
         )}
       </Modal>
+
+      <HierarchyHelpModal
+        isOpen={showHierarchyHelp}
+        onClose={() => setShowHierarchyHelp(false)}
+      />
 
       <button
         className="leave-game-btn"
