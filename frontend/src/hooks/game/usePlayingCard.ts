@@ -27,10 +27,6 @@ export function usePlayingCard({
     !submittingPlayCard;
 
   function selectCard(card: CardDTO) {
-    if (!canPlayCard) {
-      return;
-    }
-
     setPlayCardError(null);
     setSelectedCard(card);
   }

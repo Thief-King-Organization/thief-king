@@ -109,6 +109,7 @@ export default function Game() {
 
   const [showWinningPanel, setShowWinningPanel] = useState(false);
   const [showHierarchyHelp, setShowHierarchyHelp] = useState(false);
+  const [showInfo, setShowInfo] = useState(false);
   const [showLeaveGameModal, setShowLeaveGameModal] = useState(false);
   const [isLeavingGame, setIsLeavingGame] = useState(false);
   const leavingRef = useRef(false);
@@ -183,6 +184,10 @@ export default function Game() {
       navigate(`/game/${numericGameId}/ranking`, { replace: true });
     }
   }, [gameFinished, navigate, numericGameId]);
+
+  useEffect(() => {
+    setShowInfo(false);
+  }, [selectedCard]);
 
   if (loading || !tableState) {
     return (
@@ -307,7 +312,6 @@ export default function Game() {
               onClick={() => selectCard(card)}
               draggable={canPlayCard}
               onDragStart={(event) => handleCardDragStart(event, card)}
-              disabled={!canPlayCard}
             >
               <img
                 className="card"
@@ -318,7 +322,7 @@ export default function Game() {
           ))}
         </div>
         
-        {selectedCard?.categoria === "GATA_LADRONA" && !gataLadronaMode && (
+        {canPlayCard && selectedCard?.categoria === "GATA_LADRONA" && !gataLadronaMode && (
           <div className="play-modal-overlay" onClick={cancelSelectedCard}>
             <div className="gata-mode-modal" onClick={(event) => event.stopPropagation()}>
               <span className="gata-mode-kicker">Gata Ladrona</span>
@@ -356,32 +360,69 @@ export default function Game() {
         )}
 
         {selectedCard && (
-          selectedCard.categoria !== "GATA_LADRONA" || gataLadronaMode
+          selectedCard.categoria !== "GATA_LADRONA" || gataLadronaMode || !canPlayCard
         ) && (
           <div className="play-modal-overlay" onClick={cancelSelectedCard}>
             <div className="play-card-confirm" onClick={(event) => event.stopPropagation()}>
+              {/* Prompt */}
               <span>
-                {selectedCard.categoria === "GATA_LADRONA"
-                  ? `¿Jugar esta carta como ${gataLadronaMode === "HUIDA" ? "Huida" : "Ladrón"}?`
-                  : "¿Jugar esta carta?"}
+                {canPlayCard
+                  ? (selectedCard.categoria === "GATA_LADRONA"
+                      ? `¿Jugar esta carta como ${gataLadronaMode === "HUIDA" ? "Huida" : "Ladrón"}?`
+                      : "¿Jugar esta carta?")
+                  : selectedCard.descripcion
+                      ? "Información de la carta"
+                      : "Sin descripción disponible"}
               </span>
 
-              <button
-                type="button"
-                className="play-card-button play-card-button--confirm"
-                onClick={confirmPlayCard}
-                disabled={submittingPlayCard}
-              >
-                {submittingPlayCard ? "Jugando..." : "Jugar carta"}
-              </button>
+              {/* Info section */}
+              {selectedCard.descripcion && (
+                canPlayCard ? (
+                  <>
+                    <button
+                      className="play-card-info-toggle"
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); setShowInfo(prev => !prev); }}
+                    >
+                      {showInfo ? "Info ▴" : "Info ▾"}
+                    </button>
+                    {showInfo && <p className="play-card-info-desc">{selectedCard.descripcion}</p>}
+                  </>
+                ) : (
+                  <p className="play-card-info-desc">{selectedCard.descripcion}</p>
+                )
+              )}
 
-              <button
-                type="button"
-                className="play-card-button play-card-button--cancel"
-                onClick={cancelSelectedCard}
-              >
-                Cancelar
-              </button>
+              {/* Buttons */}
+              <div className="play-card-buttons">
+                {canPlayCard ? (
+                  <>
+                    <button
+                      type="button"
+                      className="play-card-button play-card-button--confirm"
+                      onClick={confirmPlayCard}
+                      disabled={submittingPlayCard}
+                    >
+                      {submittingPlayCard ? "Jugando..." : "Jugar carta"}
+                    </button>
+                    <button
+                      type="button"
+                      className="play-card-button play-card-button--cancel"
+                      onClick={cancelSelectedCard}
+                    >
+                      Cancelar
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    className="play-card-button play-card-button--cancel"
+                    onClick={cancelSelectedCard}
+                  >
+                    Cerrar
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         )}
