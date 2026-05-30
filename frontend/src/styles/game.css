@@ -1125,11 +1125,6 @@
 
 /* Botón toggle */
 .winning-panel-toggle {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  z-index: 80;
-
   padding: 8px 14px;
   border-radius: 10px;
   border: 1px solid var(--tk-gold-muted);
@@ -1138,6 +1133,17 @@
   color: var(--tk-gold-bright);
   font-family: 'Cinzel', serif;
   cursor: pointer;
+}
+
+/* Top-right actions container */
+.game-top-actions {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 /* Drawer lateral */
@@ -1536,5 +1542,250 @@
   font-weight: 700;
   letter-spacing: 0.5px;
   border: 1px solid rgba(180, 40, 40, 0.4);
+}
+
+/* ── Hierarchy Help ── */
+
+.hierarchy-help-toggle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--tk-gold-muted);
+
+  background: rgba(10, 10, 16, 0.9);
+  color: var(--tk-gold-bright);
+  font-family: 'Pirata One', cursive;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hierarchy-help-toggle:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 16px rgba(200, 169, 81, 0.4);
+}
+
+.hierarchy-help-toggle:focus-visible {
+  outline: 2px solid var(--tk-gold-bright);
+  outline-offset: 2px;
+}
+
+/* Overlay */
+
+.hierarchy-help-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(7, 7, 10, 0.7);
+  backdrop-filter: blur(4px);
+}
+
+/* Modal panel */
+
+.hierarchy-help-modal {
+  position: relative;
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+  padding: 28px 32px;
+  border-radius: 18px;
+  background: rgba(18, 18, 24, 0.97);
+  border: 2px solid var(--tk-gold-muted);
+  box-shadow:
+    0 0 40px rgba(200, 169, 81, 0.25),
+    0 0 100px rgba(0, 0, 0, 0.7);
+  color: var(--tk-text-parchment);
+}
+
+/* Close button */
+
+.hierarchy-help-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  background: transparent;
+  border: none;
+  color: rgba(245, 235, 210, 0.6);
+  font-size: 22px;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1;
+  padding: 4px 8px;
+  transition: color 0.2s ease;
+}
+
+.hierarchy-help-close:hover {
+  color: var(--tk-gold-bright);
+}
+
+.hierarchy-help-close:focus-visible {
+  outline: 2px solid var(--tk-gold-bright);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Header */
+
+.hierarchy-help-header {
+  text-align: center;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(200, 169, 81, 0.2);
+}
+
+.hierarchy-help-kicker {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--tk-gold-bright);
+}
+
+.hierarchy-help-header h2 {
+  margin: 0;
+  font-family: 'Pirata One', cursive;
+  font-size: 28px;
+  color: var(--tk-gold-bright);
+}
+
+/* Sections */
+
+.hierarchy-section {
+  margin-bottom: 22px;
+}
+
+.hierarchy-section-title {
+  margin: 0 0 6px;
+  font-family: 'Cinzel', serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--tk-gold-bright);
+}
+
+.hierarchy-section-desc {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: rgba(245, 235, 210, 0.75);
+  line-height: 1.5;
+}
+
+/* Duel rules list — circular hierarchy */
+
+.hierarchy-duel-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hierarchy-duel-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: rgba(200, 169, 81, 0.06);
+  border: 1px solid rgba(200, 169, 81, 0.15);
+  font-size: 14px;
+}
+
+.hierarchy-duel-winner {
+  color: var(--tk-gold-bright);
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+}
+
+.hierarchy-duel-beats {
+  color: var(--tk-gold-muted);
+  font-size: 12px;
+  font-style: italic;
+}
+
+.hierarchy-duel-loser {
+  color: rgba(245, 235, 210, 0.7);
+  font-family: 'Cinzel', serif;
+}
+
+.hierarchy-number-rule {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(200, 169, 81, 0.04);
+  border: 1px solid rgba(200, 169, 81, 0.12);
+}
+
+/* Exception list */
+
+.hierarchy-exception-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hierarchy-exception-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(200, 169, 81, 0.06);
+  border: 1px solid rgba(200, 169, 81, 0.15);
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(245, 235, 210, 0.7);
+}
+
+.hierarchy-exception-condition {
+  color: var(--tk-gold-bright);
+  font-weight: 600;
+}
+
+.hierarchy-exception-arrow {
+  color: var(--tk-gold-muted);
+  flex-shrink: 0;
+}
+
+.hierarchy-exception-effect {
+  color: rgba(245, 235, 210, 0.7);
+}
+
+/* Special effects list */
+
+.hierarchy-special-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hierarchy-special-item {
+  margin-bottom: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.hierarchy-special-card {
+  color: var(--tk-text-parchment);
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+}
+
+.hierarchy-description {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: rgba(245, 235, 210, 0.75);
 }
 
