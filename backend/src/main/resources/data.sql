@@ -90,5 +90,11 @@ SELECT * FROM (VALUES
 
   -- Skull King (Rey Ladrón) - 1 card
   ('REY_LADRON', 'REY_LADRON', NULL, NULL, 'Rey Ladrón — Gana a Ladrones y a cartas numéricas. Pierde siempre contra Viuda Negra.')
+
+  -- Policia (Policia) - 1 card
+  ('POLICIA', 'POLICIA', NULL, NULL, 'Policía — Anula la ronda.')
+
+  -- Guante Blanco (Guante Blanco) - 1 card
+  ('GUANTE_BLANCO', 'GUANTE_BLANCO', NULL, NULL, 'Guante Blanco — Anula el valor de las cartas especiales y los palos, gana la carta alta.')
 ) AS v(id, category, suit, number, description)
 WHERE NOT EXISTS (SELECT 1 FROM card_types);
