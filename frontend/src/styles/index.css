@@ -1,0 +1,52 @@
+@import url('https://fonts.googleapis.com/css2?family=Pirata+One&family=Cinzel:wght@400;700&display=swap');
+
+:root {
+  /* --- Paleta de Colores Thief King --- */
+  --tk-bg-abyss: #0a0a0c;       /* Fondo principal casi negro */
+  --tk-bg-card: #141418;        /* Fondo interior de la carta */
+  --tk-gold-muted: #c8a951;     /* Dorado viejo para bordes y acentos */
+  --tk-gold-bright: #ffd700;    /* Dorado brillante para focos/hovers */
+  --tk-red-blood: #8a2323;      /* Rojo para errores o acentos fuertes */
+  --tk-text-parchment: #e0d2b4; /* Color de texto principal (pergamino claro) */
+  --tk-text-muted: #8f8f9d;     /* Texto secundario */
+  --tk-red-alert: #ffaaaa;      /* Rojo claro para texto sobre fondo oscuro (High Contrast) */
+
+  /* --- Efectos --- */
+  --tk-glow-gold: 0 0 20px rgba(200, 169, 81, 0.3);
+  --tk-glow-red: 0 0 20px rgba(138, 35, 35, 0.5);
+  --tk-shadow-heavy: 0 20px 50px rgba(0, 0, 0, 0.8);
+  --tk-border-magical: 2px solid var(--tk-gold-muted);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Cinzel', serif;
+  
+  /* --- CONFIGURACIÓN DEL FONDO --- */
+  background-color: var(--tk-bg-abyss);
+  
+  background-image: 
+    linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
+    url('/fondo_inicio_sesion.png'); 
+    
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  
+  color: var(--tk-text-parchment);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, button.auth-btn {
+  font-family: 'Pirata One', cursive; /* Mantenemos la identidad */
+}

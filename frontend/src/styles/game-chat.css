@@ -1,0 +1,289 @@
+.game-chat {
+    width: 340px;
+    height: 430px;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, rgba(16, 14, 12, 0.97), rgba(8, 8, 10, 0.98));
+    border: 1px solid rgba(197, 164, 84, 0.45);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 0 26px rgba(197, 164, 84, 0.14), 0 12px 42px rgba(0, 0, 0, 0.6);
+    animation: game-chat-pop 0.18s ease-out;
+}
+
+.game-chat-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.15rem;
+    border-radius: 999px;
+    border: 1px solid rgba(197, 164, 84, 0.65);
+    background: rgba(12, 10, 8, 0.94);
+    color: var(--tk-gold);
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    box-shadow: 0 0 18px rgba(197, 164, 84, 0.18), 0 10px 30px rgba(0, 0, 0, 0.55);
+    transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.game-chat-toggle:hover {
+    transform: translateY(-2px);
+    background: rgba(197, 164, 84, 0.14);
+    border-color: var(--tk-gold);
+}
+
+.game-chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.9rem 1rem;
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.08em;
+    color: var(--tk-gold);
+    border-bottom: 1px solid rgba(197, 164, 84, 0.25);
+    background: rgba(197, 164, 84, 0.06);
+}
+
+.game-chat-close {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    border: 1px solid rgba(197, 164, 84, 0.45);
+    background: transparent;
+    color: var(--tk-gold);
+    cursor: pointer;
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.game-chat-close:hover {
+    background: rgba(197, 164, 84, 0.14);
+}
+
+.game-chat-messages {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(201, 164, 84, 0.92) rgba(12, 10, 8, 0.78);
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0.55rem 0.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+}
+
+.game-chat-message {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+    max-width: 78%;
+    padding: 0.42rem 0.55rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    white-space: pre-wrap;
+}
+
+.game-chat-message.own {
+    align-self: flex-end;
+    background: rgba(197, 164, 84, 0.12);
+    border: 1px solid rgba(197, 164, 84, 0.28);
+}
+
+.game-chat-alias {
+    font-size: 0.62rem;
+    color: var(--tk-gold-muted);
+    font-weight: 700;
+    line-height: 1;
+}
+
+
+.game-chat-text {
+    color: var(--tk-text-parchment);
+
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.78rem;
+    line-height: 1.25;
+
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    white-space: pre-wrap;
+
+    text-transform: none;
+    font-variant: normal;
+    font-variant-caps: normal;
+}
+
+.game-chat-input-area {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.8rem;
+    border-top: 1px solid rgba(197, 164, 84, 0.18);
+}
+
+.game-chat-input {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(197, 164, 84, 0.25);
+    border-radius: 10px;
+    padding: 0.7rem;
+    color: var(--tk-text-parchment);
+    outline: none;
+
+    font-family: Arial, Helvetica, sans-serif;
+    text-transform: none;
+    font-variant: normal;
+    font-variant-caps: normal;
+}
+
+.game-chat-input:focus {
+    border-color: var(--tk-gold);
+}
+
+.game-chat-send {
+    width: 42px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    background: linear-gradient(180deg, #c9a454, #8a6b2f);
+    color: black;
+    font-weight: bold;
+    transition: transform 0.18s ease;
+}
+
+.game-chat-send:hover {
+    transform: translateY(-1px);
+}
+
+.game-chat-counter {
+    padding: 0 0.9rem 0.7rem;
+    text-align: right;
+    font-size: 0.72rem;
+    color: rgba(240,225,190,0.55);
+}
+
+.game-chat-widget {
+    position: fixed;
+    right: 2rem;
+    bottom: 2rem;
+    z-index: 160;
+}
+
+.game-chat-widget.closed {
+    width: auto;
+    height: auto;
+}
+
+.game-chat.closing {
+    animation: game-chat-close 0.18s ease-in forwards;
+}
+
+.game-chat-messages::-webkit-scrollbar {
+    width: 10px;
+}
+
+.game-chat-messages::-webkit-scrollbar-track {
+    background:
+        rgba(12, 10, 8, 0.78);
+
+    border-left:
+        1px solid rgba(197, 164, 84, 0.08);
+}
+
+.game-chat-messages::-webkit-scrollbar-thumb {
+    background:
+        linear-gradient(
+            180deg,
+            rgba(201, 164, 84, 0.92),
+            rgba(138, 107, 47, 0.92)
+        );
+
+    border-radius: 999px;
+
+    border:
+        2px solid rgba(12, 10, 8, 0.9);
+
+    box-shadow:
+        0 0 8px rgba(197, 164, 84, 0.24);
+}
+
+.game-chat-messages::-webkit-scrollbar-thumb:hover {
+    background:
+        linear-gradient(
+            180deg,
+            rgba(224, 188, 96, 1),
+            rgba(161, 126, 54, 1)
+        );
+}
+
+.game-chat-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.game-chat-time {
+    font-size: 0.58rem;
+    color: rgba(240,225,190,0.35);
+}
+
+.game-chat-toggle {
+    position: relative;
+}
+
+.game-chat-unread-badge {
+    position: absolute;
+    top: -0.45rem;
+    right: -0.45rem;
+
+    min-width: 1.35rem;
+    height: 1.35rem;
+    padding: 0 0.35rem;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 999px;
+
+    background: #b92020;
+    color: #fff7d6;
+
+    border: 1px solid rgba(255, 220, 120, 0.85);
+
+    font-family: 'Cinzel', serif;
+    font-size: 0.68rem;
+    font-weight: 800;
+
+    box-shadow:
+        0 0 10px rgba(185, 32, 32, 0.75),
+        0 0 16px rgba(197, 164, 84, 0.32);
+}
+
+@keyframes game-chat-close {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+    }
+}
+
+@keyframes game-chat-pop {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
