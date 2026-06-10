@@ -1,4 +1,4 @@
--- Skull King / Thief King - Card Type Seed Data (70 cards)
+-- Skull King / Thief King - Card Type Seed Data (72 cards)
 -- Only inserts if the table is empty (idempotent)
 
 INSERT INTO card_types (id, category, suit, number, description)
@@ -89,10 +89,10 @@ SELECT * FROM (VALUES
   ('GATA_LADRONA', 'GATA_LADRONA', NULL, NULL, 'Gata Ladrona — Puede jugarse como Huida (no gana la baza) o como Ladrón (roba la baza). Eliges al jugarla.'),
 
   -- Skull King (Rey Ladrón) - 1 card
-  ('REY_LADRON', 'REY_LADRON', NULL, NULL, 'Rey Ladrón — Gana a Ladrones y a cartas numéricas. Pierde siempre contra Viuda Negra.')
+  ('REY_LADRON', 'REY_LADRON', NULL, NULL, 'Rey Ladrón — Gana a Ladrones y a cartas numéricas. Pierde siempre contra Viuda Negra.'),
 
   -- Policia (Policia) - 1 card
-  ('POLICIA', 'POLICIA', NULL, NULL, 'Policía — Anula la ronda.')
+  ('POLICIA', 'POLICIA', NULL, NULL, 'Policía — Anula la baza. Todos juegan su carta, pero nadie gana la baza.'),
 
   -- Guante Blanco (Guante Blanco) - 1 card
   ('GUANTE_BLANCO', 'GUANTE_BLANCO', NULL, NULL, 'Guante Blanco — Anula el valor de las cartas especiales y los palos, gana la carta alta.')
