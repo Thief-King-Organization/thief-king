@@ -25,8 +25,6 @@ function createWindow() {
     },
   });
 
-  mainWindow.webContents.openDevTools();
-
   const appRoot = path.resolve(__dirname, "..");
   const frontendDistPath = app.isPackaged ? path.join(process.resourcesPath, "frontend") 
     : path.resolve(__dirname, "..", "..", "frontend", "dist");
