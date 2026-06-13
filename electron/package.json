@@ -7,6 +7,7 @@
   "scripts": {
     "build": "tsc",
     "start": "cd ../frontend && pnpm build --mode production && cd ../electron && pnpm run build && electron .",
+    "start:local": "cd ../frontend && pnpm build --mode development && cd ../electron && pnpm run build && electron .",
     "dist": "cd ../frontend && pnpm build --mode production && cd ../electron && pnpm run build && electron-builder"
   },
   "devDependencies": {
