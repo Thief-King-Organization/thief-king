@@ -99,6 +99,7 @@ public class GameService {
 
     Game partida = Game.builder()
         .maxJugadores(dto.maxJugadores())
+        .numRondas(dto.numRondas())
         .esPrivada(dto.esPrivada())
         .estado(GameStateEnum.LOBBY)
         .fechaCreacion(LocalDateTime.now())
@@ -326,6 +327,7 @@ public class GameService {
     return new TableStateDTO(
         gameId,
         estadoJuego.getRoundNumber(),
+        partida.getNumRondas(),
         rondaActual.getRoundPhase() != null ? rondaActual.getRoundPhase().name() : null,
         rondaActual.getCurrentTrick() != null ? rondaActual.getCurrentTrick().getTurn() : null,
         rondaActual.getTurn(),

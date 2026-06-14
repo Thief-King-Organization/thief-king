@@ -19,6 +19,7 @@ public class PartidaMapper {
         return new PublicGameDTO(
             partida.getId(),
             partida.getMaxJugadores(),
+            partida.getNumRondas(),
             partida.getParticipations().size(),
             partida.getAnfitrion().getAlias(),
             partida.getScoringMethod() != null ? partida.getScoringMethod() : ScoringMethod.CLASSIC
@@ -30,6 +31,7 @@ public class PartidaMapper {
         return new PublicGameDTO(
             partida.getId(),
             partida.getMaxJugadores(),
+            partida.getNumRondas(),
             jugadoresActuales,
             partida.getAnfitrion().getAlias(),
             partida.getScoringMethod() != null ? partida.getScoringMethod() : ScoringMethod.CLASSIC);
@@ -47,14 +49,15 @@ public class PartidaMapper {
         List<PlayerInLobbyDTO> players = participaciones.stream()
             .map(this::toPlayerInLobbyDTO)
             .toList();
-    return new LobbyDTO(
-        partida.getId(),
-        partida.getMaxJugadores(),
-        Boolean.TRUE.equals(partida.getEsPrivada()),
-        partida.getCodigo(),
-        partida.getEstado().name(),
-        partida.getAnfitrion().getAlias(),
-        partida.getScoringMethod(),
-        players);
+        return new LobbyDTO(
+            partida.getId(),
+            partida.getMaxJugadores(),
+            partida.getNumRondas(),
+            Boolean.TRUE.equals(partida.getEsPrivada()),
+            partida.getCodigo(),
+            partida.getEstado().name(),
+            partida.getAnfitrion().getAlias(),
+            partida.getScoringMethod(),
+            players);
     }
 }

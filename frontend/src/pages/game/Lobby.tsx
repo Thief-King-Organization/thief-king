@@ -120,7 +120,7 @@ export default function Lobby() {
                             
                             <div className="capacity-wrapper">
                                 <span className="capacity-text">
-                                    Ladrones: {lobby.jugadores.length} / {lobby.maxJugadores}
+                                    Ladrones: {lobby.jugadores.length} / {lobby.maxJugadores} - Rondas: {lobby.numRondas ?? 10}
                                 </span>
                                 <div className="capacity-bar-bg">
                                     <div 

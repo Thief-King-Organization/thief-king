@@ -47,6 +47,7 @@ class GameResultMapperTest {
         Game game = new Game();
         game.setId(id);
         game.setScoringMethod(scoringMethod);
+        game.setNumRondas(10);
         return game;
     }
 

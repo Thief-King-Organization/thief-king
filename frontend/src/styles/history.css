@@ -693,3 +693,13 @@
         gap: 0.8rem;
     }
 }
+
+.history-card-rounds {
+    color: var(--tk-text-muted);
+    font-family: "Cinzel", serif;
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}

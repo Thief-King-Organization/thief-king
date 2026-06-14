@@ -49,8 +49,8 @@
     border-radius: 4px;
     
     width: 90%;
-    max-width: 450px;
-    padding: 2rem;
+    max-width: 430px;
+    padding: 1.4rem 1.6rem;
     
     position: relative;
     z-index: 10; 
@@ -85,7 +85,7 @@
     font-family: 'Cinzel', serif;
     font-size: 1rem;
     color: var(--tk-text-parchment, #e0d2b4);
-    margin-bottom: 2rem;
+    margin-bottom: 1rem;
     line-height: 1.6;
 }
 

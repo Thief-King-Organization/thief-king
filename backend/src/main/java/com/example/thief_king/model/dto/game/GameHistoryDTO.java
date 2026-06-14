@@ -7,6 +7,7 @@ public record GameHistoryDTO(
         Long gameId,
         LocalDateTime endDate,
         String scoringMethod,
+        Integer numRounds,
         Integer myRanking,
         Integer myScore,
         List<PlayerResultDTO> participants,

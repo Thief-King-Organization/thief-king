@@ -71,6 +71,7 @@ public class GameResultMapper {
                 first.getGame().getId(),
                 first.getEndDate(),
                 scoringMethod,
+                first.getGame().getNumRondas(),
                 currentPlayerResult.getRanking(),
                 currentPlayerResult.getFinalScore(),
                 participants,
