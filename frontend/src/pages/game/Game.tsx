@@ -1,6 +1,7 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useGame } from "../../hooks/game/useGame";
+import { useBackgroundMusic } from "../../hooks/useBackgroundMusic";
 import "../../styles/game.css";
 import { getPolygonSeatPositions } from "../../utils/game";
 import { getWinningCardBorderColor } from "../../utils/cardColors";
@@ -85,7 +86,7 @@ export default function Game() {
   const isMyTurn = Boolean(isBettingPhase && me?.esTurno && me.apuesta === null);
 
   const navigate = useNavigate();
-  
+  const { setTrack } = useBackgroundMusic();
   const numRounds = tableState?.numRondas ?? 10;
   const isFinalRound = tableState?.ronda === numRounds;
 
@@ -188,6 +189,11 @@ export default function Game() {
   useEffect(() => {
     setShowInfo(false);
   }, [selectedCard]);
+
+  useEffect(() => {
+    setTrack("battle");
+    return () => setTrack("menu");
+  }, [setTrack]);
 
   if (loading || !tableState) {
     return (
