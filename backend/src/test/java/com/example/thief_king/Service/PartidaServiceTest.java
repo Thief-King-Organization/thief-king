@@ -99,7 +99,7 @@ class PartidaServiceTest {
   @Test
   void createPartidaPublicaCorrectly() {
     // GIVEN
-    CrearPartidaDTO dto = new CrearPartidaDTO(4, false, ScoringMethod.CLASSIC);
+    CrearPartidaDTO dto = new CrearPartidaDTO(4, 5, false, ScoringMethod.CLASSIC);
     Player anfitrion = createHost();
     String email = anfitrion.getEmail();
     Long expectedPartidaId = PARTIDA_ID;
@@ -136,13 +136,15 @@ class PartidaServiceTest {
     assertEquals(anfitrion, savedParticipacion.getPlayer());
     assertEquals(expectedPartidaId, savedParticipacion.getGame().getId());
     assertTrue(savedParticipacion.getIsHost());
+
+    assertEquals(5, savedPartida.getNumRondas());
   }
 
   @Test
   void createPartidaPrivadaGeneratesCode() {
     // GIVEN
 
-    CrearPartidaDTO dto = new CrearPartidaDTO(2, true, ScoringMethod.CLASSIC);
+    CrearPartidaDTO dto = new CrearPartidaDTO(2, 5, true, ScoringMethod.CLASSIC);
     Player anfitrion = createHost();
     String email = anfitrion.getEmail();
     Long partidaId = PARTIDA_ID;
@@ -172,7 +174,7 @@ class PartidaServiceTest {
   void createPartidaFailsIfPlayerBusy() {
     // GIVEN
     String email = "busy@test.com";
-    CrearPartidaDTO dto = new CrearPartidaDTO(4, false, ScoringMethod.CLASSIC);
+    CrearPartidaDTO dto = new CrearPartidaDTO(4, 5, false, ScoringMethod.CLASSIC);
 
     when(partidaRepository.isJugadorInActiveGame(email)).thenReturn(true);
 
@@ -190,7 +192,7 @@ class PartidaServiceTest {
   void createPartidaFailsIfUserNotFound() {
     // GIVEN
     String email = "ghost@test.com";
-    CrearPartidaDTO dto = new CrearPartidaDTO(4, false, ScoringMethod.CLASSIC);
+    CrearPartidaDTO dto = new CrearPartidaDTO(4, 5, false, ScoringMethod.CLASSIC);
 
     when(partidaRepository.isJugadorInActiveGame(email)).thenReturn(false);
     when(jugadorService.getJugadorByEmail(email)).thenReturn(Optional.empty());
@@ -206,7 +208,7 @@ class PartidaServiceTest {
   void createPartidaPublicaEmiteEventoCreated() {
     // GIVEN
     Long expectedPartidaId = PARTIDA_ID;
-    CrearPartidaDTO dto = new CrearPartidaDTO(4, false, ScoringMethod.CLASSIC);
+    CrearPartidaDTO dto = new CrearPartidaDTO(4, 5, false, ScoringMethod.CLASSIC);
     Player anfitrion = createHost();
     String email = anfitrion.getEmail();
 
@@ -234,13 +236,14 @@ class PartidaServiceTest {
     assertEquals(expectedPartidaId, payload.id());
     assertEquals(4, payload.maxJugadores());
     assertEquals(1, payload.jugadoresActuales());
+    assertEquals(5, payload.numRondas());
   }
 
   @Test
   void createPartidaPrivadaNoEmiteEventoCreated() {
     // GIVEN
     Long expectedPartidaId = PARTIDA_ID;
-    CrearPartidaDTO dto = new CrearPartidaDTO(2, true, ScoringMethod.CLASSIC);
+    CrearPartidaDTO dto = new CrearPartidaDTO(2, 5, true, ScoringMethod.CLASSIC);
 
     Player anfitrion = createHost();
     String email = anfitrion.getEmail();
@@ -1601,6 +1604,7 @@ class PartidaServiceTest {
     Long partidaId = PARTIDA_ID;
     Game partida = Game.builder()
         .maxJugadores(maxJugadores)
+        .numRondas(10)
         .esPrivada(esPrivada)
         .estado(lobby)
         .anfitrion(anfitrion)
