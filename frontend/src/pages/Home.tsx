@@ -17,7 +17,8 @@ export default function Home() {
   const [esPrivada, setEsPrivada] = useState(false);
   const [scoringMethod, setScoringMethod] = useState<string>("CLASSIC");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [maxJugadores, setMaxJugadores] = useState(4);
+  const [maxJugadores, setMaxJugadores] = useState(3);
+  const [numRondas, setNumRondas] = useState(10);
   const [creating, setCreating] = useState(false);
   const [activeGame, setActiveGame] = useState<{ id: number; estado: string } | null>(null);
 
@@ -45,6 +46,7 @@ export default function Home() {
       try {
           const response = await createGame({
               maxJugadores: maxJugadores,
+              numRondas: numRondas,
               esPrivada: esPrivada,
               scoringMethod: scoringMethod,
           });
@@ -139,19 +141,37 @@ export default function Home() {
                 Establece las normas y sigue adelante.
             </p>
 
-            <fieldset className="game-form-group">
-                <legend className="game-form-label">Miembros de la Banda</legend>
-                <div className="player-selector" id="player-selector">
-                    {[3, 4, 5, 6, 7, 8].map(num => (
-                        <button
-                            key={num}
-                            className={`player-count-btn ${maxJugadores === num ? 'selected' : ''}`}
-                            onClick={() => setMaxJugadores(num)}
-                            type="button"
+            <fieldset className="game-form-group compact-game-settings">
+                <legend className="game-form-label">Configuración de la Partida</legend>
+
+                <div className="compact-setting-row">
+                    <label className="compact-setting">
+                        <span>Miembros</span>
+                        <select
+                            value={maxJugadores}
+                            onChange={(e) => setMaxJugadores(Number(e.target.value))}
                         >
-                            {num}
-                        </button>
-                    ))}
+                            {[3, 4, 5, 6, 7].map(num => (
+                                <option key={num} value={num}>
+                                    {num} jugadores
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+
+                    <label className="compact-setting">
+                        <span>Rondas</span>
+                        <select
+                            value={numRondas}
+                            onChange={(e) => setNumRondas(Number(e.target.value))}
+                        >
+                            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => (
+                                <option key={num} value={num}>
+                                    {num} {num === 1 ? "ronda" : "rondas"}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
                 </div>
             </fieldset>
 
@@ -202,7 +222,6 @@ export default function Home() {
 
       <div className="home-title-container">
         <h1 className="home-title">Thief King</h1>
-        <div className="home-subtitle">Shadows & Betrayal</div>
       </div>
 
       <div className="action-bar">

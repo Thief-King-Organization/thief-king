@@ -33,6 +33,10 @@ public class Game {
   @Column(nullable = false)
   private Integer maxJugadores;
 
+  @Column(nullable = false)
+  @Builder.Default
+  private Integer numRondas = 10;
+
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
   private GameStateEnum estado;

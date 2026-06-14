@@ -159,7 +159,7 @@ export default function Games() {
 
                         <div className="game-capacity">
                             <span className="capacity-text">
-                                {g.jugadoresActuales} / {g.maxJugadores} Ladrones
+                                {g.jugadoresActuales} / {g.maxJugadores} Ladrones - {g.numRondas ?? 10} Rondas
                             </span>
                             <div className="capacity-bar-bg">
                                 <div 

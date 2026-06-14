@@ -92,6 +92,10 @@ export const GameCard: React.FC<GameCardProps> = ({ game }) => {
                     {SCORING_LABEL[game.scoringMethod] ?? game.scoringMethod}
                 </span>
 
+                <span className="history-card-rounds">
+                    {game.numRounds ?? 10} rondas
+                </span>
+
                 <span className={`history-card-arrow ${isExpanded ? "open" : ""}`}>
                     ▾
                 </span>
@@ -102,7 +106,7 @@ export const GameCard: React.FC<GameCardProps> = ({ game }) => {
                     <div className="history-card-body">
                         <div className="history-card-stat">
                             <span className="history-stat-label">Tu puesto</span>
-                            <span className="history-stat-value">#{game.myRanking}</span>
+                            <span className="history-stat-value"># {game.myRanking}</span>
                         </div>
 
                         <div className="history-card-stat">

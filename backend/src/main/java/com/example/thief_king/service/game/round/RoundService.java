@@ -32,7 +32,6 @@ import com.example.thief_king.service.game.score.ScoreService;
 public class RoundService {
 
   private static final Logger log = LoggerFactory.getLogger(RoundService.class);
-  private static final int MAX_ROUNDS = 2;
   private final GameStateManager gameStateManager;
   private final RoundFactory roundFactory;
   private final GameEventPublisher gameEventPublisher;
@@ -74,7 +73,7 @@ public class RoundService {
 
     validateCanAdvanceToNextRound(game, currentRound);
 
-    if (currentRound.getRoundNumber() >= MAX_ROUNDS) {
+    if (currentRound.getRoundNumber() >= game.getNumRondas()) {
       gameStateManager.finishGame(game, gameState);
       gameEventPublisher.roundPhase(game.getId(), gameState.getCurrentRound().getRoundNumber(), "GAME_FINISHED");
       return;

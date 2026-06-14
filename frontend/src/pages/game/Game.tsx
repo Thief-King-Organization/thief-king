@@ -86,8 +86,8 @@ export default function Game() {
 
   const navigate = useNavigate();
   
-  const MAX_ROUNDS = 10;
-  const isFinalRound = tableState?.ronda === MAX_ROUNDS;
+  const numRounds = tableState?.numRondas ?? 10;
+  const isFinalRound = tableState?.ronda === numRounds;
 
   const {
     selectedBet,
@@ -218,7 +218,7 @@ export default function Game() {
 
       <div className="round-info">
         <div className={`round-badge ${isFinalRound ? "round-badge--final" : ""}`}>
-          Ronda {tableState?.ronda}/{MAX_ROUNDS} {tableState?.faseRonda === "JUEGO" &&
+          Ronda {tableState?.ronda}/{numRounds} {tableState?.faseRonda === "JUEGO" &&
             tableState?.bazaActual !== null &&
             tableState?.bazaActual !== undefined && (
               <span className="trick-badge-inline">
