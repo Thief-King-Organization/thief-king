@@ -11,9 +11,12 @@ import Games from './pages/Games.tsx';
 import GameRanking from './pages/game/ranking/GameRanking.tsx';
 import History from './pages/history/History.tsx';
 import PlayerStats from './pages/profile/PlayerStats.tsx';
+import BackgroundMusic from './components/BackgroundMusic.tsx';
 
 function App() {
   return (
+    <>
+      <BackgroundMusic />
       <Routes>
         <Route path="/" element={<Navigate to={PATHS.LOGIN} replace />} />
         <Route path={PATHS.LOGIN} element={<Login />} />
@@ -30,6 +33,7 @@ function App() {
           <Route path={PATHS.STATS} element={<PlayerStats />} />
         </Route>
       </Routes>
+    </>
   );
 }
 

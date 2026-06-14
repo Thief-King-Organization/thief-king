@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useBackgroundMusic } from "../../../hooks/useBackgroundMusic";
 
 const MAX_UNREAD_MESSAGES = 99;
 const CHAT_NOTIFICATION_SOUND_PATH = "/sounds/chat_notification.wav";
@@ -7,6 +8,7 @@ const CHAT_NOTIFICATION_VOLUME = 0.08;
 export function useGameChatNotification() {
     const [unreadCount, setUnreadCount] = useState(0);
     const notificationAudioRef = useRef<HTMLAudioElement | null>(null);
+    const { duck, restore } = useBackgroundMusic();
 
     useEffect(() => {
         notificationAudioRef.current = new Audio(CHAT_NOTIFICATION_SOUND_PATH);
@@ -23,13 +25,19 @@ export function useGameChatNotification() {
             return;
         }
 
+        duck();
+
         audio.currentTime = 0;
         audio.volume = CHAT_NOTIFICATION_VOLUME;
 
         audio.play().catch((error) => {
             console.error("No se pudo reproducir el sonido:", error);
         });
-    }, []);
+
+        setTimeout(() => {
+            restore();
+        }, 1000);
+    }, [duck, restore]);
 
     const resetUnreadCount = useCallback(() => {
         setUnreadCount(0);
