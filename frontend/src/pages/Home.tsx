@@ -3,9 +3,12 @@ import { useNavigate } from "react-router-dom";
 import { PATHS } from "../routes/paths";
 import { useAuth } from "../auth/useAuth";
 import { Modal } from "../components/Modal";
+import { SoundSettings } from "../components/SoundSettings";
 import { LogoutIcon } from "../assets/LogoutIcon";
 import { createGame } from "../services/games";
 import { getActiveLobby, getLobby } from "../services/lobby";
+import { useSoundEffect } from "../hooks/useSoundEffect";
+import { SFX, SFX_VOLUME } from "../constants/sounds";
 import "../styles/home.css";
 
 export default function Home() {
@@ -21,6 +24,15 @@ export default function Home() {
   const [numRondas, setNumRondas] = useState(10);
   const [creating, setCreating] = useState(false);
   const [activeGame, setActiveGame] = useState<{ id: number; estado: string } | null>(null);
+
+  const { play: playCreateGame } = useSoundEffect({
+    src: SFX.CREATE_GAME,
+    volume: SFX_VOLUME.CREATE_GAME,
+  });
+  const { play: playProfileView } = useSoundEffect({
+    src: SFX.VIEW_PROFILE,
+    volume: SFX_VOLUME.VIEW_PROFILE,
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -44,6 +56,7 @@ export default function Home() {
   const handleCreateGame = async () => {
       setCreating(true);
       try {
+          playCreateGame();
           const response = await createGame({
               maxJugadores: maxJugadores,
               numRondas: numRondas,
@@ -96,6 +109,7 @@ export default function Home() {
         </div>
       )}
     <div className="home-container">
+      <SoundSettings />
       
       <Modal
         isOpen={!!errorMessage} 
@@ -228,7 +242,7 @@ export default function Home() {
         <button
           className="profile-badge"
           type="button"
-          onClick={() => nav(PATHS.PROFILE)}
+          onClick={() => { playProfileView(); nav(PATHS.PROFILE); }}
         >
             <div className="profile-avatar-placeholder">
                 {user?.alias ? user.alias.charAt(0).toUpperCase() : "?"}
