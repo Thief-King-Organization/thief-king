@@ -53,13 +53,17 @@ export function useSoundEffect({ src, volume, duck = true, suppressPlayErrors = 
   useEffect(() => {
     return () => {
       if (audioRef.current) {
+        // Don't kill audio that's currently playing — let it finish
+        if (!audioRef.current.paused) {
+          return;
+        }
         audioRef.current.pause();
         audioRef.current.currentTime = 0;
         audioRef.current = null;
-      }
-      if (isDuckedRef.current) {
-        restore();
-        isDuckedRef.current = false;
+        if (isDuckedRef.current) {
+          restore();
+          isDuckedRef.current = false;
+        }
       }
     };
   }, [restore]);
