@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { PlayerTableStateDTO } from "../../services/game";
+import { useSoundEffect } from "../useSoundEffect";
+import { SFX, SFX_VOLUME } from "../../constants/sounds";
 
 type UseTurnBannerParams = {
   activePlayer: PlayerTableStateDTO | null;
@@ -16,6 +18,12 @@ export function useTurnBanner({
 
   const lastShownTurnKeyRef = useRef<string | null>(null);
   const timeoutRef = useRef<number | null>(null);
+
+  const { play: playTurnNotification } = useSoundEffect({
+    src: SFX.TURN_NOTIFICATION,
+    volume: SFX_VOLUME.TURN_NOTIFICATION,
+    suppressPlayErrors: true,
+  });
 
   useEffect(() => {
     // Synchronises banner display with game-phase/turn-key signals from WebSocket.
@@ -42,6 +50,11 @@ export function useTurnBanner({
     }
 
     lastShownTurnKeyRef.current = turnKey;
+
+    if (activePlayer.esYo) {
+      playTurnNotification();
+    }
+
     setBannerPlayer(activePlayer);
 
     if (timeoutRef.current !== null) {

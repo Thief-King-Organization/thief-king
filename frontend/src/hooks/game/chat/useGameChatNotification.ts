@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useBackgroundMusic } from "../../../hooks/useBackgroundMusic";
 
 const MAX_UNREAD_MESSAGES = 99;
-const CHAT_NOTIFICATION_SOUND_PATH = "/sounds/chat_notification.wav";
+const CHAT_NOTIFICATION_SOUND_PATH = "/sounds/effects/chat_notification.wav";
 const CHAT_NOTIFICATION_VOLUME = 0.08;
 
 export function useGameChatNotification() {

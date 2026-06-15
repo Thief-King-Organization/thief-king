@@ -6,6 +6,8 @@ import {
   CROSSFADE_MS,
   DUCK_LEVEL,
   MIN_DUCK_MS,
+  DEFAULT_SFX_VOLUME,
+  LS_SFX_VOLUME_KEY,
 } from "../constants/sounds";
 
 const LS_VOLUME_KEY = "tk_music_volume";
@@ -33,16 +35,40 @@ function saveVolume(v: number) {
   }
 }
 
+function loadSfxVolume(): number {
+  try {
+    const stored = localStorage.getItem(LS_SFX_VOLUME_KEY);
+    if (stored !== null) {
+      const parsed = Number(stored);
+      if (!Number.isNaN(parsed) && parsed >= 0 && parsed <= 1) {
+        return parsed;
+      }
+    }
+  } catch {
+    // localStorage unavailable
+  }
+  return DEFAULT_SFX_VOLUME;
+}
+
+function saveSfxVolume(v: number) {
+  try {
+    localStorage.setItem(LS_SFX_VOLUME_KEY, String(v));
+  } catch {
+    // localStorage unavailable
+  }
+}
+
 export function MusicProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   const [currentTrack, setCurrentTrack] = useState<TrackId>("menu");
   const [volume, setVolumeState] = useState<number>(() => loadVolume());
+  const [sfxVolume, setSfxVolumeState] = useState<number>(() => loadSfxVolume());
   const [isMuted, setIsMuted] = useState(false);
 
   const audioRefBattle = useRef<HTMLAudioElement | null>(null);
   const audioRefPiano = useRef<HTMLAudioElement | null>(null);
   const rafId = useRef<number | null>(null);
   const duckUntil = useRef<number>(0);
-  const preDuckVolume = useRef<number>(DEFAULT_VOLUME);
+  const duckCount = useRef(0);
   const hasInteracted = useRef(false);
   const isFirstPlay = useRef(true);
 
@@ -184,6 +210,15 @@ export function MusicProvider({ children }: Readonly<{ children: React.ReactNode
     [currentTrack, isMuted]
   );
 
+  const setSfxVolume = useCallback(
+    (v: number) => {
+      const clamped = Math.max(0, Math.min(1, v));
+      setSfxVolumeState(clamped);
+      saveSfxVolume(clamped);
+    },
+    []
+  );
+
   const toggleMute = useCallback(() => {
     setIsMuted((prev) => {
       const next = !prev;
@@ -199,13 +234,14 @@ export function MusicProvider({ children }: Readonly<{ children: React.ReactNode
     const current = currentTrack === "battle" ? audioRefBattle.current : audioRefPiano.current;
     if (!current) return;
 
-    preDuckVolume.current = current.volume;
+    duckCount.current += 1;
     duckUntil.current = Date.now() + MIN_DUCK_MS;
-    current.volume = preDuckVolume.current * DUCK_LEVEL;
-  }, [currentTrack]);
+    current.volume = (isMuted ? 0 : volume) * DUCK_LEVEL;
+  }, [currentTrack, isMuted, volume]);
 
   const restore = useCallback(() => {
-    if (Date.now() < duckUntil.current) return;
+    duckCount.current = Math.max(0, duckCount.current - 1);
+    if (duckCount.current > 0) return; // Still have active ducks
 
     const current = currentTrack === "battle" ? audioRefBattle.current : audioRefPiano.current;
     if (current) {
@@ -216,9 +252,11 @@ export function MusicProvider({ children }: Readonly<{ children: React.ReactNode
   const value: MusicContextType = {
     currentTrack,
     volume,
+    sfxVolume,
     isMuted,
     setTrack,
     setVolume,
+    setSfxVolume,
     toggleMute,
     duck,
     restore,
