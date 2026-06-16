@@ -224,13 +224,13 @@
 /* --- ESTILOS DEL MODAL DE CREACIÓN (GLOBALES) --- */
 
 .game-form-group {
-    margin-bottom: 1.5rem;
+    margin-bottom: 0.85rem;
     text-align: center;
     border: 1px solid var(--tk-text-muted);
     border-radius: 4px;
-    padding: 1.5rem 1rem;
+    padding: 1rem 0.8rem;
     position: relative;
-    margin-top: 1rem;
+    margin-top: 0.6rem;
 }
 
 .game-form-label {
@@ -247,23 +247,23 @@
 
 .player-selector {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(45px, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(38px, 1fr));
+    gap: 0.65rem;
     justify-content: center;
     justify-items: center;
-    max-width: 400px;
+    max-width: 360px;
     margin: 0 auto;
 }
 
 .player-count-btn {
-    width: 45px;
-    height: 45px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid var(--tk-text-muted);
     color: var(--tk-text-muted);
     font-family: 'Pirata One', cursive;
-    font-size: 1.4rem;
+    font-size: 1.2rem;
     cursor: pointer;
     transition: all 0.2s ease;
     display: flex;
@@ -291,20 +291,20 @@
 .game-type-selector {
     display: flex;
     justify-content: center;
-    gap: 1rem;
-    margin-top: 1.5rem;
-    margin-bottom: 1rem;
+    gap: 0.8rem;
+    margin-top: 0.9rem;
+    margin-bottom: 0.6rem;
 }
 
 .type-btn {
     background: transparent;
     border: 1px solid var(--tk-text-muted);
     color: var(--tk-text-muted);
-    padding: 0.8rem 1.5rem;
+    padding: 0.65rem 1.2rem;
     
     font-family: 'Cinzel', serif;
     font-weight: bold;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     text-transform: uppercase;
     letter-spacing: 1px;
     
@@ -386,3 +386,115 @@
     from { transform: translateY(-100%); opacity: 0; }
     to { transform: translateY(0); opacity: 1; }
 }
+
+.compact-game-settings {
+    padding: 1.4rem 1.8rem;
+}
+
+.compact-setting-row {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    gap: 1.6rem;
+    align-items: center;
+}
+
+.compact-setting-row::before {
+    content: "";
+    display: none;
+}
+
+.compact-setting-row::after {
+    content: "";
+    grid-column: 2;
+    grid-row: 1;
+    width: 1px;
+    height: 76px;
+    background: linear-gradient(
+        to bottom,
+        transparent,
+        rgba(200, 169, 81, 0.7),
+        transparent
+    );
+}
+
+.compact-setting {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    text-align: center;
+    min-width: 0;
+}
+
+.compact-setting:first-child {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.compact-setting:last-child {
+    grid-column: 3;
+    grid-row: 1;
+}
+
+.compact-setting span {
+    color: var(--tk-text-parchment);
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.compact-setting select {
+    width: 100%;
+    min-height: 46px;
+    appearance: none;
+    -webkit-appearance: none;
+    background:
+        linear-gradient(45deg, transparent 50%, var(--tk-gold-muted) 50%),
+        linear-gradient(135deg, var(--tk-gold-muted) 50%, transparent 50%),
+        linear-gradient(to right, transparent, transparent);
+    background-position:
+        calc(100% - 18px) 19px,
+        calc(100% - 12px) 19px,
+        100% 0;
+    background-size:
+        6px 6px,
+        6px 6px,
+        2.5rem 100%;
+    background-repeat: no-repeat;
+
+    background-color: rgba(5, 5, 8, 0.65);
+    color: var(--tk-text-parchment);
+    border: 1px solid var(--tk-gold-muted);
+    border-radius: 2px;
+    padding: 0.75rem 2.5rem 0.75rem 1rem;
+
+    font-family: 'Cinzel', serif;
+    font-size: 0.95rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45);
+}
+
+.compact-setting select:hover {
+    border-color: var(--tk-gold-bright);
+    color: var(--tk-gold-bright);
+    box-shadow:
+        inset 0 0 18px rgba(0, 0, 0, 0.5),
+        0 0 12px rgba(200, 169, 81, 0.25);
+}
+
+.compact-setting select:focus {
+    outline: none;
+    border-color: var(--tk-gold-bright);
+    box-shadow:
+        inset 0 0 18px rgba(0, 0, 0, 0.5),
+        0 0 14px rgba(200, 169, 81, 0.4);
+}
+
+.compact-setting select option {
+    background: #141418;
+    color: var(--tk-text-parchment);
+}
+

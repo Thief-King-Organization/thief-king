@@ -364,11 +364,31 @@ class RoundServiceTest {
     assertDoesNotThrow(betTask::run, "Scheduled BETS task must not throw even if STOMP fails");
   }
 
+  @Test
+  void advanceToNextRoundFinishesGameUsingConfiguredTotalRounds() {
+    Game game = createGame(GameStateEnum.EN_CURSO);
+    game.setNumRondas(2);
+
+    Round currentRound = createRound(2, RoundPhase.PUNTUACION);
+    GameState gameState = createGameState(currentRound);
+
+    when(gameStateManager.getGameState(GAME_ID)).thenReturn(gameState);
+
+    roundService.advanceToNextRound(game);
+
+    verify(gameStateManager).finishGame(game, gameState);
+    verify(gameEventPublisher).roundPhase(GAME_ID, 2, "GAME_FINISHED");
+
+    verify(roundFactory, never()).createRound(anyInt(), anyInt(), any());
+    verify(roundEventsScheduler, never()).schedule(any(Runnable.class), anyLong(), any(TimeUnit.class));
+  }
+
   private Game createGame(GameStateEnum state) {
     Game game = Game.builder()
         .estado(state)
         .esPrivada(false)
         .maxJugadores(2)
+        .numRondas(10)
         .build();
 
     game.setId(GAME_ID);

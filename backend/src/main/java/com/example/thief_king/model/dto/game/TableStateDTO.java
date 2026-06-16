@@ -5,6 +5,7 @@ import java.util.List;
 public record TableStateDTO(
     Long gameId,
     Integer ronda,
+    Integer numRondas,
     String faseRonda,
     Integer bazaActual,
     Integer turnoJugadorIndex,

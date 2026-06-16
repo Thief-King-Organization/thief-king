@@ -9,6 +9,7 @@ export type PlayerInLobby = {
 export type LobbyData = {
     id: number;
     maxJugadores: number;
+    numRondas: number;
     esPrivada: boolean;
     codigo: string | null;
     estado: string;

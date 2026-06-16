@@ -1,6 +1,7 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useGame } from "../../hooks/game/useGame";
+import { useBackgroundMusic } from "../../hooks/useBackgroundMusic";
 import "../../styles/game.css";
 import { getPolygonSeatPositions } from "../../utils/game";
 import { getWinningCardBorderColor } from "../../utils/cardColors";
@@ -15,6 +16,7 @@ import { PATHS } from "../../routes/paths";
 import type { CardDTO } from "../../services/game";
 import GameChat from "../../components/GameChat";
 import { HierarchyHelpModal } from "./HierarchyHelpModal";
+import { GameSoundControl } from "../../components/GameSoundControl";
 
 export default function Game() {
   const { gameId } = useParams();
@@ -85,9 +87,9 @@ export default function Game() {
   const isMyTurn = Boolean(isBettingPhase && me?.esTurno && me.apuesta === null);
 
   const navigate = useNavigate();
-  
-  const MAX_ROUNDS = 10;
-  const isFinalRound = tableState?.ronda === MAX_ROUNDS;
+  const { setTrack } = useBackgroundMusic();
+  const numRounds = tableState?.numRondas ?? 10;
+  const isFinalRound = tableState?.ronda === numRounds;
 
   const {
     selectedBet,
@@ -189,6 +191,11 @@ export default function Game() {
     setShowInfo(false);
   }, [selectedCard]);
 
+  useEffect(() => {
+    setTrack("battle");
+    return () => setTrack("menu");
+  }, [setTrack]);
+
   if (loading || !tableState) {
     return (
       <div className="game-loading-container">
@@ -218,7 +225,7 @@ export default function Game() {
 
       <div className="round-info">
         <div className={`round-badge ${isFinalRound ? "round-badge--final" : ""}`}>
-          Ronda {tableState?.ronda}/{MAX_ROUNDS} {tableState?.faseRonda === "JUEGO" &&
+          Ronda {tableState?.ronda}/{numRounds} {tableState?.faseRonda === "JUEGO" &&
             tableState?.bazaActual !== null &&
             tableState?.bazaActual !== undefined && (
               <span className="trick-badge-inline">
@@ -229,6 +236,8 @@ export default function Game() {
       </div>
 
       <div className="game-top-actions">
+        <GameSoundControl />
+
         {(isBettingPhase || isGameplayPhase) && (
           <button
             className="hierarchy-help-toggle"

@@ -11,6 +11,7 @@ export type GameHistoryDTO = {
     gameId: number;
     endDate: string;
     scoringMethod: string;
+    numRounds: number;
     myRanking: number;
     myScore: number;
     participants: PlayerResultDTO[];

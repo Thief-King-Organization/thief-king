@@ -3,10 +3,15 @@ import { useNavigate } from "react-router-dom";
 import { PATHS } from "../routes/paths";
 import { useAuth } from "../auth/useAuth";
 import { Modal } from "../components/Modal";
+import { SoundSettings } from "../components/SoundSettings";
 import { LogoutIcon } from "../assets/LogoutIcon";
+import { SettingsIcon } from "../assets/SettingsIcon";
 import { createGame } from "../services/games";
 import { getActiveLobby, getLobby } from "../services/lobby";
+import { useSoundEffect } from "../hooks/useSoundEffect";
+import { SFX, SFX_VOLUME } from "../constants/sounds";
 import "../styles/home.css";
+import "../styles/sound-settings.css";
 
 export default function Home() {
   const nav = useNavigate();
@@ -14,12 +19,23 @@ export default function Home() {
   
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showSoundSettings, setShowSoundSettings] = useState(false);
   const [esPrivada, setEsPrivada] = useState(false);
   const [scoringMethod, setScoringMethod] = useState<string>("CLASSIC");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [maxJugadores, setMaxJugadores] = useState(4);
+  const [maxJugadores, setMaxJugadores] = useState(3);
+  const [numRondas, setNumRondas] = useState(10);
   const [creating, setCreating] = useState(false);
   const [activeGame, setActiveGame] = useState<{ id: number; estado: string } | null>(null);
+
+  const { play: playCreateGame } = useSoundEffect({
+    src: SFX.CREATE_GAME,
+    volume: SFX_VOLUME.CREATE_GAME,
+  });
+  const { play: playProfileView } = useSoundEffect({
+    src: SFX.VIEW_PROFILE,
+    volume: SFX_VOLUME.VIEW_PROFILE,
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -34,6 +50,14 @@ export default function Home() {
     return () => { cancelled = true; };
   }, []);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowSoundSettings(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
   const handleLogout = () => {
     void Promise.resolve(logout()).then(() => {
       nav(PATHS.LOGIN, { replace: true });
@@ -43,8 +67,10 @@ export default function Home() {
   const handleCreateGame = async () => {
       setCreating(true);
       try {
+          playCreateGame();
           const response = await createGame({
               maxJugadores: maxJugadores,
+              numRondas: numRondas,
               esPrivada: esPrivada,
               scoringMethod: scoringMethod,
           });
@@ -93,8 +119,26 @@ export default function Home() {
           </button>
         </div>
       )}
+    <button
+      className={`settings-toggle-btn${activeGame ? ' with-banner' : ''}`}
+      onClick={() => setShowSoundSettings(prev => !prev)}
+      title="Ajustes de sonido"
+      aria-label="Ajustes de sonido"
+    >
+      <SettingsIcon />
+    </button>
+
+    {showSoundSettings && (
+      <div className={`sound-settings-overlay${activeGame ? ' with-banner' : ''}`}>
+        <div
+          className="sound-settings-backdrop"
+          onClick={() => setShowSoundSettings(false)}
+        />
+        <SoundSettings />
+      </div>
+    )}
+
     <div className="home-container">
-      
       <Modal
         isOpen={!!errorMessage} 
         title="¡Maldición!" 
@@ -139,19 +183,37 @@ export default function Home() {
                 Establece las normas y sigue adelante.
             </p>
 
-            <fieldset className="game-form-group">
-                <legend className="game-form-label">Miembros de la Banda</legend>
-                <div className="player-selector" id="player-selector">
-                    {[3, 4, 5, 6, 7, 8].map(num => (
-                        <button
-                            key={num}
-                            className={`player-count-btn ${maxJugadores === num ? 'selected' : ''}`}
-                            onClick={() => setMaxJugadores(num)}
-                            type="button"
+            <fieldset className="game-form-group compact-game-settings">
+                <legend className="game-form-label">Configuración de la Partida</legend>
+
+                <div className="compact-setting-row">
+                    <label className="compact-setting">
+                        <span>Miembros</span>
+                        <select
+                            value={maxJugadores}
+                            onChange={(e) => setMaxJugadores(Number(e.target.value))}
                         >
-                            {num}
-                        </button>
-                    ))}
+                            {[3, 4, 5, 6, 7].map(num => (
+                                <option key={num} value={num}>
+                                    {num} jugadores
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+
+                    <label className="compact-setting">
+                        <span>Rondas</span>
+                        <select
+                            value={numRondas}
+                            onChange={(e) => setNumRondas(Number(e.target.value))}
+                        >
+                            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => (
+                                <option key={num} value={num}>
+                                    {num} {num === 1 ? "ronda" : "rondas"}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
                 </div>
             </fieldset>
 
@@ -202,14 +264,13 @@ export default function Home() {
 
       <div className="home-title-container">
         <h1 className="home-title">Thief King</h1>
-        <div className="home-subtitle">Shadows & Betrayal</div>
       </div>
 
       <div className="action-bar">
         <button
           className="profile-badge"
           type="button"
-          onClick={() => nav(PATHS.PROFILE)}
+          onClick={() => { playProfileView(); nav(PATHS.PROFILE); }}
         >
             <div className="profile-avatar-placeholder">
                 {user?.alias ? user.alias.charAt(0).toUpperCase() : "?"}

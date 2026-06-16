@@ -210,7 +210,7 @@ class RankingServiceTest {
     assertEquals("Maestro de bazas", result.achievements().get(0).title());
     assertEquals("player2", result.achievements().get(0).alias());
     assertEquals(3, result.achievements().get(0).value());
-    assertEquals("bazas", result.achievements().get(0).description());
+    assertEquals("bazas ganadas", result.achievements().get(0).description());
 
     assertEquals("Mayor botín", result.achievements().get(1).title());
     assertEquals("player2", result.achievements().get(1).alias());

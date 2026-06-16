@@ -23,14 +23,14 @@ class GameEventPublisherTest {
 
   @Test
   void createdSendsMessageToCorrectTopic() {
-    PublicGameDTO dto = new PublicGameDTO(10L, 6, 1, "Anfitrion");
+    PublicGameDTO dto = new PublicGameDTO(10L, 6, 10, 1, "Anfitrion");
     publisher.created(dto);
     verify(messagingTemplate).convertAndSend("/topic/public-games/created", dto);
   }
 
   @Test
   void playerJoinedSendsMessageToCorrectTopic() {
-    PublicGameDTO dto = new PublicGameDTO(10L, 6, 3, "Anfitrion");
+    PublicGameDTO dto = new PublicGameDTO(10L, 6, 10, 1, "Anfitrion");
     publisher.playerJoined(dto);
     verify(messagingTemplate).convertAndSend("/topic/public-games/updated", dto);
   }

@@ -50,6 +50,7 @@ export type PlayerTableStateDTO = {
 export type TableStateDTO = {
   gameId: number;
   ronda: number;
+  numRondas: number;
   faseRonda: string | null;
   bazaActual: number | null;
   turnoJugadorIndex: number | null;

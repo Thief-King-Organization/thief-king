@@ -1,8 +1,12 @@
-import {  useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { PATHS } from "../routes/paths";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "../auth/useAuth.ts";
 import AuthCardLayout from "../components/AuthCardLayout.tsx";
+import { SettingsIcon } from "../assets/SettingsIcon";
+import { PasswordInput } from "../components/PasswordInput";
+import { SoundSettings } from "../components/SoundSettings";
+import "../styles/sound-settings.css";
 
 export default function Login() {
     const { login } = useAuth();
@@ -13,11 +17,20 @@ export default function Login() {
     });
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
+    const [showSoundSettings, setShowSoundSettings] = useState(false);
     type ApiError = {
         status?: number;
         message?: string;
         errors?: Record<string, string>;
     };
+
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === "Escape") setShowSoundSettings(false);
+        };
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, []);
 
     function update(k: string, v: string) {
         setForm((f) => ({ ...f, [k]: v }));
@@ -55,6 +68,26 @@ export default function Login() {
     }
 
     return (
+        <>
+        <button
+            className="settings-toggle-btn"
+            onClick={() => setShowSoundSettings(prev => !prev)}
+            title="Ajustes de sonido"
+            aria-label="Ajustes de sonido"
+        >
+            <SettingsIcon />
+        </button>
+
+        {showSoundSettings && (
+            <div className="sound-settings-overlay">
+                <div
+                    className="sound-settings-backdrop"
+                    onClick={() => setShowSoundSettings(false)}
+                />
+                <SoundSettings />
+            </div>
+        )}
+
         <AuthCardLayout title="Acceso a la Partida">
             {error && <div className="error-message">{error}</div>}
             <form
@@ -70,15 +103,11 @@ export default function Login() {
                         required
                     />
                 </div>
-                <div className="input-group">
-                    <input
-                        type="password"
-                        placeholder="Contraseña Secreta"
-                        value={form.password}
-                        onChange={(e) => update("password", e.target.value)}
-                        required
-                    />
-                </div>
+                <PasswordInput
+                    value={form.password}
+                    onChange={(e) => update("password", e.target.value)}
+                    placeholder="Contraseña Secreta"
+                />
                 <button type="submit" className="auth-btn" disabled={loading}>
                     {loading ? "Iniciando sesión..." : "Iniciar Sesión"}
                 </button>
@@ -90,5 +119,6 @@ export default function Login() {
                 </button>
             </div>
         </AuthCardLayout>
+        </>
     );
 }
