@@ -24,3 +24,6 @@ export const SFX_VOLUME: Record<keyof typeof SFX, number> = {
 
 export const DEFAULT_SFX_VOLUME = 0.7;
 export const LS_SFX_VOLUME_KEY = "tk_sfx_volume";
+
+export const DEFAULT_MASTER_VOLUME = 1;
+export const LS_MASTER_VOLUME_KEY = "tk_master_volume";

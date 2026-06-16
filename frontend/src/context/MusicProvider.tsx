@@ -8,6 +8,8 @@ import {
   MIN_DUCK_MS,
   DEFAULT_SFX_VOLUME,
   LS_SFX_VOLUME_KEY,
+  DEFAULT_MASTER_VOLUME,
+  LS_MASTER_VOLUME_KEY,
 } from "../constants/sounds";
 
 const LS_VOLUME_KEY = "tk_music_volume";
@@ -58,10 +60,34 @@ function saveSfxVolume(v: number) {
   }
 }
 
+function loadMasterVolume(): number {
+  try {
+    const stored = localStorage.getItem(LS_MASTER_VOLUME_KEY);
+    if (stored !== null) {
+      const parsed = Number(stored);
+      if (!Number.isNaN(parsed) && parsed >= 0 && parsed <= 1) {
+        return parsed;
+      }
+    }
+  } catch {
+    // localStorage unavailable
+  }
+  return DEFAULT_MASTER_VOLUME;
+}
+
+function saveMasterVolume(v: number) {
+  try {
+    localStorage.setItem(LS_MASTER_VOLUME_KEY, String(v));
+  } catch {
+    // localStorage unavailable
+  }
+}
+
 export function MusicProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   const [currentTrack, setCurrentTrack] = useState<TrackId>("menu");
   const [volume, setVolumeState] = useState<number>(() => loadVolume());
   const [sfxVolume, setSfxVolumeState] = useState<number>(() => loadSfxVolume());
+  const [masterVolume, setMasterVolumeState] = useState<number>(() => loadMasterVolume());
   const [isMuted, setIsMuted] = useState(false);
 
   const audioRefBattle = useRef<HTMLAudioElement | null>(null);
@@ -72,6 +98,12 @@ export function MusicProvider({ children }: Readonly<{ children: React.ReactNode
   const hasInteracted = useRef(false);
   const isFirstPlay = useRef(true);
 
+  // Refs that mirror state for use inside callbacks without recreating them
+  const currentTrackRef = useRef<TrackId>(currentTrack);
+  const volumeRef = useRef(volume);
+  const isMutedRef = useRef(isMuted);
+  const masterVolumeRef = useRef(masterVolume);
+
   // Initialize audio elements
   useEffect(() => {
     audioRefBattle.current = new Audio(TRACKS.BATTLE);
@@ -80,7 +112,7 @@ export function MusicProvider({ children }: Readonly<{ children: React.ReactNode
 
     audioRefPiano.current = new Audio(TRACKS.PIANO);
     audioRefPiano.current.loop = true;
-    audioRefPiano.current.volume = volume;
+    audioRefPiano.current.volume = isMuted ? 0 : masterVolume * volume;
 
     return () => {
       if (rafId.current !== null) {
@@ -94,6 +126,11 @@ export function MusicProvider({ children }: Readonly<{ children: React.ReactNode
     };
   }, []);
 
+  // Keep refs in sync with state
+  useEffect(() => { volumeRef.current = volume; }, [volume]);
+  useEffect(() => { isMutedRef.current = isMuted; }, [isMuted]);
+  useEffect(() => { masterVolumeRef.current = masterVolume; }, [masterVolume]);
+
   // Autoplay gate
   useEffect(() => {
     if (hasInteracted.current) return;
@@ -104,7 +141,7 @@ export function MusicProvider({ children }: Readonly<{ children: React.ReactNode
 
       const piano = audioRefPiano.current;
       if (piano) {
-        piano.volume = isMuted ? 0 : volume;
+        piano.volume = isMuted ? 0 : masterVolume * volume;
         piano.play().catch(() => {
           // Autoplay blocked before interaction — silent fallback
         });
@@ -122,13 +159,20 @@ export function MusicProvider({ children }: Readonly<{ children: React.ReactNode
       document.removeEventListener("click", handleFirstInteraction);
       document.removeEventListener("keydown", handleFirstInteraction);
     };
-  }, [volume, isMuted]);
+  }, [volume, isMuted, masterVolume]);
 
   const crossFade = useCallback(
     (outRef: React.RefObject<HTMLAudioElement | null>, inRef: React.RefObject<HTMLAudioElement | null>) => {
       if (rafId.current !== null) {
         cancelAnimationFrame(rafId.current);
         rafId.current = null;
+
+        // Pause the track that was being faded out — the rAF cancel leaves it playing
+        const abandoned = currentTrackRef.current === "battle" ? audioRefBattle.current : audioRefPiano.current;
+        if (abandoned) {
+          abandoned.pause();
+          abandoned.volume = 0;
+        }
       }
 
       const out = outRef.current;
@@ -140,7 +184,7 @@ export function MusicProvider({ children }: Readonly<{ children: React.ReactNode
       if (isFirstPlay.current) {
         out.pause();
         out.volume = 0;
-        incoming.volume = isMuted ? 0 : volume;
+        incoming.volume = isMutedRef.current ? 0 : masterVolumeRef.current * volumeRef.current;
         incoming.play().catch(() => {});
         isFirstPlay.current = false;
         return;
@@ -161,26 +205,26 @@ export function MusicProvider({ children }: Readonly<{ children: React.ReactNode
         const safeIn = incoming!;
 
         safeOut.volume = Math.max(0, outStart * (1 - t));
-        safeIn.volume = Math.min(isMuted ? 0 : volume, (isMuted ? 0 : volume) * t);
+        safeIn.volume = (isMutedRef.current ? 0 : masterVolumeRef.current * volumeRef.current) * t;
 
         if (t < 1) {
           rafId.current = requestAnimationFrame(step);
         } else {
           safeOut.volume = 0;
           safeOut.pause();
-          safeIn.volume = isMuted ? 0 : volume;
+          safeIn.volume = isMutedRef.current ? 0 : masterVolumeRef.current * volumeRef.current;
           rafId.current = null;
         }
       }
 
       rafId.current = requestAnimationFrame(step);
     },
-    [volume, isMuted]
+    []  // stable — reads state via refs to avoid recreating on volume/mute changes
   );
 
   const setTrack = useCallback(
     (track: TrackId) => {
-      if (track === currentTrack) return;
+      if (track === currentTrackRef.current) return;
 
       const battle = audioRefBattle.current;
       const piano = audioRefPiano.current;
@@ -192,8 +236,9 @@ export function MusicProvider({ children }: Readonly<{ children: React.ReactNode
       }
 
       setCurrentTrack(track);
+      currentTrackRef.current = track;
     },
-    [currentTrack, crossFade]
+    []  // stable — crossFade is stable, currentTrack is read from ref
   );
 
   const setVolume = useCallback(
@@ -204,10 +249,10 @@ export function MusicProvider({ children }: Readonly<{ children: React.ReactNode
 
       const current = currentTrack === "battle" ? audioRefBattle.current : audioRefPiano.current;
       if (current && Date.now() >= duckUntil.current) {
-        current.volume = isMuted ? 0 : clamped;
+        current.volume = isMuted ? 0 : masterVolume * clamped;
       }
     },
-    [currentTrack, isMuted]
+    [currentTrack, isMuted, masterVolume]
   );
 
   const setSfxVolume = useCallback(
@@ -219,16 +264,30 @@ export function MusicProvider({ children }: Readonly<{ children: React.ReactNode
     []
   );
 
+  const setMasterVolume = useCallback(
+    (v: number) => {
+      const clamped = Math.max(0, Math.min(1, v));
+      setMasterVolumeState(clamped);
+      saveMasterVolume(clamped);
+
+      const current = currentTrack === "battle" ? audioRefBattle.current : audioRefPiano.current;
+      if (current && Date.now() >= duckUntil.current) {
+        current.volume = isMuted ? 0 : clamped * volume;
+      }
+    },
+    [currentTrack, isMuted, volume]
+  );
+
   const toggleMute = useCallback(() => {
     setIsMuted((prev) => {
       const next = !prev;
       const current = currentTrack === "battle" ? audioRefBattle.current : audioRefPiano.current;
       if (current) {
-        current.volume = next ? 0 : volume;
+        current.volume = next ? 0 : masterVolume * volume;
       }
       return next;
     });
-  }, [currentTrack, volume]);
+  }, [currentTrack, volume, masterVolume]);
 
   const duck = useCallback(() => {
     const current = currentTrack === "battle" ? audioRefBattle.current : audioRefPiano.current;
@@ -236,8 +295,8 @@ export function MusicProvider({ children }: Readonly<{ children: React.ReactNode
 
     duckCount.current += 1;
     duckUntil.current = Date.now() + MIN_DUCK_MS;
-    current.volume = (isMuted ? 0 : volume) * DUCK_LEVEL;
-  }, [currentTrack, isMuted, volume]);
+    current.volume = (isMuted ? 0 : masterVolume * volume) * DUCK_LEVEL;
+  }, [currentTrack, isMuted, volume, masterVolume]);
 
   const restore = useCallback(() => {
     duckCount.current = Math.max(0, duckCount.current - 1);
@@ -245,18 +304,20 @@ export function MusicProvider({ children }: Readonly<{ children: React.ReactNode
 
     const current = currentTrack === "battle" ? audioRefBattle.current : audioRefPiano.current;
     if (current) {
-      current.volume = isMuted ? 0 : volume;
+      current.volume = isMuted ? 0 : masterVolume * volume;
     }
-  }, [currentTrack, isMuted, volume]);
+  }, [currentTrack, isMuted, volume, masterVolume]);
 
   const value: MusicContextType = {
     currentTrack,
     volume,
     sfxVolume,
+    masterVolume,
     isMuted,
     setTrack,
     setVolume,
     setSfxVolume,
+    setMasterVolume,
     toggleMute,
     duck,
     restore,

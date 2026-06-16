@@ -9,7 +9,7 @@ interface UseSoundEffectOptions {
 }
 
 export function useSoundEffect({ src, volume, duck = true, suppressPlayErrors = false }: UseSoundEffectOptions) {
-  const { sfxVolume, duck: duckMusic, restore } = useBackgroundMusic();
+  const { sfxVolume, masterVolume, isMuted, duck: duckMusic, restore } = useBackgroundMusic();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const isDuckedRef = useRef(false);
 
@@ -25,7 +25,7 @@ export function useSoundEffect({ src, volume, duck = true, suppressPlayErrors = 
     }
 
     const audio = new Audio(src);
-    audio.volume = sfxVolume * volume;
+    audio.volume = isMuted ? 0 : masterVolume * sfxVolume * volume;
     audioRef.current = audio;
 
     audio.onended = () => {
@@ -48,7 +48,7 @@ export function useSoundEffect({ src, volume, duck = true, suppressPlayErrors = 
         isDuckedRef.current = false;
       }
     });
-  }, [src, volume, duck, suppressPlayErrors, sfxVolume, duckMusic, restore]);
+  }, [src, volume, duck, suppressPlayErrors, sfxVolume, masterVolume, isMuted, duckMusic, restore]);
 
   useEffect(() => {
     return () => {

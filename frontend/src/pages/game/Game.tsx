@@ -16,6 +16,7 @@ import { PATHS } from "../../routes/paths";
 import type { CardDTO } from "../../services/game";
 import GameChat from "../../components/GameChat";
 import { HierarchyHelpModal } from "./HierarchyHelpModal";
+import { GameSoundControl } from "../../components/GameSoundControl";
 
 export default function Game() {
   const { gameId } = useParams();
@@ -235,6 +236,8 @@ export default function Game() {
       </div>
 
       <div className="game-top-actions">
+        <GameSoundControl />
+
         {(isBettingPhase || isGameplayPhase) && (
           <button
             className="hierarchy-help-toggle"

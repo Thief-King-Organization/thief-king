@@ -1807,3 +1807,96 @@
   color: rgba(245, 235, 210, 0.75);
 }
 
+/* ── Game Sound Control ── */
+
+.game-sound-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Invisible hover bridge — extends the hoverable area to the left
+   so the slider stays visible while the mouse moves from button to slider */
+.game-sound-control::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: -100px;
+  right: -8px;
+  bottom: -8px;
+  z-index: 0;
+}
+
+.game-sound-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--tk-gold-muted);
+  background: rgba(10, 10, 16, 0.9);
+  color: var(--tk-gold-bright);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  flex-shrink: 0;
+  z-index: 2;
+}
+
+.game-sound-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.game-sound-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 16px rgba(200, 169, 81, 0.4);
+}
+
+.game-sound-slider {
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  opacity: 0;
+  height: 6px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: rgba(200, 169, 81, 0.3);
+  border-radius: 3px;
+  outline: none;
+  cursor: pointer;
+  transition: width 0.3s ease, opacity 0.3s ease;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.game-sound-control:hover .game-sound-slider {
+  width: 80px;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.game-sound-slider::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--tk-gold-bright);
+  border: 1px solid #fff;
+  cursor: pointer;
+  box-shadow: 0 0 6px rgba(200, 169, 81, 0.5);
+}
+
+.game-sound-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--tk-gold-bright);
+  border: 1px solid #fff;
+  cursor: pointer;
+  box-shadow: 0 0 6px rgba(200, 169, 81, 0.5);
+}
+
