@@ -13,5 +13,3 @@ Thief King está inspirado en el famoso juego llamado Skull King. Se trata de un
     4. Arrancas electron:
         cd electron
         pnpm run start
-
-Illo, los nombres de las cosas. Vamo a ve, las entidades en español porque el tfg es en español, y todo lo demas en ingles.
