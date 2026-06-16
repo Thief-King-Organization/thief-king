@@ -5,11 +5,13 @@ import { useAuth } from "../auth/useAuth";
 import { Modal } from "../components/Modal";
 import { SoundSettings } from "../components/SoundSettings";
 import { LogoutIcon } from "../assets/LogoutIcon";
+import { SettingsIcon } from "../assets/SettingsIcon";
 import { createGame } from "../services/games";
 import { getActiveLobby, getLobby } from "../services/lobby";
 import { useSoundEffect } from "../hooks/useSoundEffect";
 import { SFX, SFX_VOLUME } from "../constants/sounds";
 import "../styles/home.css";
+import "../styles/sound-settings.css";
 
 export default function Home() {
   const nav = useNavigate();
@@ -17,6 +19,7 @@ export default function Home() {
   
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showSoundSettings, setShowSoundSettings] = useState(false);
   const [esPrivada, setEsPrivada] = useState(false);
   const [scoringMethod, setScoringMethod] = useState<string>("CLASSIC");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -45,6 +48,14 @@ export default function Home() {
       })
       .catch(() => {});
     return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowSoundSettings(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
   const handleLogout = () => {
@@ -108,9 +119,26 @@ export default function Home() {
           </button>
         </div>
       )}
+    <button
+      className={`settings-toggle-btn${activeGame ? ' with-banner' : ''}`}
+      onClick={() => setShowSoundSettings(prev => !prev)}
+      title="Ajustes de sonido"
+      aria-label="Ajustes de sonido"
+    >
+      <SettingsIcon />
+    </button>
+
+    {showSoundSettings && (
+      <div className={`sound-settings-overlay${activeGame ? ' with-banner' : ''}`}>
+        <div
+          className="sound-settings-backdrop"
+          onClick={() => setShowSoundSettings(false)}
+        />
+        <SoundSettings />
+      </div>
+    )}
+
     <div className="home-container">
-      <SoundSettings />
-      
       <Modal
         isOpen={!!errorMessage} 
         title="¡Maldición!" 

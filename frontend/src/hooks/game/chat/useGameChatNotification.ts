@@ -8,7 +8,7 @@ const CHAT_NOTIFICATION_VOLUME = 0.08;
 export function useGameChatNotification() {
     const [unreadCount, setUnreadCount] = useState(0);
     const notificationAudioRef = useRef<HTMLAudioElement | null>(null);
-    const { duck, restore } = useBackgroundMusic();
+    const { masterVolume, isMuted, duck, restore } = useBackgroundMusic();
 
     useEffect(() => {
         notificationAudioRef.current = new Audio(CHAT_NOTIFICATION_SOUND_PATH);
@@ -28,7 +28,7 @@ export function useGameChatNotification() {
         duck();
 
         audio.currentTime = 0;
-        audio.volume = CHAT_NOTIFICATION_VOLUME;
+        audio.volume = isMuted ? 0 : masterVolume * CHAT_NOTIFICATION_VOLUME;
 
         audio.play().catch((error) => {
             console.error("No se pudo reproducir el sonido:", error);
@@ -37,7 +37,7 @@ export function useGameChatNotification() {
         setTimeout(() => {
             restore();
         }, 1000);
-    }, [duck, restore]);
+    }, [masterVolume, isMuted, duck, restore]);
 
     const resetUnreadCount = useCallback(() => {
         setUnreadCount(0);

@@ -1,0 +1,144 @@
+/* --- SOUND SETTINGS PANEL --- */
+.sound-settings {
+    position: relative;
+    z-index: 51;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem 1.25rem;
+    background: rgba(10, 10, 14, 0.7);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(200, 169, 81, 0.2);
+    border-radius: 8px;
+    width: 260px;
+    min-width: 260px;
+}
+
+/* --- SETTINGS GEAR TOGGLE (Fixed top-right) --- */
+.settings-toggle-btn {
+    position: fixed;
+    top: 1.5rem;
+    right: 1.5rem;
+    z-index: 55;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0.5rem;
+    background: rgba(10, 10, 14, 0.7);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(200, 169, 81, 0.3);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.settings-toggle-btn svg {
+    width: 22px;
+    height: 22px;
+    color: var(--tk-text-muted);
+    transition: transform 0.3s ease, color 0.3s ease;
+}
+
+.settings-toggle-btn:hover {
+    border-color: var(--tk-gold-muted);
+    background: rgba(20, 20, 28, 0.85);
+    box-shadow: 0 0 15px rgba(200, 169, 81, 0.2);
+}
+
+.settings-toggle-btn:hover svg {
+    color: var(--tk-gold-bright);
+    transform: rotate(60deg);
+}
+
+.settings-toggle-btn.with-banner {
+    top: 5rem;
+}
+
+/* --- SOUND SETTINGS OVERLAY --- */
+.sound-settings-overlay {
+    position: fixed;
+    top: 1.5rem;
+    right: 4.5rem;
+    z-index: 51;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.sound-settings-overlay.with-banner {
+    top: 5rem;
+}
+
+.sound-settings-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+}
+
+.sound-settings-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+}
+
+.sound-settings-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    color: var(--tk-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    min-width: 55px;
+}
+
+.sound-settings-slider {
+    flex: 1;
+    height: 6px;
+    appearance: none;
+    -webkit-appearance: none;
+    background: rgba(200, 169, 81, 0.3);
+    border-radius: 3px;
+    outline: none;
+    cursor: pointer;
+}
+
+.sound-settings-slider::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--tk-gold-bright);
+    border: 1px solid #fff;
+    cursor: pointer;
+    box-shadow: 0 0 6px rgba(200, 169, 81, 0.5);
+}
+
+.sound-settings-slider::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--tk-gold-bright);
+    border: 1px solid #fff;
+    cursor: pointer;
+    box-shadow: 0 0 6px rgba(200, 169, 81, 0.5);
+}
+
+.sound-settings-mute-btn {
+    align-self: center;
+    margin-top: 0.25rem;
+    background: transparent;
+    border: 1px solid rgba(200, 169, 81, 0.3);
+    border-radius: 4px;
+    padding: 0.25rem 0.75rem;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.sound-settings-mute-btn:hover {
+    border-color: var(--tk-gold-muted);
+    background: rgba(200, 169, 81, 0.1);
+}

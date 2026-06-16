@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { register } from "../services/auth";
 import { PATHS } from "../routes/paths";
 import AuthCardLayout from "../components/AuthCardLayout";
+import { PasswordInput } from "../components/PasswordInput";
 
 export default function Register() {
   const nav = useNavigate();
@@ -122,29 +123,21 @@ export default function Register() {
           />
         </div>
 
-        <div className="input-group">
-          <input
-            id="password"
-            type="password"
-            placeholder="Contraseña"
-            value={form.password}
-            onChange={(e) => update("password", e.target.value)}
-            required
-            autoComplete="new-password"
-          />
-        </div>
+        <PasswordInput
+          id="password"
+          value={form.password}
+          onChange={(e) => update("password", e.target.value)}
+          placeholder="Contraseña"
+          autoComplete="new-password"
+        />
 
-        <div className="input-group">
-          <input
-            id="confirm"
-            type="password"
-            placeholder="Repetir Contraseña"
-            value={form.confirm}
-            onChange={(e) => update("confirm", e.target.value)}
-            required
-            autoComplete="new-password"
-          />
-        </div>
+        <PasswordInput
+          id="confirm"
+          value={form.confirm}
+          onChange={(e) => update("confirm", e.target.value)}
+          placeholder="Repetir Contraseña"
+          autoComplete="new-password"
+        />
 
         <button className="auth-btn" disabled={loading} type="submit">
           {loading ? "Firmando..." : "Unirse al Gremio"}
