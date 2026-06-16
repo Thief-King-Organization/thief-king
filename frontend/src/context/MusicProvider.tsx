@@ -108,10 +108,12 @@ export function MusicProvider({ children }: Readonly<{ children: React.ReactNode
   useEffect(() => {
     audioRefBattle.current = new Audio(TRACKS.BATTLE);
     audioRefBattle.current.loop = true;
+    audioRefBattle.current.preload = "auto";
     audioRefBattle.current.volume = 0;
 
     audioRefPiano.current = new Audio(TRACKS.PIANO);
     audioRefPiano.current.loop = true;
+    audioRefPiano.current.preload = "auto";
     audioRefPiano.current.volume = isMuted ? 0 : masterVolume * volume;
 
     return () => {

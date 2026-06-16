@@ -1,6 +1,6 @@
 export const TRACKS = {
-  BATTLE: '/sounds/battle_music.wav',
-  PIANO: '/sounds/piano_music.mp3',
+  BATTLE: 'sounds/battle_music.wav',
+  PIANO: 'sounds/piano_music.mp3',
 } as const;
 
 export const DEFAULT_VOLUME = 0.5;
@@ -9,10 +9,10 @@ export const DUCK_LEVEL = 0.2;
 export const MIN_DUCK_MS = 300;
 
 export const SFX = {
-  CREATE_GAME: "/sounds/effects/create_game_2.mp3",
-  PLAY_CARD: "/sounds/effects/play_card.mp3",
-  VIEW_PROFILE: "/sounds/effects/view_profile.wav",
-  TURN_NOTIFICATION: "/sounds/effects/turn.mp3",
+  CREATE_GAME: "sounds/effects/create_game_2.mp3",
+  PLAY_CARD: "sounds/effects/play_card.mp3",
+  VIEW_PROFILE: "sounds/effects/view_profile.wav",
+  TURN_NOTIFICATION: "sounds/effects/turn.mp3",
 } as const;
 
 export const SFX_VOLUME: Record<keyof typeof SFX, number> = {

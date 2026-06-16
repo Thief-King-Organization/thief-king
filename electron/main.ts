@@ -11,6 +11,7 @@ protocol.registerSchemesAsPrivileged([
       secure: true,
       supportFetchAPI: true,
       corsEnabled: true,
+      stream: true,
     },
   },
 ]);
@@ -24,8 +25,6 @@ function createWindow() {
       nodeIntegration: false,
     },
   });
-
-  mainWindow.webContents.openDevTools();
 
   const appRoot = path.resolve(__dirname, "..");
   const frontendDistPath = app.isPackaged ? path.join(process.resourcesPath, "frontend") 
