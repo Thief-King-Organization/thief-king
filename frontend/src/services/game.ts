@@ -111,120 +111,31 @@ export async function getMyHand(gameId: number): Promise<HandDTO> {
 }
 
 export async function getTableState(gameId: number): Promise<TableStateDTO> {
-    const token = localStorage.getItem("token");
-
-    const response = await fetch(`http://localhost:8080/api/games/${gameId}/table-state`, {
-        method: "GET",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-        },
-    });
-
-    if (!response.ok) {
-        throw new Error("No se pudo obtener el estado de la mesa");
-    }
-
-    return response.json();
+    return apiFetch<TableStateDTO>(API_ENDPOINTS.GAMES.TABLE_STATE(gameId));
 }
 
 export async function makeBet(gameId: number, dto: BetDTO): Promise<void> {
-    const token = localStorage.getItem("token");
-    const response = await fetch(`http://localhost:8080/api/games/${gameId}/bet`, {
+    return apiFetch<void>(API_ENDPOINTS.GAMES.BET(gameId), {
         method: "POST",
-        headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
-            },
         body: JSON.stringify(dto),
     });
-
-    if (!response.ok) {
-        let message = "No se pudo realizar la apuesta";
-
-        try {
-          const errorBody = await response.json();
-          if (typeof errorBody?.message === "string") {
-            message = errorBody.message;
-          }
-        } catch {
-          // Ignore parsing errors and keep fallback message
-        }
-
-        throw new Error(message);
-    }
 }
 
 export async function playCard(gameId: number, dto: PlayCardDTO): Promise<void> {
-    const token = localStorage.getItem("token");
-    const response = await fetch(`http://localhost:8080/api/games/${gameId}/play-card`, {
+    return apiFetch<void>(API_ENDPOINTS.GAMES.PLAY_CARD(gameId), {
         method: "POST",
-        headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
-            },
         body: JSON.stringify(dto),
     });
-
-    if (!response.ok) {
-        let message = "No se pudo jugar la carta";
-
-        try {
-          const errorBody = await response.json();
-          if (typeof errorBody?.message === "string") {
-            message = errorBody.message;
-          }
-        } catch {
-          // Ignore parsing errors and keep fallback message
-        }
-
-        throw new Error(message);
-    }
 }
 
 export async function acknowledgeRoundSummary(gameId: number): Promise<void> {
-    const token = localStorage.getItem("token");
-
-    const response = await fetch(`http://localhost:8080/api/games/${gameId}/round-summary/ack`, {
+    return apiFetch<void>(API_ENDPOINTS.GAMES.ROUND_SUMMARY_ACK(gameId), {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-        },
     });
-
-    if (!response.ok) {
-        let message = "No se pudo confirmar el resumen de puntos";
-
-        try {
-            const errorBody = await response.json();
-            if (typeof errorBody?.message === "string") {
-                message = errorBody.message;
-            }
-        } catch {
-            // Ignore parsing errors and keep fallback message
-        }
-
-        throw new Error(message);
-    }
 }
 
 export async function getFinalRanking(gameId: number): Promise<FinalRankingDTO> {
-    const token = localStorage.getItem("token");
-
-    const response = await fetch(`http://localhost:8080/api/games/${gameId}/ranking`, {
-        method: "GET",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-        },
-    });
-
-    if (!response.ok) {
-        throw new Error("No se pudo obtener el ranking final");
-    }
-
-    return response.json();
+    return apiFetch<FinalRankingDTO>(API_ENDPOINTS.GAMES.RANKING(gameId));
 }
 
 export function leaveGame(id: number): Promise<void> {
