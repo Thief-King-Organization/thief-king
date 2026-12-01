@@ -82,9 +82,11 @@ describe("apiFetch", () => {
     const listener = vi.fn();
     globalThis.addEventListener("auth:logout", listener);
 
-    await expect(apiFetch("/api/x")).rejects.toMatchObject({ status });
-
-    globalThis.removeEventListener("auth:logout", listener);
+    try {
+      await expect(apiFetch("/api/x")).rejects.toMatchObject({ status });
+    } finally {
+      globalThis.removeEventListener("auth:logout", listener);
+    }
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
@@ -93,9 +95,11 @@ describe("apiFetch", () => {
     const listener = vi.fn();
     globalThis.addEventListener("auth:logout", listener);
 
-    await expect(apiFetch("/api/x", { skipAuthLogout: true })).rejects.toMatchObject({ status: 401 });
-
-    globalThis.removeEventListener("auth:logout", listener);
+    try {
+      await expect(apiFetch("/api/x", { skipAuthLogout: true })).rejects.toMatchObject({ status: 401 });
+    } finally {
+      globalThis.removeEventListener("auth:logout", listener);
+    }
     expect(listener).not.toHaveBeenCalled();
   });
 });

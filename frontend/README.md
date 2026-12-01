@@ -10,7 +10,10 @@ The frontend uses [Vitest](https://vitest.dev/) with [React Testing Library](htt
 pnpm test           # run the whole suite once
 pnpm test:watch     # re-run affected tests on change
 pnpm test:coverage  # run once and write a V8 coverage report to coverage/
+pnpm typecheck      # type-check app, tests and Vite config (tsc -b)
 ```
+
+The test toolchain needs Node `^22.22.2 || ^24.15.0 || >=26` (see `engines` in `package.json`).
 
 Conventions:
 
@@ -19,6 +22,7 @@ Conventions:
 - Mock the network (`fetch`, `services/*`) and STOMP (`realtime/stompClient`) at the module boundary with `vi.mock`/`vi.stubGlobal`.
 - Use fake timers (`vi.useFakeTimers`) for delays; never wait in real time.
 - Global setup lives in `src/test/setup.ts` (jest-dom matchers, DOM cleanup, cleared storage).
+- Import test APIs explicitly (`import { describe, it, expect, vi } from "vitest"`). Test types live in `tsconfig.test.json`; `tsconfig.app.json` excludes test files so application code cannot use test-only globals.
 
 Currently, two official plugins are available:
 
