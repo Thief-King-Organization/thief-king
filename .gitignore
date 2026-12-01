@@ -13,3 +13,5 @@ frontend/dist
 frontend/node_modules
 
 backend/target
+# Gentle Shell local skill registry cache
+.atl/
