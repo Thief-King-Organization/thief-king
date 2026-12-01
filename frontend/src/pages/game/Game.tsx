@@ -135,6 +135,7 @@ export default function Game() {
     selectedCard,
     playError,
     canPlayCard,
+    isMyPlayTurn,
     selectCard,
     cancelSelectedCard,
     confirmPlayCard,
@@ -331,7 +332,7 @@ export default function Game() {
           ))}
         </div>
         
-        {canPlayCard && selectedCard?.categoria === "GATA_LADRONA" && !gataLadronaMode && (
+        {isMyPlayTurn && selectedCard?.categoria === "GATA_LADRONA" && !gataLadronaMode && (
           <div className="play-modal-overlay" onClick={cancelSelectedCard}>
             <div className="gata-mode-modal" onClick={(event) => event.stopPropagation()}>
               <span className="gata-mode-kicker">Gata Ladrona</span>
@@ -369,13 +370,13 @@ export default function Game() {
         )}
 
         {selectedCard && (
-          selectedCard.categoria !== "GATA_LADRONA" || gataLadronaMode || !canPlayCard
+          selectedCard.categoria !== "GATA_LADRONA" || gataLadronaMode || !isMyPlayTurn
         ) && (
           <div className="play-modal-overlay" onClick={cancelSelectedCard}>
             <div className="play-card-confirm" onClick={(event) => event.stopPropagation()}>
               {/* Prompt */}
               <span>
-                {canPlayCard
+                {isMyPlayTurn
                   ? (selectedCard.categoria === "GATA_LADRONA"
                       ? `¿Jugar esta carta como ${gataLadronaMode === "HUIDA" ? "Huida" : "Ladrón"}?`
                       : "¿Jugar esta carta?")
@@ -386,7 +387,7 @@ export default function Game() {
 
               {/* Info section */}
               {selectedCard.descripcion && (
-                canPlayCard ? (
+                isMyPlayTurn ? (
                   <>
                     <button
                       className="play-card-info-toggle"
@@ -404,7 +405,7 @@ export default function Game() {
 
               {/* Buttons */}
               <div className="play-card-buttons">
-                {canPlayCard ? (
+                {isMyPlayTurn ? (
                   <>
                     <button
                       type="button"

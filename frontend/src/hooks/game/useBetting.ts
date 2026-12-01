@@ -21,6 +21,18 @@ export function useBetting({
   const [selectedBet, setSelectedBet] = useState<number | null>(null);
   const [betError, setBetError] = useState<string | null>(null);
 
+  // When my betting turn ends, drop the pending selection; when it starts, clear
+  // the previous error.
+  const [previousIsMyTurn, setPreviousIsMyTurn] = useState(isMyTurn);
+  if (previousIsMyTurn !== isMyTurn) {
+    setPreviousIsMyTurn(isMyTurn);
+    if (isMyTurn) {
+      setBetError(null);
+    } else {
+      setSelectedBet(null);
+    }
+  }
+
   const nonValidBet = useMemo(() => {
     if (!tableState || !isBettingPhase || !me || !isMyTurn) {
       return null;
