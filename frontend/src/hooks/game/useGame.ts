@@ -27,9 +27,19 @@ export function useGame(gameId: number) {
   const SCORE_SUMMARY_DURATION = 30000;
   const PREVIEW_DURATION = 2500;
 
+  // loadState runs concurrently from several subscriptions; an older response that
+  // arrives late must not overwrite a newer table state.
+  const loadRequestSeqRef = useRef(0);
+  const appliedRequestSeqRef = useRef(0);
+
   const loadState = useCallback(async () => {
+    const requestSeq = ++loadRequestSeqRef.current;
     try {
       const state = await getTableState(gameId);
+      if (requestSeq < appliedRequestSeqRef.current) {
+        return;
+      }
+      appliedRequestSeqRef.current = requestSeq;
       setTableState(state);
     } catch (e) {
       console.warn("No se pudo obtener el estado de la mesa", e);
@@ -147,13 +157,13 @@ export function useGame(gameId: number) {
           });
 
           previewTimeoutRef.current = window.setTimeout(() => {
-            setUiPhase("BETTING");
+            setUiPhase((current) => (current === "HAND_PREVIEW" ? "BETTING" : current));
           }, PREVIEW_DURATION);
 
           return;
         }
 
-        if (event.fase === "GAMEPLAY") {
+        if (event.fase === "GAMEPLAY" || event.fase === "JUEGO") {
           await loadState();
           setUiPhase("GAMEPLAY");
           return;
