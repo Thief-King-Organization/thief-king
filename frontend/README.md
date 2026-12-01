@@ -2,6 +2,24 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+## Tests
+
+The frontend uses [Vitest](https://vitest.dev/) with [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) and jsdom.
+
+```bash
+pnpm test           # run the whole suite once
+pnpm test:watch     # re-run affected tests on change
+pnpm test:coverage  # run once and write a V8 coverage report to coverage/
+```
+
+Conventions:
+
+- Tests live next to the module they cover as `<module>.test.ts(x)`.
+- Test through the public interface: exported functions, `renderHook` results, or the rendered DOM with `screen` queries and `@testing-library/user-event`.
+- Mock the network (`fetch`, `services/*`) and STOMP (`realtime/stompClient`) at the module boundary with `vi.mock`/`vi.stubGlobal`.
+- Use fake timers (`vi.useFakeTimers`) for delays; never wait in real time.
+- Global setup lives in `src/test/setup.ts` (jest-dom matchers, DOM cleanup, cleared storage).
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
