@@ -17,21 +17,26 @@
     "typescript": "^5.9.3"
   },
   "build": {
-  "appId": "com.thiefking.app",
-  "productName": "Thief King",
-  "files": [
-    "build/**/*",
-    "package.json"
-  ],
-  "extraResources": [
-    {
-      "from": "../frontend/dist",
-      "to": "frontend"
+    "appId": "com.thiefking.app",
+    "productName": "Thief King",
+    "files": [
+      "build/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../frontend/dist",
+        "to": "frontend"
+      }
+    ],
+    "win": {
+      "target": "portable",
+      "signAndEditExecutable": false
+    },
+    "linux": {
+      "target": ["AppImage"],
+      "category": "Game",
+      "executableName": "thief-king"
     }
-  ],
-  "win": {
-    "target": "portable",
-    "signAndEditExecutable": false
   }
-}
 }
