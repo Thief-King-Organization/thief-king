@@ -1,15 +1,20 @@
 /* --- CONTENEDOR PRINCIPAL --- */
 .history-screen {
-    width: 100vw;
-    height: 100vh;
+    /* Altura reservada para la fila de botones superior (en flujo, no flotante) */
+    --history-top-space: calc(var(--tk-btn-height) + 2 * var(--tk-edge) + var(--tk-gap) + 12px);
+
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: var(--tk-gap);
     background: rgba(0, 0, 0, 0.75);
     backdrop-filter: blur(4px);
     position: relative;
-    padding: 1rem;
-    overflow: hidden;
+    padding: var(--tk-edge);
+    overflow-x: hidden;
     animation: fadeIn 0.5s ease-out;
 }
 
@@ -18,7 +23,10 @@
     border: 2px solid var(--tk-gold-muted);
     width: 100%;
     max-width: 700px;
-    height: calc(100vh - 7rem);
+    /* La lista hace scroll interno; con poca altura la página entera hace scroll */
+    height: calc(100vh - var(--history-top-space));
+    height: calc(100dvh - var(--history-top-space));
+    min-height: 26rem;
     border-radius: 4px;
     box-shadow:
         0 0 0 4px rgba(0, 0, 0, 0.5),
@@ -27,7 +35,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    margin-top: 5rem;
+    margin-top: 6px;
     overflow: hidden;
 }
 
@@ -77,7 +85,7 @@
     flex-direction: column;
     gap: 0.3rem;
     flex: 1;
-    min-width: 130px;
+    min-width: min(130px, 100%);
 }
 
 .history-filter-label {
@@ -94,7 +102,8 @@
     color: var(--tk-text-parchment);
     font-family: "Cinzel", serif;
     font-size: 0.85rem;
-    padding: 0.6rem 0.8rem;
+    min-height: var(--tk-btn-height);
+    padding: 0.5rem 0.8rem;
     outline: none;
     transition: all 0.2s ease;
     width: 100%;
@@ -122,17 +131,26 @@
     flex-shrink: 0;
 }
 
+.history-btn-search,
+.history-btn-reset,
+.history-btn-retry,
+.history-pagination-btn {
+    min-height: var(--tk-btn-height);
+    padding: var(--tk-btn-pad-y) var(--tk-btn-pad-x);
+    border-radius: var(--tk-btn-radius);
+    font-size: calc(var(--tk-btn-font) * 0.9);
+    line-height: 1.15;
+    white-space: normal;
+}
+
 .history-btn-search {
-    padding: 0.6rem 1.2rem;
     background: var(--tk-gold-muted);
     border: 1px solid var(--tk-gold-muted);
     color: #000;
     font-family: "Cinzel", serif;
     font-weight: 900;
-    font-size: 0.8rem;
     text-transform: uppercase;
     cursor: pointer;
-    border-radius: 4px;
     transition: all 0.2s ease;
     letter-spacing: 1px;
 }
@@ -143,15 +161,12 @@
 }
 
 .history-btn-reset {
-    padding: 0.6rem 1rem;
     background: transparent;
     border: 1px solid var(--tk-text-muted);
     color: var(--tk-text-muted);
     font-family: "Cinzel", serif;
-    font-size: 0.8rem;
     text-transform: uppercase;
     cursor: pointer;
-    border-radius: 4px;
     transition: all 0.2s ease;
 }
 
@@ -247,15 +262,12 @@
 }
 
 .history-btn-retry {
-    padding: 0.6rem 1.5rem;
     background: transparent;
     border: 1px solid var(--tk-red-blood);
     color: var(--tk-red-alert);
     font-family: "Cinzel", serif;
-    font-size: 0.85rem;
     text-transform: uppercase;
     cursor: pointer;
-    border-radius: 4px;
     transition: all 0.2s ease;
 }
 
@@ -305,7 +317,8 @@
 /* --- PAGINACIÓN FIJA ABAJO --- */
 .history-pagination {
     flex-shrink: 0;
-    height: 64px;
+    min-height: 64px;
+    flex-wrap: wrap;
 
     display: flex;
     justify-content: center;
@@ -316,14 +329,12 @@
 }
 
 .history-pagination-btn {
-    padding: 0.55rem 1.1rem;
     background: transparent;
     border: 1px solid var(--tk-gold-muted);
     color: var(--tk-text-parchment);
     font-family: "Cinzel", serif;
     text-transform: uppercase;
     cursor: pointer;
-    border-radius: 4px;
 }
 
 .history-pagination-btn:hover:not(:disabled) {
@@ -468,50 +479,44 @@
     border-bottom: none;
 }
 
+/* Fila de navegación en flujo: nunca tapa el contenido al hacer scroll */
 .history-top-actions {
-    position: absolute;
-    top: 1.2rem;
-    left: 1.2rem;
-    right: 1.2rem;
+    position: relative;
+    width: 100%;
+    flex-shrink: 0;
 
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
+    gap: var(--tk-gap);
 
     z-index: 30;
 }
 
-.back-btn-profile {
-    position: fixed;
-    top: 2rem;
-    left: 2rem;
-    z-index: 999;
-}
-
-.back-btn-home {
-    position: fixed;
-    top: 2rem;
-    right: 2rem;
-    z-index: 999;
-}
-
 .back-btn-profile,
 .back-btn-home {
+    position: relative;
+    z-index: 1;
+
     background: rgba(10, 10, 14, 0.92);
     border: 1px solid var(--tk-gold-muted);
     color: var(--tk-gold-muted);
 
-    padding: 0.55rem 1.2rem;
+    min-height: var(--tk-btn-height);
+    padding: var(--tk-btn-pad-y) var(--tk-btn-pad-x);
+    line-height: 1.15;
+    white-space: normal;
 
     font-family: 'Cinzel', serif;
     font-weight: bold;
-    font-size: 0.82rem;
+    font-size: calc(var(--tk-btn-font) * 0.9);
     letter-spacing: 1px;
     text-transform: uppercase;
 
     cursor: pointer;
 
-    border-radius: 4px;
+    border-radius: var(--tk-btn-radius);
 
     transition:
         background 0.25s ease,
@@ -651,10 +656,62 @@
 }
 
 /* --- RESPONSIVE --- */
+/* Pantallas bajas: compactar cabecera y filtros para dejar sitio a la lista */
+@media (max-height: 720px) {
+    .history-container {
+        min-height: 22rem;
+    }
+
+    .history-header {
+        padding: 1rem 1.5rem 0.5rem;
+    }
+
+    .history-title {
+        font-size: 2.2rem;
+    }
+
+    .history-filters {
+        padding: 0.75rem 1.5rem;
+        gap: 0.6rem;
+    }
+
+    .history-main {
+        padding: 1rem 1.5rem;
+    }
+
+    .history-card-header {
+        padding: 1rem 1.25rem;
+    }
+
+    .history-pagination {
+        min-height: 52px;
+        padding-top: 0.5rem;
+    }
+}
+
+/* Pantallas grandes: ampliar el ancho útil */
+@media (min-width: 1600px) {
+    .history-container {
+        max-width: 860px;
+    }
+}
+
+@media (min-width: 2200px) {
+    .history-container {
+        max-width: 1040px;
+    }
+}
+
 @media (max-width: 600px) {
     .history-screen {
+        --history-top-space: calc(var(--tk-btn-height) + 2 * var(--tk-edge));
         padding: 0;
+        gap: 0;
         background: #0a0a0c;
+    }
+
+    .history-top-actions {
+        padding: var(--tk-edge);
     }
 
     .history-container {
@@ -662,8 +719,6 @@
         border-radius: 0;
         margin-top: 0;
         max-width: 100%;
-        height: 100vh;
-        min-height: 100vh;
     }
 
     .history-filters {
