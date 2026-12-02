@@ -4,9 +4,10 @@
 
 /* --- FONDO DE LA ESCENA --- */
 .lobby-container {
-    height: 100vh;
-    width: 100vw;
-    padding: 1rem;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: clamp(0.75rem, 2.5vh, 2rem) clamp(0.75rem, 2vw, 2rem);
     
     background-color: transparent;
     
@@ -18,16 +19,17 @@
     
     display: flex;
     justify-content: center;
-    align-items: center;
+    /* safe: si la tarjeta no cabe, se alinea arriba y la página hace scroll */
+    align-items: safe center;
     font-family: 'Cinzel', serif;
     color: var(--tk-text-parchment);
-    overflow: hidden;
+    overflow-x: hidden;
 }
 
 /* Envoltorio para centrar */
 .lobby-shell {
     width: 100%;
-    max-width: 1000px;
+    max-width: 62.5rem;
     display: flex;
     justify-content: center;
     animation: lobbyFadeIn 0.5s ease-out;
@@ -36,12 +38,11 @@
 /* --- LA MESA DE REUNIÓN (Tarjeta Principal) --- */
 .lobby-card {
     width: 100%;
-    max-height: 95vh;
     
     background: rgba(20, 20, 24, 0.75);
     border: 2px solid var(--tk-gold-muted);
     border-radius: 12px;
-    padding: 2rem;
+    padding: clamp(1rem, 3.5vh, 2rem) clamp(1rem, 3vw, 2rem);
     
     box-shadow: 0 20px 80px rgba(0, 0, 0, 1);
     
@@ -56,9 +57,9 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
-    margin-bottom: 1rem;
+    margin-bottom: clamp(0.5rem, 1.5vh, 1rem);
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    padding-bottom: 1.5rem;
+    padding-bottom: clamp(0.75rem, 2.5vh, 1.5rem);
     flex-shrink: 0;
 }
 
@@ -90,10 +91,6 @@
     color: var(--tk-gold-muted);
     text-transform: uppercase;
     letter-spacing: 1px;
-}
-    align-items: center;
-    gap: 0.8rem;
-    width: 100%;
 }
 
 /* Barra de capacidad (adaptada a tu diseño minimalista) */
@@ -177,13 +174,14 @@
     color: #000;
     border: none;
     border-left: 1px dashed rgba(0,0,0,0.5);
+    align-self: stretch;
+    min-height: var(--tk-btn-height-sm);
     padding: 0.4rem 0.8rem;
     font-family: 'Cinzel', serif;
     font-weight: bold;
-    font-size: 0.8rem;
+    font-size: calc(var(--tk-btn-font) * 0.85);
     cursor: pointer;
     transition: background 0.2s;
-    height: 100%;
 }
 
 .copy-btn:hover {
@@ -194,7 +192,10 @@
 .lobby-players-section {
     overflow-y: auto; 
     flex-grow: 1; 
-    padding: 1rem 0;
+    /* La lista hace scroll interno; la página entera también puede hacerlo */
+    max-height: max(10rem, calc(100vh - 22rem));
+    max-height: max(10rem, calc(100dvh - 22rem));
+    padding: clamp(0.5rem, 2vh, 1rem) 0;
     
     scrollbar-width: thin;
     scrollbar-color: var(--tk-gold-muted) #0a0a0c;
@@ -308,11 +309,43 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-top: 1.5rem;
+    flex-wrap: wrap;
+    padding-top: clamp(0.75rem, 2.5vh, 1.5rem);
     border-top: 1px solid rgba(255, 255, 255, 0.1);
-    gap: 1rem;
+    gap: var(--tk-gap) 1rem;
     flex-shrink: 0;
+    margin-top: clamp(0.5rem, 1.5vh, 1rem);
+}
+
+/* Tamaño compartido de los botones de la sala */
+.lobby-btn {
+    min-height: var(--tk-btn-height);
+    min-width: var(--tk-btn-min-width);
+    padding: var(--tk-btn-pad-y) var(--tk-btn-pad-x);
+    border-radius: var(--tk-btn-radius);
+    font-family: 'Cinzel', serif;
+    font-size: var(--tk-btn-font);
+    line-height: 1.15;
+    white-space: normal;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+/* Botón de volver (pantalla de error) */
+.lobby-btn.secondary {
+    align-self: center;
     margin-top: 1rem;
+    background: transparent;
+    border: 1px solid var(--tk-gold-muted);
+    color: var(--tk-gold-muted);
+    font-weight: bold;
+    transition: all 0.2s;
+}
+
+.lobby-btn.secondary:hover {
+    color: var(--tk-gold-bright);
+    border-color: var(--tk-gold-bright);
+    background: rgba(200, 169, 81, 0.08);
 }
 
 /* Botón de Abandonar Sala */
@@ -320,14 +353,9 @@
     background: transparent;
     border: 1px solid var(--tk-text-muted);
     color: var(--tk-text-muted);
-    padding: 0.6rem 1.2rem;
-    font-family: 'Cinzel', serif;
     font-weight: bold;
-    text-transform: uppercase;
-    cursor: pointer;
-    border-radius: 4px;
     transition: all 0.2s;
-    font-size: 0.85rem;
+    font-size: calc(var(--tk-btn-font) * 0.9);
 }
 
 .lobby-btn.danger:hover:not(:disabled) {
@@ -346,13 +374,8 @@
     background: var(--tk-gold-muted);
     color: #000;
     border: none;
-    padding: 0.7rem 2rem;
-    font-family: 'Cinzel', serif;
+    padding: var(--tk-btn-pad-y) calc(var(--tk-btn-pad-x) * 1.4);
     font-weight: 900;
-    font-size: 1rem;
-    text-transform: uppercase;
-    cursor: pointer;
-    border-radius: 4px;
     box-shadow: 0 0 15px rgba(200, 169, 81, 0.3);
     transition: all 0.2s;
 }
@@ -403,8 +426,26 @@
 /* --- RESPONSIVE --- */
 @media (max-width: 768px) {
     .lobby-players { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
-    .lobby-card { padding: 1.5rem; }
     .lobby-title { font-size: 2.5rem; }
     .lobby-actions { flex-direction: column-reverse; gap: 1rem; }
     .lobby-btn.danger, .lobby-btn.primary { width: 100%; }
+}
+
+/* Pantallas bajas: compactar tarjetas y cabecera para que las acciones no se recorten */
+@media (max-height: 720px) {
+    .lobby-title { font-size: clamp(1.75rem, 6vh, 2.5rem); }
+    .lobby-meta { margin: 0.25rem 0; }
+    .capacity-wrapper,
+    .invite-code-section { margin-top: 0.25rem; }
+    .lobby-players { gap: 0.6rem; }
+    .lobby-players .player-card { padding: 0.7rem 0.5rem; }
+    .lobby-players .player-avatar { width: 44px; height: 44px; font-size: 1.5rem; margin-bottom: 0.5rem; }
+    .lobby-players-section { max-height: max(8rem, calc(100dvh - 18rem)); }
+}
+
+/* Pantallas grandes: tarjeta más ancha y jugadores proporcionales */
+@media (min-width: 1600px) {
+    .lobby-shell { max-width: 72rem; }
+    .lobby-players { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+    .lobby-players .player-avatar { width: 4.25rem; height: 4.25rem; }
 }
