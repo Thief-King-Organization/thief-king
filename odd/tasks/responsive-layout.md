@@ -27,10 +27,10 @@ Branch: `style/responsive-layout` (stacked on `test/frontend-suite`). Plain CSS 
 
 ## Tasks
 
-- T1 [S4,S5,S6] Shared tokens + root scaling in `styles/index.css`, Electron min size, remove `App.css` — inline — commit: _
-- T2 [S1,S2,S3,S4,S5,S7] Game screens: `game.css`, `game-chat.css`, `sound-settings.css`, `game-ranking.css`, `lobby.css` (+ `pages/game/**` TSX only if a wrapper is required) — worker — commit: _
-- T3 [S3,S4,S5,S7] Other pages: `auth.css`, `home.css`, `games.css`, `history.css`, `profile.css`, `player-stats.css`, `modal.css` — worker — commit: _
-- T4 [S1-S7] Full checks, screenshots at the four sizes, independent verify — inline — commit: _
+- T1 [S4,S5,S6] Shared tokens + root scaling in `styles/index.css`, Electron min size, remove `App.css` — inline — commit: 5f8fb98
+- T2 [S1,S2,S3,S4,S5,S7] Game screens: `game.css`, `game-chat.css`, `sound-settings.css`, `game-ranking.css`, `lobby.css` (+ `pages/game/**` TSX only if a wrapper is required) — worker — commit: 3c916f4
+- T3 [S3,S4,S5,S7] Other pages: `auth.css`, `home.css`, `games.css`, `history.css`, `profile.css`, `player-stats.css`, `modal.css` — worker — commit: e683c88
+- T4 [S1-S7] Full checks, screenshots at the four sizes, independent verify — inline — partial: checks + native review done, game/protected screens need a manual visual pass — commit: this docs commit
 
 ## Log
 
@@ -39,3 +39,6 @@ Branch: `style/responsive-layout` (stacked on `test/frontend-suite`). Plain CSS 
 - L3 Proposed plan: (1) scale the game table to the viewport and order corners, (2) `min-height:100dvh` + scroll and `max-height` breakpoints, (3) shared button system with size variables, (4) Electron min size + large-screen breakpoints.
 - L4 (user, verbatim): "venga dale con todo"
 - L5 Engram unavailable in this session: no memory mirror.
+- L6 Session cut mid-T2/T3. Resume (2026-12-02, user: "la anterior conversacion se corto de repente, intenta continuar por donde lo dejamos por favor"): T3 diff complete, lint/typecheck/test/build green, committed e683c88. T2 left only `game.css` partially edited (uncommitted); relaunched to finish it plus the remaining four files.
+- L7 T4 evidence: after 3c916f4, `pnpm lint` 0 (3 pre-existing warnings), `pnpm typecheck` 0, `pnpm test --run` 0 (51 files / 577 tests), `pnpm build` 0. Headless Chromium screenshots at 1024x600, 1366x768, 1920x1080, 2560x1440: login/register fit fully (login card no longer clipped at 1024x600). Protected pages (home, games, profile, history, stats, lobby, game, ranking) redirect to login without a backend session, so S1/S2/S5 on those screens are NOT visually verified yet. Assess: no Task Size high-risk item, no independent verifier required (native tier high only from the `auth.css` filename). Native review 5f8fb98..3c916f4 (readability + reliability) approved, lineage review-380ca030e9060d4f.
+- L8 Follow-ups (non-blocking review findings): R2-001/R3-003 stage size 1080x800, overlay 84px offset and stepped --table-sx/sy hard-coded, derive from shared variables; R2-002 play overlay padding assumes a centred stage; R2-003 `+ 4rem` banner offset in sound-settings.css; R2-004 unexplained 160px on leave button; R2-005 lobby list 22rem/18rem offsets, missing vh fallback; R2-006 extra 12px in --history-top-space; R2-007 redundant min-height/height in player-stats.css 900px block; R3-002 overflow:auto + perspective lets fixed controls scroll when the stage overflows (below the Electron minimum or at the 0.4 clamp); R3-004 the lobby `.capacity-wrapper` rule now applies (it was dropped before), include it in the visual check.
