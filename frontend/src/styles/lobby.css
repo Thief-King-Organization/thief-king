@@ -193,8 +193,11 @@
     overflow-y: auto; 
     flex-grow: 1; 
     /* La lista hace scroll interno; la página entera también puede hacerlo */
-    max-height: max(10rem, calc(100vh - 22rem));
-    max-height: max(10rem, calc(100dvh - 22rem));
+    /* Alto ocupado por cabecera, metadatos y acciones de la tarjeta */
+    --lobby-chrome-height: 22rem;
+    --lobby-list-min: 10rem;
+    max-height: max(var(--lobby-list-min), calc(100vh - var(--lobby-chrome-height)));
+    max-height: max(var(--lobby-list-min), calc(100dvh - var(--lobby-chrome-height)));
     padding: clamp(0.5rem, 2vh, 1rem) 0;
     
     scrollbar-width: thin;
@@ -440,7 +443,7 @@
     .lobby-players { gap: 0.6rem; }
     .lobby-players .player-card { padding: 0.7rem 0.5rem; }
     .lobby-players .player-avatar { width: 44px; height: 44px; font-size: 1.5rem; margin-bottom: 0.5rem; }
-    .lobby-players-section { max-height: max(8rem, calc(100dvh - 18rem)); }
+    .lobby-players-section { --lobby-chrome-height: 18rem; --lobby-list-min: 8rem; }
 }
 
 /* Pantallas grandes: tarjeta más ancha y jugadores proporcionales */

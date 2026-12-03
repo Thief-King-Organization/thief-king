@@ -501,15 +501,11 @@
 
 @media (max-width: 900px) {
     .player-stats-page {
-        height: auto;
-        min-height: 100vh;
-        min-height: 100dvh;
         overflow-y: auto;
         padding: calc(var(--tk-btn-height) * 2 + 2 * var(--tk-edge)) 1rem 2rem;
     }
 
     .player-stats-shell {
-        height: auto;
         padding: 1.4rem;
     }
 

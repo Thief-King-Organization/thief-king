@@ -372,6 +372,7 @@
     align-items: center;
     flex-wrap: wrap;
     gap: var(--tk-gap) 1.5rem;
+    min-height: var(--tk-banner-height);
     padding: 0.6rem var(--tk-edge);
     text-align: center;
     background: linear-gradient(135deg, rgba(200, 169, 81, 0.12), rgba(200, 169, 81, 0.06));

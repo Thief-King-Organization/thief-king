@@ -1,7 +1,7 @@
 /* --- CONTENEDOR PRINCIPAL --- */
 .history-screen {
     /* Altura reservada para la fila de botones superior (en flujo, no flotante) */
-    --history-top-space: calc(var(--tk-btn-height) + 2 * var(--tk-edge) + var(--tk-gap) + 12px);
+    --history-top-space: calc(var(--tk-btn-height) + 2 * var(--tk-edge) + var(--tk-gap));
 
     width: 100%;
     min-height: 100vh;

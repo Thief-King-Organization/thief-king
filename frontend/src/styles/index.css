@@ -28,6 +28,8 @@
   --tk-icon-btn: 44px;            /* Botones cuadrados de icono */
   --tk-edge: clamp(12px, 2vmin, 32px); /* Margen de controles flotantes respecto al borde */
   --tk-gap: clamp(8px, 1vmin, 16px);
+  /* Alto del aviso fijo de partida activa (Home): padding vertical + botón */
+  --tk-banner-height: calc(var(--tk-btn-height) + 1.2rem);
 }
 
 /* Pantallas grandes: escala general vía rem */

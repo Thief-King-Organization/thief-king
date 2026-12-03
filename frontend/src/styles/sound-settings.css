@@ -12,8 +12,8 @@
     border-radius: 8px;
     width: min(16.25rem, calc(100vw - 2 * var(--tk-edge)));
     /* Pantallas bajas: el panel nunca se sale por abajo */
-    max-height: calc(100vh - 2 * var(--tk-edge) - 4rem);
-    max-height: calc(100dvh - 2 * var(--tk-edge) - 4rem);
+    max-height: calc(100vh - 2 * var(--tk-edge) - var(--tk-banner-height));
+    max-height: calc(100dvh - 2 * var(--tk-edge) - var(--tk-banner-height));
     overflow-y: auto;
 }
 
@@ -55,8 +55,9 @@
     transform: rotate(60deg);
 }
 
+/* Con el aviso de partida activa, los controles bajan su altura */
 .settings-toggle-btn.with-banner {
-    top: calc(var(--tk-edge) + 4rem);
+    top: calc(var(--tk-edge) + var(--tk-banner-height));
 }
 
 /* --- SOUND SETTINGS OVERLAY ---
@@ -72,7 +73,7 @@
 }
 
 .sound-settings-overlay.with-banner {
-    top: calc(var(--tk-edge) + 4rem);
+    top: calc(var(--tk-edge) + var(--tk-banner-height));
 }
 
 .sound-settings-backdrop {

@@ -24,7 +24,17 @@
   /* Columna derecha (carta ganadora) y ancho del panel de chat; crecen con rem */
   --game-drawer-width: 10rem;
   --game-chat-width: min(21.25rem, calc(100vw - 2 * var(--tk-edge)));
-  /* Escala por pasos (fallback sin aritmética de unidades) */
+  /* Escenario de diseño (mesa + lo que sobresale) y altura sobre el centro del
+     escenario a la que empieza la carta seleccionada de la mano */
+  --game-stage-w: 1080px;
+  --game-stage-h: 800px;
+  --game-hand-rise: 84px;
+  /* Hueco central inferior (media anchura) que el botón de salir deja libre
+     para el asiento propio */
+  --game-seat-clearance: 160px;
+  /* Escala por pasos (fallback sin aritmética de unidades): cada valor es
+     (ancho - 2·borde) / ancho de escenario y (alto - franja superior - borde) /
+     alto de escenario en el punto de corte, redondeado hacia abajo */
   --table-sx: 0.55;
   --table-sy: 0.5;
   --table-scale: min(var(--table-sx), var(--table-sy));
@@ -34,9 +44,10 @@
   align-items: safe center;
   padding: var(--game-top-band) var(--tk-edge) var(--tk-edge);
   font-family: 'Cinzel', serif;
+  /* Solo hace scroll por debajo del tamaño mínimo de Electron (escala 0.4).
+     Sin transform/perspective aquí: los controles fixed se anclan a la ventana. */
   overflow: auto;
-  z-index: 50; 
-  perspective: 1200px;
+  z-index: 50;
 }
 
 /* Escala continua donde el navegador permite dividir longitudes */
@@ -45,8 +56,8 @@
     --table-scale: clamp(
       0.4,
       min(
-        calc((100vw - 2 * var(--tk-edge)) / 1080px),
-        calc((100dvh - var(--game-top-band) - var(--tk-edge)) / 800px)
+        calc((100vw - 2 * var(--tk-edge)) / var(--game-stage-w)),
+        calc((100dvh - var(--game-top-band) - var(--tk-edge)) / var(--game-stage-h))
       ),
       2.4
     );
@@ -1047,7 +1058,8 @@
 /* C1.8 Gata Ladrona: Modal selección de modo.
    El overlay vive dentro de .table (escalada con zoom); se des-escala para cubrir
    la ventana a tamaño real y deja hueco inferior para la mano escalada:
-   centro del escenario + 84px de diseño = borde superior de la carta seleccionada. */
+   centro del escenario + --game-hand-rise = borde superior de la carta seleccionada.
+   Supone el escenario centrado, lo que se cumple mientras quepa (tamaño mínimo de Electron). */
 .play-modal-overlay {
   position: fixed;
   inset: 0;
@@ -1059,11 +1071,11 @@
   padding: var(--game-top-band) var(--tk-edge) var(--tk-edge);
   padding-bottom: max(
     var(--tk-edge),
-    calc((100vh - var(--game-top-band) + var(--tk-edge)) / 2 - 84px * var(--table-scale) + var(--tk-gap))
+    calc((100vh - var(--game-top-band) + var(--tk-edge)) / 2 - var(--game-hand-rise) * var(--table-scale) + var(--tk-gap))
   );
   padding-bottom: max(
     var(--tk-edge),
-    calc((100dvh - var(--game-top-band) + var(--tk-edge)) / 2 - 84px * var(--table-scale) + var(--tk-gap))
+    calc((100dvh - var(--game-top-band) + var(--tk-edge)) / 2 - var(--game-hand-rise) * var(--table-scale) + var(--tk-gap))
   );
   background: rgba(0, 0, 0, 0.18);
 }
@@ -1635,7 +1647,7 @@
   left: var(--tk-edge);
   z-index: 90;
   min-height: var(--tk-btn-height);
-  max-width: calc(50vw - var(--tk-edge) - 160px);
+  max-width: calc(50vw - var(--tk-edge) - var(--game-seat-clearance));
   padding: var(--tk-btn-pad-y) var(--tk-btn-pad-x);
   border-radius: var(--tk-btn-radius);
   border: 1px solid var(--tk-red-blood);
