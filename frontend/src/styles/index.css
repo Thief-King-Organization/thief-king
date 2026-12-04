@@ -43,9 +43,9 @@
   :root { --tk-btn-height: 54px; --tk-icon-btn: 54px; }
 }
 
-/* Pantallas bajas: compactar */
+/* Pantallas bajas: compactar solo el relleno; la altura táctil mínima (44px) se mantiene */
 @media (max-height: 720px) {
-  :root { --tk-btn-height: 40px; --tk-btn-pad-y: 8px; --tk-icon-btn: 40px; }
+  :root { --tk-btn-pad-y: 8px; }
 }
 
 * {
@@ -75,6 +75,12 @@ body {
   justify-content: center;
   align-items: center;
   overflow-x: hidden;
+}
+
+/* #root es un ítem flex de body: sin ancho explícito encoge al contenido y los
+   límites de ancho (max-width) de cada página nunca llegan a aplicarse. */
+#root {
+  width: 100%;
 }
 
 h1, h2, h3, button.auth-btn {
