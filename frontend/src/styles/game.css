@@ -21,9 +21,19 @@
 
   /* Franja superior reservada para los controles de esquina */
   --game-top-band: calc(var(--tk-edge) + var(--tk-icon-btn) + var(--tk-gap));
-  /* Columna derecha (carta ganadora) y ancho del panel de chat; crecen con rem */
+  /* Columna derecha (carta ganadora); crece con rem. La altura se fija para que el
+     chat abierto pueda apilarse justo debajo (el contenido sobrante hace scroll). */
   --game-drawer-width: 10rem;
-  --game-chat-width: min(21.25rem, calc(100vw - 2 * var(--tk-edge)));
+  --game-drawer-height: 14rem;
+  /* Media anchura de diseño de la mano más ancha: 10 cartas de 120px solapadas
+     25px por lado = 700px */
+  --game-hand-half-w: 350px;
+  /* Panel de chat: no pasa del hueco entre la mano (escalada) y el borde derecho */
+  --game-chat-width: min(
+    21.25rem,
+    calc(100vw - 2 * var(--tk-edge)),
+    calc(50vw - var(--game-hand-half-w) * var(--table-scale) - var(--tk-edge) - var(--tk-gap))
+  );
   /* Escenario de diseño (mesa + lo que sobresale) y altura sobre el centro del
      escenario a la que empieza la carta seleccionada de la mano */
   --game-stage-w: 1080px;
@@ -1280,7 +1290,10 @@
   z-index: 70;
 
   width: var(--game-drawer-width);
-  max-height: calc(100% - var(--game-top-band) - 2 * var(--tk-edge) - var(--tk-btn-height) - var(--tk-gap));
+  max-height: min(
+    var(--game-drawer-height),
+    calc(100% - var(--game-top-band) - 2 * var(--tk-edge) - var(--tk-btn-height) - var(--tk-gap))
+  );
   overflow-y: auto;
   padding: 12px;
 
@@ -1309,10 +1322,11 @@
   zoom: calc(1 / var(--table-scale));
 }
 
-/* Con la carta ganadora abierta, el panel de chat se abre a la izquierda de esa
-   columna para no taparla (el lanzador cerrado cabe bajo ella). */
-.winning-card-drawer ~ .table .game-chat-widget.open {
-  right: calc(var(--tk-edge) + var(--game-drawer-width) + var(--tk-gap));
+/* Con la carta ganadora abierta, el panel de chat se queda en la columna derecha
+   y se acorta para empezar debajo de ella (correrlo a la izquierda tapaba la mano). */
+.winning-card-drawer ~ .table .game-chat {
+  height: min(26.875rem, calc(100vh - var(--game-top-band) - var(--game-drawer-height) - var(--tk-gap) - var(--tk-edge)));
+  height: min(26.875rem, calc(100dvh - var(--game-top-band) - var(--game-drawer-height) - var(--tk-gap) - var(--tk-edge)));
 }
 
 @keyframes slideIn {
