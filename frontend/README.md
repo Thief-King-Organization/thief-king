@@ -15,6 +15,9 @@ pnpm typecheck      # type-check app, tests and Vite config (tsc -b)
 
 The test toolchain needs Node `^22.22.2 || ^24.15.0 || >=26` (see `engines` in `package.json`).
 
+CI runs these same commands on every pull request and on pushes to `develop` and `master`
+(`.github/workflows/ci.yml`), so a red check locally is a red check in the PR.
+
 Conventions:
 
 - Tests live next to the module they cover as `<module>.test.ts(x)`.
