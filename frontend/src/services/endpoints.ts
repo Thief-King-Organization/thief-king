@@ -17,6 +17,11 @@ export const API_ENDPOINTS = {
         JOIN: (id: number) => `/api/games/${id}/join`,
         JOIN_BY_CODE: "/api/games/join-by-code",
         HAND: (id: number) => `/api/games/${id}/hand`,
+        TABLE_STATE: (id: number) => `/api/games/${id}/table-state`,
+        BET: (id: number) => `/api/games/${id}/bet`,
+        PLAY_CARD: (id: number) => `/api/games/${id}/play-card`,
+        ROUND_SUMMARY_ACK: (id: number) => `/api/games/${id}/round-summary/ack`,
+        RANKING: (id: number) => `/api/games/${id}/ranking`,
     },
     LOBBY: {
         GET: (id: number) => `/api/games/${id}/lobby`,
