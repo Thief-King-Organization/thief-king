@@ -91,10 +91,6 @@
     text-transform: uppercase;
     letter-spacing: 1px;
 }
-    align-items: center;
-    gap: 0.8rem;
-    width: 100%;
-}
 
 /* Barra de capacidad (adaptada a tu diseño minimalista) */
 .capacity-wrapper {
