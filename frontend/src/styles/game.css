@@ -1,27 +1,104 @@
-/* Contenedor principal: Ocupa toda la pantalla y simula la mesa de madera */
+/* Escala de la mesa: número sin unidades heredado por todo el escenario. */
+@property --table-scale {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+/* Contenedor principal: Ocupa toda la pantalla y simula la mesa de madera.
+   El escenario de diseño mide 1080x800 (mesa 1000x620 + rivales, mano y asiento
+   propio que sobresalen) y se escala con --table-scale para caber en la ventana. */
 .game-container {
   position: fixed;
-  inset: 0; 
-  width: 100vw;
+  inset: 0;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   background-image: url('/tapete.png'); 
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
 
+  /* Franja superior reservada para los controles de esquina */
+  --game-top-band: calc(var(--tk-edge) + var(--tk-icon-btn) + var(--tk-gap));
+  /* Columna derecha (carta ganadora); crece con rem. La altura se fija para que el
+     chat abierto pueda apilarse justo debajo (el contenido sobrante hace scroll). */
+  --game-drawer-width: 10rem;
+  --game-drawer-height: 14rem;
+  /* Media anchura de diseño de la mano más ancha: 10 cartas de 120px solapadas
+     25px por lado = 700px */
+  --game-hand-half-w: 350px;
+  /* Panel de chat: no pasa del hueco entre la mano (escalada) y el borde derecho */
+  --game-chat-width: min(
+    21.25rem,
+    calc(100vw - 2 * var(--tk-edge)),
+    calc(50vw - var(--game-hand-half-w) * var(--table-scale) - var(--tk-edge) - var(--tk-gap))
+  );
+  /* Escenario de diseño (mesa + lo que sobresale) y altura sobre el centro del
+     escenario a la que empieza la carta seleccionada de la mano */
+  --game-stage-w: 1080px;
+  --game-stage-h: 800px;
+  --game-hand-rise: 84px;
+  /* Hueco central inferior (media anchura) que el botón de salir deja libre
+     para el asiento propio */
+  --game-seat-clearance: 160px;
+  /* Escala por pasos (fallback sin aritmética de unidades): cada valor es
+     (ancho - 2·borde) / ancho de escenario y (alto - franja superior - borde) /
+     alto de escenario en el punto de corte, redondeado hacia abajo */
+  --table-sx: 0.55;
+  --table-sy: 0.5;
+  --table-scale: min(var(--table-sx), var(--table-sy));
+
   display: flex;
-  justify-content: center;
-  align-items: center;
+  justify-content: safe center;
+  align-items: safe center;
+  padding: var(--game-top-band) var(--tk-edge) var(--tk-edge);
   font-family: 'Cinzel', serif;
-  overflow: hidden;
-  z-index: 50; 
-  perspective: 1200px;
+  /* Solo hace scroll por debajo del tamaño mínimo de Electron (escala 0.4).
+     Sin transform/perspective aquí: los controles fixed se anclan a la ventana. */
+  overflow: auto;
+  z-index: 50;
 }
+
+/* Escala continua donde el navegador permite dividir longitudes */
+@supports (zoom: calc(100vw / 1000px)) {
+  .game-container {
+    --table-scale: clamp(
+      0.4,
+      min(
+        calc((100vw - 2 * var(--tk-edge)) / var(--game-stage-w)),
+        calc((100dvh - var(--game-top-band) - var(--tk-edge)) / var(--game-stage-h))
+      ),
+      2.4
+    );
+  }
+}
+
+@media (min-width: 800px) { .game-container { --table-sx: 0.7; } }
+@media (min-width: 1024px) { .game-container { --table-sx: 0.9; } }
+@media (min-width: 1280px) { .game-container { --table-sx: 1.12; } }
+@media (min-width: 1366px) { .game-container { --table-sx: 1.2; } }
+@media (min-width: 1600px) { .game-container { --table-sx: 1.42; } }
+@media (min-width: 1920px) { .game-container { --table-sx: 1.7; } }
+@media (min-width: 2560px) { .game-container { --table-sx: 2.3; } }
+
+@media (min-height: 600px) { .game-container { --table-sy: 0.64; } }
+@media (min-height: 680px) { .game-container { --table-sy: 0.73; } }
+@media (min-height: 768px) { .game-container { --table-sy: 0.83; } }
+@media (min-height: 900px) { .game-container { --table-sy: 0.99; } }
+@media (min-height: 1000px) { .game-container { --table-sy: 1.11; } }
+@media (min-height: 1080px) { .game-container { --table-sy: 1.21; } }
+@media (min-height: 1200px) { .game-container { --table-sy: 1.33; } }
+@media (min-height: 1440px) { .game-container { --table-sy: 1.62; } }
 
 .table {
   position: relative;
+  flex-shrink: 0;
   width: 1000px;
   height: 620px;
+  /* Márgenes de diseño: espacio para rivales (arriba), mano y asiento propio (abajo) */
+  margin: 85px 40px 95px;
+  zoom: var(--table-scale);
   border-radius: 50%;
   background: radial-gradient(circle at center, #1e1e22 0%, #0a0a0c 100%);
   border: 4px solid var(--table-border-color, var(--tk-gold-muted));
@@ -58,18 +135,19 @@
 
 .round-info {
   position: absolute;
-  top: 40px;
-  left: 40px;
+  top: var(--tk-edge);
+  left: var(--tk-edge);
+  max-width: calc(50% - var(--tk-edge) - var(--tk-gap));
   z-index: 10;
 }
 
 .round-badge {
   font-family: 'Pirata One', cursive;
   color: var(--tk-gold-bright);
-  font-size: 28px;
+  font-size: clamp(18px, 2.2vmin + 6px, 30px);
   letter-spacing: 2px;
   background: rgba(10, 10, 12, 0.85);
-  padding: 8px 20px;
+  padding: 6px clamp(12px, 1.4vw, 20px);
   border-radius: 8px;
   border: 1px solid var(--tk-gold-muted);
   box-shadow: var(--tk-glow-gold);
@@ -339,14 +417,18 @@
   z-index: 90;
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: safe center;
+  padding: var(--tk-edge);
   background: rgba(7, 7, 10, 0.55);
   backdrop-filter: blur(4px);
 }
 
 .betting-modal {
-  width: min(680px, calc(100vw - 32px));
-  padding: 28px 32px;
+  width: min(42.5rem, calc(100vw - 2 * var(--tk-edge)));
+  max-height: calc(100vh - 2 * var(--tk-edge));
+  max-height: calc(100dvh - 2 * var(--tk-edge));
+  overflow-y: auto;
+  padding: clamp(16px, 3vh, 28px) clamp(18px, 3vw, 32px);
   border-radius: 18px;
   background: rgba(18, 18, 24, 0.97);
   border: 2px solid var(--tk-gold-muted);
@@ -612,15 +694,15 @@
 }
 
 .bet-confirm-button {
-  min-width: 160px;
-  height: 46px;
-  padding: 0 20px;
+  min-width: max(160px, var(--tk-btn-min-width));
+  min-height: var(--tk-btn-height);
+  padding: var(--tk-btn-pad-y) var(--tk-btn-pad-x);
   border: 2px solid var(--tk-gold-muted);
-  border-radius: 10px;
+  border-radius: var(--tk-btn-radius);
   background: linear-gradient(180deg, #d9bb69 0%, #b8923e 100%);
   color: #1a1206;
   font-family: 'Pirata One', cursive;
-  font-size: 16px;
+  font-size: var(--tk-btn-font);
   letter-spacing: 0.5px;
   cursor: pointer;
   transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
@@ -647,11 +729,11 @@
 .bet-error-banner {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  bottom: var(--tk-edge);
   transform: translateX(-50%);
   z-index: 120;
-  min-width: 320px;
-  max-width: calc(100vw - 32px);
+  min-width: min(320px, calc(100vw - 2 * var(--tk-edge)));
+  max-width: calc(100vw - 2 * var(--tk-edge));
   padding: 14px 18px;
   border-radius: 12px;
   background: rgba(95, 18, 18, 0.95);
@@ -695,13 +777,16 @@
 /* BANNER DE TURNO */
 .turn-banner {
   position: fixed;
-  top: 34px;
+  /* Debajo de la franja superior: nunca pisa .round-info ni .game-top-actions */
+  top: calc(var(--game-top-band) + var(--tk-gap));
   left: 50%;
   transform: translateX(-50%);
   z-index: 95;
 
-  min-width: 280px;
-  padding: 14px 26px;
+  min-width: min(280px, calc(100vw - 2 * var(--tk-edge)));
+  /* Deja libre la columna derecha (carta ganadora) */
+  max-width: max(240px, calc(100vw - 2 * (var(--tk-edge) + var(--game-drawer-width) + var(--tk-gap))));
+  padding: clamp(10px, 1.6vh, 14px) clamp(16px, 2vw, 26px);
 
   background: rgba(18, 18, 24, 0.96);
   border: 2px solid var(--tk-gold-muted);
@@ -791,13 +876,13 @@
   box-shadow: var(--tk-glow-gold), -10px 15px 30px rgba(0, 0, 0, 0.9);
 }
 
-/* Confirmar jugada */
+/* Confirmar jugada: se coloca dentro de .play-modal-overlay, justo encima de la mano */
 .play-card-confirm {
-  position: fixed;
-  left: 50%;
-  bottom: 150px;
-  transform: translateX(-50%);
+  position: relative;
   z-index: 70;
+  max-width: min(420px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
 
   display: flex;
   flex-direction: column;
@@ -815,6 +900,8 @@
 .play-card-buttons {
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 14px;
   margin-top: 4px;
@@ -875,12 +962,12 @@
 }
 
 .play-card-button {
-  min-width: 120px;
-  height: 42px;
-  padding: 0 18px;
-  border-radius: 10px;
+  min-width: var(--tk-btn-min-width);
+  min-height: var(--tk-btn-height);
+  padding: var(--tk-btn-pad-y) var(--tk-btn-pad-x);
+  border-radius: var(--tk-btn-radius);
   font-family: 'Pirata One', cursive;
-  font-size: 16px;
+  font-size: var(--tk-btn-font);
   letter-spacing: 0.6px;
   cursor: pointer;
   transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
@@ -946,6 +1033,7 @@
 /* C1.8 Gata Ladrona: Indicador de modo seleccionado */
 .gata-mode-options {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin: 12px 0;
   justify-content: center;
@@ -955,12 +1043,14 @@
   border: 2px solid rgba(255,255,255,0.2);
   background: rgba(20,20,20,0.9);
   color: #f5e7b7;
-  padding: 10px 14px;
-  border-radius: 10px;
+  min-height: var(--tk-btn-height);
+  padding: var(--tk-btn-pad-y) var(--tk-btn-pad-x);
+  border-radius: var(--tk-btn-radius);
+  font-size: var(--tk-btn-font);
   font-weight: 700;
   cursor: pointer;
   transition: all 0.18s ease;
-  min-width: 130px;
+  min-width: var(--tk-btn-min-width);
 }
 
 .gata-mode-button:hover {
@@ -975,22 +1065,37 @@
   box-shadow: 0 0 12px rgba(212,175,55,0.45);
 }
 
-/* C1.8 Gata Ladrona: Modal selección de modo */
+/* C1.8 Gata Ladrona: Modal selección de modo.
+   El overlay vive dentro de .table (escalada con zoom); se des-escala para cubrir
+   la ventana a tamaño real y deja hueco inferior para la mano escalada:
+   centro del escenario + --game-hand-rise = borde superior de la carta seleccionada.
+   Supone el escenario centrado, lo que se cumple mientras quepa (tamaño mínimo de Electron). */
 .play-modal-overlay {
   position: fixed;
   inset: 0;
   z-index: 85;
+  zoom: calc(1 / var(--table-scale));
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-end;
+  padding: var(--game-top-band) var(--tk-edge) var(--tk-edge);
+  padding-bottom: max(
+    var(--tk-edge),
+    calc((100vh - var(--game-top-band) + var(--tk-edge)) / 2 - var(--game-hand-rise) * var(--table-scale) + var(--tk-gap))
+  );
+  padding-bottom: max(
+    var(--tk-edge),
+    calc((100dvh - var(--game-top-band) + var(--tk-edge)) / 2 - var(--game-hand-rise) * var(--table-scale) + var(--tk-gap))
+  );
   background: rgba(0, 0, 0, 0.18);
 }
 
 .gata-mode-modal {
   position: relative;
-  margin-top: 80px;
-  max-width: 500px;
-  width: 25%;
+  width: clamp(280px, 25vw, 500px);
+  max-width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
   padding: 20px 26px;
   border-radius: 16px;
   background: rgba(10, 10, 18, 0.96);
@@ -1034,11 +1139,12 @@
 }
 
 .gata-mode-choice {
-  min-width: 140px;
-  height: 44px;
-  border-radius: 10px;
+  min-width: max(140px, var(--tk-btn-min-width));
+  min-height: var(--tk-btn-height);
+  padding: var(--tk-btn-pad-y) var(--tk-btn-pad-x);
+  border-radius: var(--tk-btn-radius);
   font-family: 'Pirata One', cursive;
-  font-size: 16px;
+  font-size: var(--tk-btn-font);
   cursor: pointer;
 }
 
@@ -1074,15 +1180,16 @@
   color: var(--tk-gold-bright);
 }
 
-.play-modal-overlay {
-  align-items: flex-end;
-  padding-bottom: 150px;
-}
-
 .gata-mode-close {
   position: absolute;
-  top: 10px;
-  right: 14px;
+  top: 6px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tk-btn-height-sm);
+  min-height: var(--tk-btn-height-sm);
+  border-radius: var(--tk-btn-radius);
   background: transparent;
   border: none;
   font-size: 22px;
@@ -1097,14 +1204,17 @@
   opacity: 0.7;
 }
 
-/* C1.10 Gata Ladrona: Panel carta ganadora */
+/* C1.10 Gata Ladrona: Panel carta ganadora.
+   Columna derecha bajo la franja superior (debajo de .game-top-actions). */
 .winning-card-panel {
   position: absolute;
-  top: 26px;
-  right: 26px;
+  top: var(--game-top-band);
+  right: var(--tk-edge);
   z-index: 65;
 
   width: 132px;
+  max-height: calc(100% - var(--game-top-band) - 2 * var(--tk-edge) - var(--tk-btn-height) - var(--tk-gap));
+  overflow-y: auto;
   padding: 10px;
 
   border-radius: 14px;
@@ -1143,35 +1253,48 @@
 
 /* Botón toggle */
 .winning-panel-toggle {
-  padding: 8px 14px;
-  border-radius: 10px;
+  min-height: var(--tk-icon-btn);
+  padding: 6px var(--tk-btn-pad-x);
+  border-radius: var(--tk-btn-radius);
   border: 1px solid var(--tk-gold-muted);
 
   background: rgba(10,10,16,0.9);
   color: var(--tk-gold-bright);
   font-family: 'Cinzel', serif;
+  font-size: var(--tk-btn-font);
+  line-height: 1.15;
+  /* Una sola línea: la fila superior mantiene la altura de --game-top-band */
+  white-space: nowrap;
   cursor: pointer;
 }
 
-/* Top-right actions container */
+/* Top-right actions container: fila de altura --tk-icon-btn dentro de la franja superior */
 .game-top-actions {
   position: absolute;
-  top: 20px;
-  right: 20px;
+  top: var(--tk-edge);
+  right: var(--tk-edge);
   z-index: 80;
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 10px;
+  justify-content: flex-end;
+  gap: var(--tk-gap);
+  max-width: calc(50% - var(--tk-edge) - var(--tk-gap));
 }
 
-/* Drawer lateral */
+/* Drawer lateral: debajo de .game-top-actions, sin llegar al lanzador del chat */
 .winning-card-drawer {
   position: absolute;
-  top: 70px;
-  right: 20px;
+  top: var(--game-top-band);
+  right: var(--tk-edge);
   z-index: 70;
 
-  width: 160px;
+  width: var(--game-drawer-width);
+  max-height: min(
+    var(--game-drawer-height),
+    calc(100% - var(--game-top-band) - 2 * var(--tk-edge) - var(--tk-btn-height) - var(--tk-gap))
+  );
+  overflow-y: auto;
   padding: 12px;
 
   border-radius: 16px;
@@ -1188,8 +1311,22 @@
 }
 
 .winning-card-drawer img {
-  width: 90px;
+  width: 5.625rem;
+  max-width: 100%;
   border-radius: 8px;
+}
+
+/* Chat: el widget se renderiza dentro de .table (escalada con zoom); se des-escala
+   para que lanzador y panel tengan tamaño real y queden en la esquina inferior derecha. */
+.table .game-chat-widget {
+  zoom: calc(1 / var(--table-scale));
+}
+
+/* Con la carta ganadora abierta, el panel de chat se queda en la columna derecha
+   y se acorta para empezar debajo de ella (correrlo a la izquierda tapaba la mano). */
+.winning-card-drawer ~ .table .game-chat {
+  height: min(26.875rem, calc(100vh - var(--game-top-band) - var(--game-drawer-height) - var(--tk-gap) - var(--tk-edge)));
+  height: min(26.875rem, calc(100dvh - var(--game-top-band) - var(--game-drawer-height) - var(--tk-gap) - var(--tk-edge)));
 }
 
 @keyframes slideIn {
@@ -1210,16 +1347,18 @@
   z-index: 100;
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: safe center;
+  padding: var(--tk-edge);
   background: rgba(7, 7, 10, 0.7);
   backdrop-filter: blur(4px);
 }
 
 .score-summary-panel {
-  width: min(820px, calc(100vw - 32px));
-  max-height: calc(100vh - 64px);
+  width: min(51.25rem, calc(100vw - 2 * var(--tk-edge)));
+  max-height: calc(100vh - 2 * var(--tk-edge));
+  max-height: calc(100dvh - 2 * var(--tk-edge));
   overflow-y: auto;
-  padding: 24px 28px;
+  padding: clamp(16px, 3vh, 24px) clamp(16px, 2.5vw, 28px);
   border-radius: 18px;
   background: rgba(18, 18, 24, 0.97);
   border: 2px solid var(--tk-gold-muted);
@@ -1262,7 +1401,13 @@
   font-size: 20px;
   font-weight: 700;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tk-btn-height-sm);
+  min-height: var(--tk-btn-height-sm);
   padding: 4px 8px;
+  border-radius: var(--tk-btn-radius);
   line-height: 1;
   transition: color 0.2s ease;
   justify-self: end;
@@ -1381,15 +1526,15 @@
 }
 
 .score-summary-continue {
-  min-width: 180px;
-  height: 46px;
-  padding: 0 24px;
+  min-width: max(180px, var(--tk-btn-min-width));
+  min-height: var(--tk-btn-height);
+  padding: var(--tk-btn-pad-y) var(--tk-btn-pad-x);
   border: 2px solid var(--tk-gold-muted);
-  border-radius: 10px;
+  border-radius: var(--tk-btn-radius);
   background: linear-gradient(180deg, #d9bb69 0%, #b8923e 100%);
   color: #1a1206;
   font-family: 'Pirata One', cursive;
-  font-size: 17px;
+  font-size: var(--tk-btn-font);
   letter-spacing: 0.5px;
   cursor: pointer;
   transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
@@ -1509,19 +1654,21 @@
   line-height: 1;
 }
 
-/* Leave Game button — bottom-right corner */
+/* Leave Game button — bottom-left corner (el chat ocupa la esquina inferior derecha) */
 .leave-game-btn {
   position: fixed;
-  bottom: 24px;
-  left: 24px;
+  bottom: var(--tk-edge);
+  left: var(--tk-edge);
   z-index: 90;
-  padding: 10px 20px;
-  border-radius: 10px;
+  min-height: var(--tk-btn-height);
+  max-width: calc(50vw - var(--tk-edge) - var(--game-seat-clearance));
+  padding: var(--tk-btn-pad-y) var(--tk-btn-pad-x);
+  border-radius: var(--tk-btn-radius);
   border: 1px solid var(--tk-red-blood);
   background: rgba(80, 20, 20, 0.9);
   color: var(--tk-text-parchment);
   font-family: 'Cinzel', serif;
-  font-size: 14px;
+  font-size: var(--tk-btn-font);
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
@@ -1565,8 +1712,8 @@
 /* ── Hierarchy Help ── */
 
 .hierarchy-help-toggle {
-  width: 38px;
-  height: 38px;
+  width: var(--tk-icon-btn);
+  height: var(--tk-icon-btn);
   border-radius: 50%;
   border: 1px solid var(--tk-gold-muted);
 
@@ -1603,7 +1750,8 @@
   z-index: 100;
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: safe center;
+  padding: var(--tk-edge);
   background: rgba(7, 7, 10, 0.7);
   backdrop-filter: blur(4px);
 }
@@ -1612,10 +1760,11 @@
 
 .hierarchy-help-modal {
   position: relative;
-  width: min(560px, calc(100vw - 32px));
-  max-height: calc(100vh - 64px);
+  width: min(35rem, calc(100vw - 2 * var(--tk-edge)));
+  max-height: calc(100vh - 2 * var(--tk-edge));
+  max-height: calc(100dvh - 2 * var(--tk-edge));
   overflow-y: auto;
-  padding: 28px 32px;
+  padding: clamp(18px, 3.5vh, 28px) clamp(18px, 3vw, 32px);
   border-radius: 18px;
   background: rgba(18, 18, 24, 0.97);
   border: 2px solid var(--tk-gold-muted);
@@ -1629,10 +1778,16 @@
 
 .hierarchy-help-close {
   position: absolute;
-  top: 12px;
-  right: 16px;
+  top: 8px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tk-btn-height-sm);
+  min-height: var(--tk-btn-height-sm);
   background: transparent;
   border: none;
+  border-radius: var(--tk-btn-radius);
   color: rgba(245, 235, 210, 0.6);
   font-size: 22px;
   font-weight: 700;
@@ -1816,20 +1971,27 @@
 }
 
 /* Invisible hover bridge — extends the hoverable area to the left
-   so the slider stays visible while the mouse moves from button to slider */
+   so the slider stays visible while the mouse moves from button to slider.
+   Only catches the pointer once the control is already hovered, and never
+   extends over the neighbouring buttons on the right. */
 .game-sound-control::before {
   content: '';
   position: absolute;
   top: -8px;
   left: -100px;
-  right: -8px;
+  right: 0;
   bottom: -8px;
   z-index: 0;
+  pointer-events: none;
+}
+
+.game-sound-control:hover::before {
+  pointer-events: auto;
 }
 
 .game-sound-btn {
-  width: 38px;
-  height: 38px;
+  width: var(--tk-icon-btn);
+  height: var(--tk-icon-btn);
   border-radius: 50%;
   border: 1px solid var(--tk-gold-muted);
   background: rgba(10, 10, 16, 0.9);
@@ -1898,5 +2060,20 @@
   border: 1px solid #fff;
   cursor: pointer;
   box-shadow: 0 0 6px rgba(200, 169, 81, 0.5);
+}
+
+/* ── Pantallas bajas: compactar modales y paneles flotantes ── */
+@media (max-height: 720px) {
+  .betting-options { gap: 10px; margin-bottom: 14px; }
+  .bet-option { width: 48px; height: 48px; min-height: 48px; font-size: 18px; }
+  .betting-hand-preview { margin: 0.75rem 0 1rem; }
+
+  .turn-banner { font-size: 13px; }
+
+  .winning-card-drawer { padding: 8px; gap: 6px; }
+  .winning-card-drawer img { width: 4.5rem; }
+
+  .score-summary-row { padding: 0.5rem 0.75rem; }
+  .hierarchy-section { margin-bottom: 14px; }
 }
 

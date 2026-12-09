@@ -1,7 +1,9 @@
 .profile-screen {
-    width: 100vw;
+    width: 100%;
     min-height: 100vh;
-    padding: 6.5rem 2rem 2rem;
+    min-height: 100dvh;
+    /* Arriba se reserva el hueco del botón de volver para que nunca tape la ficha */
+    padding: calc(var(--tk-btn-height) + 2 * var(--tk-edge)) clamp(1rem, 3vw, 2rem) clamp(1rem, 4vh, 2rem);
     display: flex;
     align-items: flex-start;
     justify-content: center;
@@ -18,19 +20,22 @@
 
 .back-btn {
     position: absolute;
-    top: 2rem;
-    left: 2rem;
+    top: var(--tk-edge);
+    left: var(--tk-edge);
     z-index: 5;
     background: rgba(0, 0, 0, 0.35);
     border: 1px solid var(--tk-gold-muted);
     color: var(--tk-gold-muted);
-    padding: 0.65rem 1.6rem;
+    min-height: var(--tk-btn-height);
+    padding: var(--tk-btn-pad-y) var(--tk-btn-pad-x);
+    border-radius: var(--tk-btn-radius);
+    line-height: 1.15;
     font-family: 'Cinzel', serif;
     font-weight: bold;
     cursor: pointer;
     transition: all 0.22s ease;
     text-transform: uppercase;
-    font-size: 0.86rem;
+    font-size: calc(var(--tk-btn-font) * 0.9);
     letter-spacing: 0.08em;
 }
 
@@ -41,7 +46,7 @@
 }
 
 .guild-sheet-container {
-    width: min(1040px, calc(100vw - 4rem));
+    width: min(1040px, 100%);
     max-height: none;
     display: flex;
     flex-direction: column;
@@ -362,13 +367,16 @@
 
 .action-btn-small,
 .action-btn-danger {
-    min-height: 46px;
-    padding: 0.75rem 1rem;
+    min-height: var(--tk-btn-height);
+    padding: var(--tk-btn-pad-y) calc(var(--tk-btn-pad-x) * 0.75);
+    border-radius: var(--tk-btn-radius);
+    line-height: 1.15;
+    white-space: normal;
     font-family: 'Cinzel', serif;
     cursor: pointer;
     transition: 0.2s;
     text-transform: uppercase;
-    font-size: 0.78rem;
+    font-size: calc(var(--tk-btn-font) * 0.85);
     letter-spacing: 0.04em;
 }
 
@@ -449,11 +457,12 @@
 
 .status-msg {
     position: fixed;
-    top: 20px;
-    right: 20px;
+    top: var(--tk-edge);
+    right: var(--tk-edge);
     z-index: 10000;
-    min-width: 260px;
-    max-width: 360px;
+    /* Aviso temporal: nunca más ancho que la ventana */
+    min-width: min(260px, calc(100vw - 2 * var(--tk-edge)));
+    max-width: min(360px, calc(100vw - 2 * var(--tk-edge)));
     padding: 0.75rem 1.25rem;
     border-radius: 8px;
     font-size: 0.95rem;
@@ -515,11 +524,101 @@
     }
 }
 
+/* Pantallas bajas: compactar la ficha */
+@media (max-height: 720px) {
+    .guild-header {
+        padding: 1rem 2rem 0.5rem;
+    }
+
+    .pirata-title {
+        font-size: clamp(2rem, 6vh, 2.8rem);
+    }
+
+    .divider-gold {
+        margin-top: 0.6rem;
+    }
+
+    .guild-body {
+        gap: 0.9rem;
+        padding: 0.5rem 2rem 0.75rem;
+    }
+
+    .profile-hero {
+        grid-template-columns: 150px 1fr;
+    }
+
+    .avatar-glow {
+        width: 160px;
+        height: 160px;
+    }
+
+    .avatar-frame {
+        width: 104px;
+        height: 104px;
+    }
+
+    .avatar-letter {
+        font-size: 3.2rem;
+    }
+
+    .profile-avatar-badge {
+        width: 38px;
+        height: 38px;
+    }
+
+    .info-parchment,
+    .guild-summary-panel {
+        padding: 1rem 1.2rem;
+    }
+
+    .info-parchment {
+        gap: 0.75rem;
+    }
+
+    .guild-summary-card {
+        min-height: 72px;
+        padding: 0.6rem 0.9rem;
+    }
+
+    .guild-footer {
+        padding: 0.75rem 2rem 1rem;
+    }
+}
+
+/* Pantallas grandes: ampliar la ficha */
+@media (min-width: 1600px) {
+    .guild-sheet-container {
+        width: min(1240px, 100%);
+    }
+
+    .profile-hero {
+        width: min(860px, 100%);
+    }
+
+    .guild-content-grid {
+        width: min(1120px, 100%);
+    }
+}
+
+@media (min-width: 2200px) {
+    .guild-sheet-container {
+        width: min(1480px, 100%);
+    }
+
+    .profile-hero {
+        width: min(1000px, 100%);
+    }
+
+    .guild-content-grid {
+        width: min(1320px, 100%);
+    }
+}
+
 @media (max-width: 900px) {
     .profile-screen {
         overflow-y: auto;
         align-items: flex-start;
-        padding: 5rem 1rem 1rem;
+        padding: calc(var(--tk-btn-height) + 2 * var(--tk-edge)) 1rem 1rem;
     }
 
     .guild-sheet-container {
@@ -542,8 +641,8 @@
     }
 
     .back-btn {
-        top: 1rem;
-        left: 1rem;
+        top: var(--tk-edge);
+        left: var(--tk-edge);
     }
 }
 
@@ -579,7 +678,9 @@
     align-self: flex-start;
 
     margin-top: 0.35rem;
-    padding: 0.5rem 1rem;
+    min-height: var(--tk-btn-height-sm);
+    padding: 0.4rem var(--tk-btn-pad-x);
+    line-height: 1.15;
 
     border-radius: 999px;
     border: 1px solid rgba(197, 164, 84, 0.45);

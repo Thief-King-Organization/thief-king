@@ -16,6 +16,36 @@
   --tk-glow-red: 0 0 20px rgba(138, 35, 35, 0.5);
   --tk-shadow-heavy: 0 20px 50px rgba(0, 0, 0, 0.8);
   --tk-border-magical: 2px solid var(--tk-gold-muted);
+
+  /* --- Tamaños compartidos (botones y layout responsive) --- */
+  --tk-btn-height: 44px;          /* Altura mínima de botón principal (objetivo táctil) */
+  --tk-btn-height-sm: 36px;       /* Botones secundarios compactos */
+  --tk-btn-radius: 10px;
+  --tk-btn-pad-x: clamp(16px, 1.4vw, 28px);
+  --tk-btn-pad-y: 10px;
+  --tk-btn-font: clamp(0.85rem, 0.78rem + 0.25vw, 1.05rem);
+  --tk-btn-min-width: 120px;
+  --tk-icon-btn: 44px;            /* Botones cuadrados de icono */
+  --tk-edge: clamp(12px, 2vmin, 32px); /* Margen de controles flotantes respecto al borde */
+  --tk-gap: clamp(8px, 1vmin, 16px);
+  /* Alto del aviso fijo de partida activa (Home): padding vertical + botón */
+  --tk-banner-height: calc(var(--tk-btn-height) + 1.2rem);
+}
+
+/* Pantallas grandes: escala general vía rem */
+@media (min-width: 1600px) {
+  html { font-size: 112.5%; }
+  :root { --tk-btn-height: 48px; --tk-icon-btn: 48px; }
+}
+
+@media (min-width: 2200px) {
+  html { font-size: 125%; }
+  :root { --tk-btn-height: 54px; --tk-icon-btn: 54px; }
+}
+
+/* Pantallas bajas: compactar solo el relleno; la altura táctil mínima (44px) se mantiene */
+@media (max-height: 720px) {
+  :root { --tk-btn-pad-y: 8px; }
 }
 
 * {
@@ -45,6 +75,12 @@ body {
   justify-content: center;
   align-items: center;
   overflow-x: hidden;
+}
+
+/* #root es un ítem flex de body: sin ancho explícito encoge al contenido y los
+   límites de ancho (max-width) de cada página nunca llegan a aplicarse. */
+#root {
+  width: 100%;
 }
 
 h1, h2, h3, button.auth-btn {
