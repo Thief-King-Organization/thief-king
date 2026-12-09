@@ -22,7 +22,10 @@ spring:
     init:
       mode: always
   flyway:
-    enabled: true
+    # Hibernate owns the schema here (ddl-auto: update) and no migrations exist yet, so
+    # Flyway aborts every startup on a schema without flyway_schema_history. Turn it back
+    # on only alongside real migrations in db/migration.
+    enabled: false
 
 jwt:
   secret: ${JWT_SECRET}

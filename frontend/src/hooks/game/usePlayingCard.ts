@@ -27,11 +27,27 @@ export function usePlayingCard({
     volume: SFX_VOLUME.PLAY_CARD,
   });
 
-  const canPlayCard =
+  // Whether it is my turn to play, independent of an in-flight request. The card
+  // overlay uses this so it does not switch to "info" mode while a play is sent.
+  const isMyPlayTurn =
     Boolean(tableState) &&
     isGameplayPhase &&
-    Boolean(me?.esTurno) &&
-    !submittingPlayCard;
+    Boolean(me?.esTurno);
+
+  const canPlayCard = isMyPlayTurn && !submittingPlayCard;
+
+  // When my turn ends, drop the selection made during it so the overlay does not
+  // stay open; when a new turn starts, clear the previous turn's error.
+  const [previousIsMyPlayTurn, setPreviousIsMyPlayTurn] = useState(isMyPlayTurn);
+  if (previousIsMyPlayTurn !== isMyPlayTurn) {
+    setPreviousIsMyPlayTurn(isMyPlayTurn);
+    if (isMyPlayTurn) {
+      setPlayCardError(null);
+    } else {
+      setSelectedCard(null);
+      setGataLadronaMode(null);
+    }
+  }
 
   function selectCard(card: CardDTO) {
     setPlayCardError(null);
@@ -80,6 +96,7 @@ export function usePlayingCard({
     selectedCard,
     playError: playCardError,
     canPlayCard,
+    isMyPlayTurn,
     selectCard,
     cancelSelectedCard,
     confirmPlayCard,

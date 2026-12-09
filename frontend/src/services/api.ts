@@ -39,5 +39,7 @@ export async function apiFetch<T>(path: string, options?: ApiFetchOptions): Prom
     return undefined as T;
   }
 
-  return (await res.json()) as T;
+  // Some endpoints answer 200 OK with an empty body; only parse when there is content.
+  const body = await res.text();
+  return (body ? JSON.parse(body) : undefined) as T;
 }

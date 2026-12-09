@@ -19,7 +19,8 @@ export type HandDTO = {
 export type RoundEventDTO = {
     gameId: number;
     ronda: number;
-    fase: "SHUFFLING" | "DEALT" | "BETS" | "GAMEPLAY" | "SCORE_SUMMARY" | "GAME_FINISHED";
+    // The backend announces the start of trick play as "JUEGO".
+    fase: "SHUFFLING" | "DEALT" | "BETS" | "GAMEPLAY" | "JUEGO" | "SCORE_SUMMARY" | "GAME_FINISHED";
 };
 
 export type BetDTO = {

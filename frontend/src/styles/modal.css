@@ -3,10 +3,9 @@
    ----------------------------------------------------- */
 .modal-overlay {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
+    inset: 0;
+    padding: var(--tk-edge);
+    overflow-y: auto;
     
     background: rgba(0, 0, 0, 0.85);
     backdrop-filter: blur(5px);
@@ -51,6 +50,12 @@
     width: 90%;
     max-width: 430px;
     padding: 1.4rem 1.6rem;
+
+    /* Acotado a la ventana: el contenido largo hace scroll dentro del modal */
+    max-height: calc(100vh - 2 * var(--tk-edge));
+    max-height: calc(100dvh - 2 * var(--tk-edge));
+    overflow-y: auto;
+    overscroll-behavior: contain;
     
     position: relative;
     z-index: 10; 
@@ -94,16 +99,22 @@
    ----------------------------------------------------- */
 .modal-actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 1rem; 
 }
 
-/* Botones base */
-.modal-actions button {
+/* Botones base (prefijo .modal-content para imponerse a .action-btn de home.css) */
+.modal-content .modal-actions button {
     font-family: 'Cinzel', serif;
     font-weight: bold;
-    font-size: 0.9rem;
-    padding: 0.6rem 1.5rem;
+    font-size: var(--tk-btn-font);
+    min-height: var(--tk-btn-height);
+    min-width: var(--tk-btn-min-width);
+    padding: var(--tk-btn-pad-y) var(--tk-btn-pad-x);
+    border-radius: var(--tk-btn-radius);
+    line-height: 1.15;
+    white-space: normal;
     cursor: pointer;
     transition: all 0.2s ease;
     text-transform: uppercase;
@@ -153,7 +164,38 @@
 }
 
 /* -----------------------------------------------------
-    6. ANIMACIONES
+    6. RESPONSIVE
+   ----------------------------------------------------- */
+@media (max-height: 720px) {
+    .modal-content {
+        padding: 1rem 1.25rem;
+    }
+
+    .modal-title {
+        font-size: 1.6rem;
+        margin-bottom: 0.6rem;
+    }
+
+    .modal-body {
+        margin-bottom: 0.75rem;
+        line-height: 1.45;
+    }
+}
+
+@media (min-width: 1600px) {
+    .modal-content {
+        max-width: 500px;
+    }
+}
+
+@media (min-width: 2200px) {
+    .modal-content {
+        max-width: 580px;
+    }
+}
+
+/* -----------------------------------------------------
+    7. ANIMACIONES
    ----------------------------------------------------- */
 @keyframes fadeIn {
     from { opacity: 0; }

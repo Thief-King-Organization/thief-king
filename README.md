@@ -4,9 +4,11 @@ Thief King está inspirado en el famoso juego llamado Skull King. Se trata de un
 
     1. Arrancas Docker: 
         docker compose up -d
-    2. Arrancas backend: 
+    2. Arrancas backend (requiere JDK 21 y el puerto 8080 libre): 
         cd backend
-        ./mvnw.cmd spring-boot:run
+        ./mvnw spring-boot:run
+       Opcional: `export JWT_SECRET="..."` para sobrescribir el secreto de desarrollo
+       que viene commiteado en `application.properties`, que no debe usarse fuera de local.
     3. Construyes el frontend:
         cd frontend
         pnpm dev

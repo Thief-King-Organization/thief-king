@@ -2,8 +2,10 @@
     display: flex;
     justify-content: center;
     align-items: center;
+    width: 100%;
     min-height: 100vh;
-    padding: 2rem 1rem;
+    min-height: 100dvh;
+    padding: clamp(1rem, 4vh, 2rem) 1rem;
     perspective: 1000px;
     overflow-y: auto;
 }
@@ -15,7 +17,9 @@
     box-shadow: var(--tk-shadow-heavy), inset 0 0 60px rgba(0, 0, 0, 0.8);
     width: 100%;
     max-width: 420px;
-    min-height: 600px;
+    /* Nunca más alta que la ventana disponible: evita recortar el botón inferior */
+    min-height: min(600px, calc(100vh - 4rem));
+    min-height: min(600px, calc(100dvh - 4rem));
     height: auto;
     padding: 2.5rem 2rem;
     text-align: center;
@@ -124,11 +128,15 @@
 
 .auth-btn {
     margin-top: 1.5rem;
-    padding: 0.9rem;
+    min-height: var(--tk-btn-height);
+    padding: var(--tk-btn-pad-y) var(--tk-btn-pad-x);
+    border-radius: var(--tk-btn-radius);
+    line-height: 1.15;
+    white-space: normal;
     background: linear-gradient(to bottom, #2a2a2e, #141418);
     border: 1px solid var(--tk-gold-muted);
     color: var(--tk-gold-muted);
-    font-size: 1.2rem;
+    font-size: calc(var(--tk-btn-font) * 1.2);
     cursor: pointer;
     transition: all 0.3s ease;
     text-transform: uppercase;
@@ -158,6 +166,8 @@
 }
 
 .auth-switch button {
+    min-height: var(--tk-btn-height-sm);
+    padding: 0 0.25rem;
     background: none;
     border: none;
     color: var(--tk-gold-bright);
@@ -212,6 +222,8 @@
     color: var(--tk-text-muted);
     cursor: pointer;
     padding: 4px;
+    min-width: var(--tk-btn-height-sm);
+    min-height: var(--tk-btn-height-sm);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -230,3 +242,60 @@
 .top-right { top: 8px; right: 8px; border-left: none; border-bottom: none; }
 .bottom-left { bottom: 8px; left: 8px; border-right: none; border-top: none; }
 .bottom-right { bottom: 8px; right: 8px; border-left: none; border-top: none; }
+
+/* --- Responsive: pantallas bajas (portátiles 1024x600, 1366x768) --- */
+@media (max-height: 720px) {
+    .card-scene {
+        align-items: flex-start;
+        padding: 0.75rem 1rem;
+    }
+
+    .card-container {
+        min-height: 0;
+        margin: auto 0;
+        padding: 1.25rem 1.75rem;
+    }
+
+    .game-logo-container {
+        margin-bottom: 0.75rem;
+    }
+
+    .game-logo-text {
+        font-size: clamp(2.2rem, 7vh, 3rem);
+    }
+
+    .auth-title {
+        font-size: 1.2rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .auth-form {
+        gap: 0.75rem;
+    }
+
+    .input-group input {
+        padding: 0.6rem 0.5rem;
+    }
+
+    .auth-btn {
+        margin-top: 0.75rem;
+    }
+
+    .auth-switch {
+        margin-top: 1rem;
+        padding-top: 0.5rem;
+    }
+}
+
+/* --- Responsive: pantallas grandes --- */
+@media (min-width: 1600px) {
+    .card-container {
+        max-width: 480px;
+    }
+}
+
+@media (min-width: 2200px) {
+    .card-container {
+        max-width: 560px;
+    }
+}
