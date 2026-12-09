@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - develop
+      - master
+
+# A newer push to the same pull request makes the older run pointless. Push runs to
+# develop/master are never cancelled: a cancelled run would leave a red commit
+# looking like it passed.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12
+
+      - name: Install Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      # --frozen-lockfile makes an uncommitted dependency change fail loudly instead
+      # of resolving a different tree than the one tested locally.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+  backend:
+    name: backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    # The context-load test boots the real application, so it needs the PostgreSQL
+    # instance documented in README.md; there is no in-memory datasource here.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: thief_king
+          POSTGRES_USER: thiefking
+          POSTGRES_PASSWORD: thiefking
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U thiefking -d thief_king"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      # The repository ships a development default for jwt.secret; the job overrides it so
+      # CI never depends on a committed secret. Tests never mint real tokens.
+      JWT_SECRET: ci-only-not-a-real-secret
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      # ./mvnw runs the exact wrapper documented in README.md, which also proves its
+      # executable bit stays committed.
+      - name: Test
+        run: ./mvnw -B test
